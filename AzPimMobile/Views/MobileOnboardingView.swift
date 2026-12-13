@@ -3,8 +3,10 @@ import SwiftUI
 import UserNotifications
 
 /// First use on iPhone: what AzPim does, the privacy promise, Sign in with Microsoft, and the admin-consent hint
-/// (Entra roles and PIM groups need it once per tenant; Azure roles do not).
+/// (Entra roles and PIM groups need it once per tenant; Azure roles do not). « Try the demo » opens the demo mode
+/// (`DemoMode`): fictional roles, no Microsoft account.
 struct MobileOnboardingView: View {
+    @Environment(MobileSession.self) private var session
     @Environment(AccountService.self) private var accounts
     @Environment(RoleStore.self) private var store
     @State private var busy = false
@@ -55,6 +57,16 @@ struct MobileOnboardingView: View {
                 .tint(Theme.accentFill)
                 .controlSize(.large)
                 .disabled(busy || !accounts.isMSALConfigured)
+
+                Button {
+                    session.enterDemo()
+                } label: {
+                    Text("Try the demo").font(.headline).frame(maxWidth: .infinity, minHeight: 32)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .disabled(busy)
+                .accessibilityHint(Text("Explore AzPim with fictional roles, without a Microsoft account."))
 
                 if !accounts.isMSALConfigured {
                     Text("Microsoft sign-in is not configured in this build (no client ID).")

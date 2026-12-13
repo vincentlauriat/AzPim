@@ -7,6 +7,7 @@ import SwiftUI
 /// the sheets and the deactivate question are held here, above that switch, so a fold or an unfold keeps them.
 /// Coming back to the foreground refreshes data older than a minute, as opening the Mac panel does.
 struct MobileRootView: View {
+    @Environment(MobileSession.self) private var session
     @Environment(RoleStore.self) private var store
     @Environment(LiveActivityController.self) private var liveActivity
     @Environment(\.scenePhase) private var scenePhase
@@ -32,6 +33,9 @@ struct MobileRootView: View {
                 }
             }
         }
+        // The demo (« Try the demo »): a thin strip under every screen, in both layouts (at the top it would run under
+        // the navigation bar's floating toolbar).
+        .safeAreaInset(edge: .bottom, spacing: 0) { if session.isDemo { DemoStrip() } }
         .environment(navigation)
         .sheet(item: $navigation.activating) { role in
             ScrollView { ActivationSheet(role: role) { navigation.activating = nil }.padding(.top, 8) }
@@ -78,5 +82,18 @@ struct MobileRootView: View {
             liveActivity.sync()
             Task { await store.refreshIfStale() }
         }
+    }
+}
+
+/// Shown while the demo runs: the data is fictional, and Settings has Exit demo.
+private struct DemoStrip: View {
+    var body: some View {
+        Label("Demo · fictional data", systemImage: "theatermasks")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Theme.violet)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
+            .background(.bar)
+            .accessibilityElement(children: .combine)
     }
 }

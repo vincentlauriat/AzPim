@@ -974,7 +974,15 @@ much time to a notification action launched in the background, and a suspension 
 role deactivated. The token is not the limit: MSAL keeps its cache `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`
 (IdentityCore 2.17.1, `MSIDKeychainTokenCache.m`), so a silent token works on a locked iPhone, and the action needs an
 unlocked device anyway. On the Mac, Extend still runs without bringing AzPim forward.
-Demo mode (Debug only) runs the app on the snapshot fixtures without a tenant:
+**Demo mode (App Review).** Onboarding has « Try the demo » (« Essayer la démo »), in Release builds too, so the app
+can be used without a Microsoft tenant (App Store Guideline 2.1). The demo (`AzPimMobile/Demo/DemoMode.swift`) runs on
+the fictional Contoso fixtures in an in-memory store, against `DemoPIMBackend` (core): an offline tenant behind the
+`PIMSource` protocol, plugged into `RoleStore.makeSources` with a token provider that never returns a token. Activate,
+Extend and Deactivate run the store's real paths (an activation takes about 1.5 s, then counts down), and History
+records them. Nothing reaches Microsoft, MSAL or the Keychain; the persistent store is never opened; no notification,
+Live Activity or widget snapshot is made from demo data. A « Demo · fictional data » strip stays at the bottom of every screen, and
+Settings › « Exit demo » (« Quitter la démo ») drops the demo and returns to onboarding (`MobileSession`).
+The Debug screens below are built on the same environment, frozen (never refreshed) and without the strip:
 
 ```bash
 xcodebuild -project AzPim.xcodeproj -scheme AzPimMobile -configuration Debug \

@@ -3,7 +3,9 @@ import SwiftData
 import SwiftUI
 
 /// Settings on iPhone: the signed-in accounts (Entra roles access, admin consent, sign-out) and adding another one.
+/// In the demo: Exit demo instead of the accounts and the Live Activity (the demo shows none).
 struct MobileSettingsView: View {
+    @Environment(MobileSession.self) private var session
     @Environment(AccountService.self) private var accounts
     @Environment(RoleStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -18,27 +20,11 @@ struct MobileSettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    ForEach(accountList) { account in accountRow(account) }
-                    Button {
-                        Task { await addAccount() }
-                    } label: {
-                        Label("Add a Microsoft account", systemImage: "plus.circle")
-                    }
-                    .disabled(busy || !accounts.isMSALConfigured)
-                } header: {
-                    Text("Accounts")
-                } footer: {
-                    if let error { Text(error).foregroundStyle(Theme.danger) }
-                }
-                Section {
-                    Toggle("Live Activity", isOn: $liveActivityEnabled)
-                        .onChange(of: liveActivityEnabled) { liveActivity.sync() }
-                } footer: {
-                    Text("""
-                        The role that ends first stays on the Lock Screen and in the Dynamic Island, with Extend. \
-                        It starts when AzPim is open.
-                        """)
+                if session.isDemo {
+                    demoSection
+                } else {
+                    accountsSection
+                    liveActivitySection
                 }
                 Section {
                     LabeledContent("Version", value: Self.version)
@@ -64,6 +50,50 @@ struct MobileSettingsView: View {
             } message: { _ in
                 Text("AzPim forgets this account on this iPhone. Your roles in Azure do not change.")
             }
+        }
+    }
+
+    private var demoSection: some View {
+        Section {
+            Button("Exit demo", role: .destructive) {
+                dismiss()
+                session.exitDemo()
+            }
+        } header: {
+            Text("Demo")
+        } footer: {
+            Text("""
+                You are using AzPim with fictional roles: nothing is sent to Microsoft and nothing is kept. \
+                Exit the demo to sign in with your Microsoft account.
+                """)
+        }
+    }
+
+    private var accountsSection: some View {
+        Section {
+            ForEach(accountList) { account in accountRow(account) }
+            Button {
+                Task { await addAccount() }
+            } label: {
+                Label("Add a Microsoft account", systemImage: "plus.circle")
+            }
+            .disabled(busy || !accounts.isMSALConfigured)
+        } header: {
+            Text("Accounts")
+        } footer: {
+            if let error { Text(error).foregroundStyle(Theme.danger) }
+        }
+    }
+
+    private var liveActivitySection: some View {
+        Section {
+            Toggle("Live Activity", isOn: $liveActivityEnabled)
+                .onChange(of: liveActivityEnabled) { liveActivity.sync() }
+        } footer: {
+            Text("""
+                The role that ends first stays on the Lock Screen and in the Dynamic Island, with Extend. \
+                It starts when AzPim is open.
+                """)
         }
     }
 

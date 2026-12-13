@@ -13,11 +13,6 @@ final class WidgetSnapshotWriter {
     private var written: WidgetSnapshot?
     private var observers: [NSObjectProtocol] = []
 
-    #if DEBUG
-    /// Demo mode: only `AZPIM_DEMO=widgets` writes, the other screens leave the widgets' file alone.
-    var demoAllowed = true
-    #endif
-
     init(store: RoleStore, url: URL? = WidgetSnapshot.fileURL) {
         self.store = store
         self.url = url
@@ -45,9 +40,6 @@ final class WidgetSnapshotWriter {
     /// Writes the snapshot when its content changed, atomically, then reloads the widgets. Before the first refresh
     /// the store holds the last session's cache: written as well, the widgets show it until the refresh lands.
     func write() {
-        #if DEBUG
-        guard demoAllowed else { return }
-        #endif
         guard let url else { return }   // no App Group (unsigned build): no widget can read it either
         let snapshot = store.widgetSnapshot()
         guard !snapshot.hasSameContent(as: written) else { return }

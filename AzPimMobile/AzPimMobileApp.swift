@@ -7,33 +7,22 @@ import SwiftUI
 /// Microsoft sign-in only (MSAL with the Microsoft Authenticator broker); no Azure CLI, no Sparkle.
 @main
 struct AzPimMobileApp: App {
-    private let container: ModelContainer
-    @State private var accounts: AccountService
-    @State private var store: RoleStore
-    @State private var liveActivity: LiveActivityController
-    /// The home-screen and lock-screen widgets' snapshot (2.0 step 4b).
-    private let widgetSnapshots: WidgetSnapshotWriter
-    /// Owned here, not by the root view: the Control Center control's intent can run on a cold launch, before any view.
-    @State private var navigation: MobileNavigation
+    /// The user's services, or the demo's (« Try the demo »): the store, its accounts, the Live Activity, the widgets'
+    /// snapshot (2.0 step 4b) and the navigation. The navigation is owned there, not by the root view: the Control
+    /// Center control's intent can run on a cold launch, before any view.
+    @State private var session: MobileSession
 
     init() {
         #if DEBUG
-        // Demo mode (`AZPIM_DEMO`): fixture data in memory, nothing sent to Microsoft.
-        if let demo = MobileDemo.makeEnvironment() {
-            container = demo.container
-            _accounts = State(initialValue: demo.accounts)
-            _store = State(initialValue: demo.store)
-            let controller = Self.liveActivity(for: demo.store)
-            controller.demoAllowed = MobileDemo.screen == "liveactivity"
-            _liveActivity = State(initialValue: controller)
-            widgetSnapshots = WidgetSnapshotWriter(store: demo.store)
-            widgetSnapshots.demoAllowed = MobileDemo.screen == "widgets"
-            let demoNavigation = MobileDemo.navigation(in: demo.store)
-            Self.registerControl(navigation: demoNavigation)
-            _navigation = State(initialValue: demoNavigation)
+        // Debug screens (`AZPIM_DEMO`): fixture data in memory, nothing sent to Microsoft.
+        if let screen = MobileDemo.screen, let demo = MobileDemo.makeEnvironment() {
+            let services = MobileSession.demoServices(demo, navigation: MobileDemo.navigation(in: demo.store),
+                                                      liveActivity: screen == "liveactivity", widgets: screen == "widgets")
+            _session = State(initialValue: MobileSession(services))
             return
         }
         #endif
+        let container: ModelContainer
         do {
             container = try AzPimStore.makeContainer()
         } catch {
@@ -41,7 +30,6 @@ struct AzPimMobileApp: App {
             fatalError("AzPim could not open its local store at \(AzPimStore.defaultURL.path): \(error)")
         }
         let accountService = AccountService(context: container.mainContext)
-        _accounts = State(initialValue: accountService)
         let notifications = NotificationScheduler()
         let roleStore = RoleStore(context: container.mainContext, accounts: accountService, notifications: notifications)
         // Extend opens the app on iPhone (`NotificationScheduler.extendOpensApp`): the role is shown while it runs, and
@@ -56,47 +44,41 @@ struct AzPimMobileApp: App {
             return await roleStore.extendFromNotification(eligibleRoleId: roleId)
         }
         notifications.onOpen = { roleId in roleStore.focusedRoleId = roleId }
-        _store = State(initialValue: roleStore)
-        _liveActivity = State(initialValue: Self.liveActivity(for: roleStore))
-        widgetSnapshots = WidgetSnapshotWriter(store: roleStore)
-        let mobileNavigation = MobileNavigation()
-        Self.registerControl(navigation: mobileNavigation)
-        _navigation = State(initialValue: mobileNavigation)
+        // The Live Activity follows every refresh; its Extend button opens the role's detail (`MobileNavigation.openRole`).
+        let services = MobileSession.Services(container: container, accounts: accountService, store: roleStore,
+                                              liveActivity: LiveActivityController(store: roleStore),
+                                              widgetSnapshots: WidgetSnapshotWriter(store: roleStore),
+                                              navigation: MobileNavigation())
+        _session = State(initialValue: MobileSession(services))
         Task { @MainActor in roleStore.start() }
-    }
-
-    /// The Live Activity follows every refresh; its Extend button opens the role's detail (`MobileNavigation.openRole`).
-    private static func liveActivity(for store: RoleStore) -> LiveActivityController {
-        LiveActivityController(store: store)
-    }
-
-    /// The Control Center control « Run Favorite » opens the favorite chooser; a favorite runs only from its sheet.
-    private static func registerControl(navigation: MobileNavigation) {
-        OpenFavoritesIntent.handler = { [weak navigation] in navigation?.chooseFavorite() }
     }
 
     var body: some Scene {
         WindowGroup {
-            root
+            let services = session.current
+            root(services)
+                // A switch to or from the demo rebuilds the views: their selection, sheets and queries were the old store's.
+                .id(session.generation)
                 // Microsoft Authenticator (broker) and the system web session return through the msauth redirect URI.
                 .onOpenURL { url in
                     _ = MSALPublicClientApplication.handleMSALResponse(url, sourceApplication: nil)
                 }
-                .environment(accounts)
-                .environment(store)
-                .environment(liveActivity)
-                .modelContainer(container)
+                .environment(session)
+                .environment(services.accounts)
+                .environment(services.store)
+                .environment(services.liveActivity)
+                .modelContainer(services.container)
         }
     }
 
-    private var root: some View {
+    private func root(_ services: MobileSession.Services) -> some View {
         #if DEBUG
-        MobileRootView(navigation: navigation)
+        MobileRootView(navigation: services.navigation)
             .task { await MobileDemo.applyOrientation() }
-            .task { await MobileDemo.startLiveActivity(liveActivity) }
+            .task { await MobileDemo.startLiveActivity(services.liveActivity) }
             .overlay { if MobileDemo.screen == "widgets" { WidgetGallery() } }
         #else
-        MobileRootView(navigation: navigation)
+        MobileRootView(navigation: services.navigation)
         #endif
     }
 }

@@ -86,6 +86,9 @@ struct HeroCard: View {
             if let role = assignment.eligibleRole, let result = navigation.extendResults[role.id] {
                 Text(result).font(.footnote).foregroundStyle(.secondary)
             }
+            if tooRecent {
+                Text("Can't deactivate within 5 minutes of activation.").font(.footnote).foregroundStyle(.secondary)
+            }
             if let error = store.rowErrors[assignment.id] {
                 Text(error).font(.footnote).foregroundStyle(Theme.danger)
             }
@@ -95,8 +98,14 @@ struct HeroCard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(heroLabel)
         .accessibilityValue(assignment.spokenState(in: store))
+        .accessibilityHint(tooRecent ? Text("Can't deactivate within 5 minutes of activation.") : Text(""))
         .opensDetail(assignment.detailRowId, navigation: navigation)
         .accessibilityActions { activeRoleActions(assignment, store: store, navigation: navigation) }
+    }
+
+    /// Activated less than 5 minutes ago: Deactivate is greyed out, the line under the buttons says why.
+    private var tooRecent: Bool {
+        assignment.assignmentType == .activated && !store.isBusy(assignment) && assignment.isTooRecentToDeactivate(at: store.now)
     }
 
     /// The summary and the last Extend result (also announced when it comes).
@@ -200,6 +209,9 @@ struct ActiveRoleCard: View {
             }
             Spacer(minLength: 0)
             status
+            if tooRecent {
+                Text("Deactivate after 5 min").font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+            }
             if let error = store.rowErrors[assignment.id] {
                 Text(error).font(.caption).foregroundStyle(Theme.danger).lineLimit(3)
             }
@@ -211,8 +223,14 @@ struct ActiveRoleCard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(assignment.spokenSummary(now: store.now, alsoPermanent: alsoPermanent))
         .accessibilityValue(assignment.spokenState(in: store))
+        .accessibilityHint(tooRecent ? Text("Can't deactivate within 5 minutes of activation.") : Text(""))
         .opensDetail(assignment.detailRowId, navigation: navigation)
         .accessibilityActions { activeRoleActions(assignment, store: store, navigation: navigation) }
+    }
+
+    /// Activated less than 5 minutes ago: Deactivate is greyed out, a caption says why.
+    private var tooRecent: Bool {
+        assignment.assignmentType == .activated && !store.isBusy(assignment) && assignment.isTooRecentToDeactivate(at: store.now)
     }
 
     /// Extend and Deactivate of an activation, as small symbol buttons (hidden: the card's VoiceOver actions).
