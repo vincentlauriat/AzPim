@@ -1,10 +1,12 @@
-#if DEBUG
+// The iPhone app compiles it in Release too: its demo mode (`DemoMode`, App Store review) runs on these fixtures.
+#if DEBUG || os(iOS)
 import AzPimCore
 import Foundation
 import SwiftData
 
-/// Debug only: the fixture data of the Mac snapshots (`SnapshotRunner`) and of the iPhone demo mode
-/// (`AZPIM_DEMO=1`), so the UI can be checked without a tenant.
+/// The fixture data of the Mac snapshots (`SnapshotRunner`, Debug) and of the iPhone demo mode (`DemoMode`: « Try the
+/// demo », and the Debug screens `AZPIM_DEMO`), so the UI can be used without a tenant. Fictional names only (Contoso,
+/// Microsoft's sample company).
 @MainActor
 enum DemoFixtures {
     /// One person signed in twice (Azure CLI and Microsoft, same tenant and UPN in another case), Azure roles held by

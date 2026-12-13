@@ -5,9 +5,10 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-/// Debug only: `AZPIM_DEMO=<screen>` runs the app on the Mac snapshots' fixtures (`DemoFixtures`, Microsoft account
-/// only) in an in-memory store, so the UI can be checked without a tenant. Nothing reaches Microsoft or the Keychain:
-/// the store is never refreshed and every token request fails. From the command line:
+/// Debug only: `AZPIM_DEMO=<screen>` runs the app on the demo mode's environment (`DemoMode`: the Mac snapshots'
+/// fixtures, Microsoft account only, in an in-memory store), so the UI can be checked without a tenant. Nothing reaches
+/// Microsoft or the Keychain, and the store is never refreshed (screenshots stay as the fixtures). Unlike the demo
+/// opened from onboarding, no Demo strip shows. From the command line:
 /// `SIMCTL_CHILD_AZPIM_DEMO=roles xcrun simctl launch <device> fr.vincentlauriat.azpim.ios`.
 /// Screens: `roles` (default), `eligible` (scrolled to the eligible roles), `onboarding`, `activate` (Activation
 /// Sheet open), `settings`, `history`, `detail` (Contributor selected: its detail, pushed in compact width, in the
@@ -27,40 +28,20 @@ enum MobileDemo {
         ProcessInfo.processInfo.environment["AZPIM_DEMO"].map { $0.isEmpty || $0 == "1" ? "roles" : $0 }
     }
 
-    struct Environment {
-        let container: ModelContainer
-        let accounts: AccountService
-        let store: RoleStore
-    }
-
-    static func makeEnvironment() -> Environment? {
-        guard let screen, let demo = try? AzPimStore.makeContainer(inMemory: true) else { return nil }
-        let context = demo.mainContext
-        if screen != "onboarding" {
-            (try? AzPimStore.settings(in: context))?.onboardingCompleted = true
-            DemoFixtures.add(context: context, azureCLI: false)
-            // Policies known, as after a refresh: the Activation Sheet never asks Azure.
-            for role in (try? context.fetch(FetchDescriptor<EligibleRole>())) ?? [] {
-                role.policy = RolePolicy(maxDuration: "PT8H", requiresTicket: role.roleName == "Security Reader")
-            }
-            // `empty`: no role active, the panel's empty dial.
-            if screen == "empty" {
-                for assignment in (try? context.fetch(FetchDescriptor<ActiveAssignment>())) ?? [] { context.delete(assignment) }
-            }
-            if screen == "favoritesempty" {
-                for favorite in (try? context.fetch(FetchDescriptor<Favorite>())) ?? [] { context.delete(favorite) }
-            }
+    /// The demo mode's environment (`DemoMode`), frozen: the screens show the fixtures as they are, never refreshed.
+    static func makeEnvironment() -> DemoMode.Environment? {
+        guard let screen, let demo = DemoMode.makeEnvironment(signedIn: screen != "onboarding",
+                                                             activeRoles: screen != "empty") else { return nil }
+        let store = demo.store
+        // `favoritesempty`: no favorite, the Favorites tab's empty state.
+        if screen == "favoritesempty" {
+            for favorite in (try? store.context.fetch(FetchDescriptor<Favorite>())) ?? [] { store.context.delete(favorite) }
+            try? store.context.save()
         }
-        try? context.save()
-        let accounts = AccountService(context: context)
-        let store = RoleStore(context: context, accounts: accounts, notifications: NotificationScheduler())
         store.snapshotFrozen = true
-        store.durationMemory = .inMemory()
-        store.ticketMemory = .inMemory()
-        store.tokenProvider = { _ in throw TokenError.failed("Demo mode: nothing is sent to Microsoft.") }
         store.snapshotRefreshed(at: .now)
         Task { @MainActor in store.start() }   // the countdown clock (the refresh loop does nothing when frozen)
-        return Environment(container: demo, accounts: accounts, store: store)
+        return demo
     }
 
     /// The selection and sheets of the screen asked for.

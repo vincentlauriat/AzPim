@@ -46,16 +46,13 @@ final class LiveActivityController {
     /// An Extend made within this window still holds its role (Azure may list the new activation late).
     private static let extendGrace: TimeInterval = 300
 
-    #if DEBUG
-    /// Demo mode: only `AZPIM_DEMO=liveactivity` shows the activity, the other screens leave the system's alone.
+    /// False for the demo's store (`MobileSession.demoServices`): no activity with fictional roles, the system's are left
+    /// alone. The Debug screen `AZPIM_DEMO=liveactivity` turns it on.
     @ObservationIgnored var demoAllowed = true
-    #endif
 
     /// Brings the activity in line with the store's activations.
     func sync() {
-        #if DEBUG
-        guard demoAllowed else { return }   // other demo screens leave the system's activities alone
-        #endif
+        guard demoAllowed else { return }   // the demo leaves the system's activities alone
         let candidates = store.activeActivations().compactMap(Self.candidate)
         // Reconcile with what the system holds: after a relaunch the old activity is still there. Keep the first,
         // end any other (one activity at most).

@@ -2149,6 +2149,26 @@
         }
       }
     },
+    "Demo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démo"
+          }
+        }
+      }
+    },
+    "Demo · fictional data" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démo · données fictives"
+          }
+        }
+      }
+    },
     "Denied" : {
       "localizations" : {
         "fr" : {
@@ -2392,6 +2412,16 @@
         }
       }
     },
+    "Exit demo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter la démo"
+          }
+        }
+      }
+    },
     "Expired" : {
       "localizations" : {
         "fr" : {
@@ -2414,6 +2444,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expire à %1$@ (%2$@)."
+          }
+        }
+      }
+    },
+    "Explore AzPim with fictional roles, without a Microsoft account." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Découvrez AzPim avec des rôles fictifs, sans compte Microsoft."
           }
         }
       }
@@ -4524,6 +4564,16 @@
         }
       }
     },
+    "Try the demo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayer la démo"
+          }
+        }
+      }
+    },
     "Unknown MSAL error" : {
       "localizations" : {
         "fr" : {
@@ -4676,6 +4726,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pourquoi avez-vous besoin de ce rôle ?"
+          }
+        }
+      }
+    },
+    "You are using AzPim with fictional roles: nothing is sent to Microsoft and nothing is kept. Exit the demo to sign in with your Microsoft account." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous utilisez AzPim avec des rôles fictifs : rien n’est envoyé à Microsoft et rien n’est conservé. Quittez la démo pour vous connecter avec votre compte Microsoft."
           }
         }
       }
