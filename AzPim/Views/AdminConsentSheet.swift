@@ -141,7 +141,7 @@ enum ConsentRequest {
         let body = french ? """
         Bonjour,
 
-        J’utilise AzPim, une application macOS gratuite pour activer, suivre et terminer mes propres rôles PIM. \
+        J’utilise AzPim, une application gratuite pour Mac et iPhone pour activer, suivre et terminer mes propres rôles PIM. \
         Pour les rôles Microsoft Entra et les groupes PIM, Microsoft Graph exige un consentement administrateur.
 
         Pourriez-vous accorder ce consentement pour le locataire \(tenant)\u{00A0}?
@@ -158,7 +158,7 @@ enum ConsentRequest {
         """ : """
         Hello,
 
-        I use AzPim, a free macOS app to activate, track and end my own PIM roles. For Entra roles and PIM \
+        I use AzPim, a free app for Mac and iPhone to activate, track and end my own PIM roles. For Entra roles and PIM \
         groups, Microsoft Graph requires admin consent.
 
         Could you grant consent for tenant \(tenant)?

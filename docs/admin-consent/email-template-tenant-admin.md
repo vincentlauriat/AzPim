@@ -7,8 +7,7 @@
 
 Hello,
 
-I use **AzPim**, a free macOS app to activate, track and end my own Privileged Identity Management (PIM) roles from
-the menu bar. Azure resource roles already work. For **Microsoft Entra roles and PIM for Groups**, Microsoft Graph
+I use **AzPim**, a free app for Mac and iPhone to activate, track and end my own Privileged Identity Management (PIM) roles. Azure resource roles already work. For **Microsoft Entra roles and PIM for Groups**, Microsoft Graph
 requires admin consent, which only a tenant administrator can grant.
 
 **Request:** please grant admin consent to AzPim for tenant [tenant domain].
@@ -33,7 +32,7 @@ application permissions):
 **Safeguards**
 - PIM policies stay enforced by Microsoft (MFA, justification, ticket, approval, maximum duration). Users can only
   activate what they are already eligible for.
-- No server and no telemetry: tokens stay in the user's macOS Keychain and travel only between the Mac and Microsoft.
+- No server and no telemetry: tokens stay in the device Keychain (Mac or iPhone) and travel only between the device and Microsoft.
 - Works with Conditional Access (system browser / Enterprise SSO plug-in).
 - You can require user assignment on the enterprise application and revoke consent at any time.
 
