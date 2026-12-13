@@ -24,5 +24,6 @@ extension MobileNavigation {
 
     private var isPresentingSheet: Bool {
         activating != nil || askingFavorite != nil || choosingFavorite || deactivating != nil || showSettings || showHistory
+            || showFavorites
     }
 }
