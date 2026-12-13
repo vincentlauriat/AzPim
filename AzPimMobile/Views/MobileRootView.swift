@@ -95,6 +95,5 @@ private struct DemoStrip: View {
             .padding(.vertical, 6)
             .background(.bar)
             .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
     }
 }

@@ -2009,6 +2009,16 @@
         }
       }
     },
+    "Deactivate after 5 min" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivation après 5 min"
+          }
+        }
+      }
+    },
     "Deactivate these roles?" : {
       "localizations" : {
         "fr" : {

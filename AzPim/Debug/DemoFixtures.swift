@@ -93,13 +93,17 @@ enum DemoFixtures {
         struct Sample {
             let roleId: String, name: String, scope: String, action: ActivationAction, ago: TimeInterval
             let justification: String, took: TimeInterval
+            var source: RoleSource = .azureResource
         }
         let prefix = account.id.uuidString + "|"
         let samples = [
             Sample(roleId: "e-reader", name: "Reader", scope: "Tenant Root Group", action: .activate, ago: 18 * 60,
                    justification: "Audit of the tenant root policies", took: 14),
             Sample(roleId: "e-license", name: "License Administrator", scope: "Directory", action: .activate, ago: 55 * 60,
-                   justification: "Assign licenses to the new hires", took: 9),
+                   justification: "Assign licenses to the new hires", took: 9, source: .entraRole),
+            // Every activation of the fixtures has the request that made it: Extend reuses its justification.
+            Sample(roleId: "e-sql", name: "Member", scope: "sg-pim-sql-admins", action: .activate, ago: 35 * 60,
+                   justification: "Rotate the SQL admin credentials", took: 12, source: .pimGroup),
             Sample(roleId: "e-contrib", name: "Contributor", scope: "rg-app-prod-weu001", action: .activate, ago: 7 * 3600,
                    justification: "Deploy release 2.4 to production", took: 21),
             Sample(roleId: "e-reader", name: "Reader", scope: "Tenant Root Group", action: .deactivate, ago: 26 * 3600,
@@ -107,7 +111,7 @@ enum DemoFixtures {
         ]
         for sample in samples {
             let record = ActivationRecord(account: account, eligibleRoleId: prefix + sample.roleId, roleName: sample.name,
-                                          scopeName: sample.scope, source: .azureResource, action: sample.action,
+                                          scopeName: sample.scope, source: sample.source, action: sample.action,
                                           requestedDuration: sample.action == .activate ? "PT1H" : nil,
                                           justification: sample.justification.isEmpty ? nil : sample.justification,
                                           panelOpenedAt: sample.action == .activate ? .now - sample.ago - sample.took : nil)
