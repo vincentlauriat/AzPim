@@ -33,7 +33,7 @@ enum Theme {
     #if os(iOS)
     static let caption = slate
     #else
-    static let caption = Color.secondary
+    static let caption = HierarchicalShapeStyle.secondary
     #endif
 
     /// Size of a secondary bordered button (duration chips, banner actions): small in the Mac panel, regular on iPhone

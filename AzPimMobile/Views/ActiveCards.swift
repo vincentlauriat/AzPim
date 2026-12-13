@@ -162,20 +162,23 @@ struct HeroCard: View {
     }
 }
 
-/// A hero button's symbol and title on one line, as wide as the button may be. When they do not fit (accessibility
-/// sizes) the symbol goes first, then the title wraps: never shrunk or cut.
+/// A hero button's symbol and title on one line, as wide as the button may be. At accessibility sizes (the buttons
+/// stacked, each a full line) the title alone, wrapped: never shrunk or cut.
 private struct ActionTitle: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let title: LocalizedStringKey
     let systemImage: String
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 6) {
-                Image(systemName: systemImage).accessibilityHidden(true)
-                Text(title).lineLimit(1)
+        Group {
+            if typeSize.isAccessibilitySize {
+                Text(title).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            } else {
+                HStack(spacing: 6) {
+                    Image(systemName: systemImage).accessibilityHidden(true)
+                    Text(title).lineLimit(1).minimumScaleFactor(0.8)
+                }
             }
-            Text(title).lineLimit(1)
-            Text(title).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
         .font(.body.weight(.semibold))
         .frame(maxWidth: .infinity)
@@ -276,7 +279,8 @@ struct ActiveRoleCard: View {
     }
 }
 
-/// A card's small action: a symbol in a tinted circle, dimmed when disabled; tappable over 44 pt.
+/// A card's small action: a symbol in a tinted circle, dimmed when disabled. Tappable over 44 pt, laid out at its drawn
+/// size: a 44 pt frame would widen the card's top row past a grid column on a 375–390 pt iPhone.
 private struct CircleSymbol: View {
     @Environment(\.isEnabled) private var isEnabled
     @ScaledMetric(relativeTo: .body) private var size: CGFloat = 32
@@ -284,14 +288,16 @@ private struct CircleSymbol: View {
     let tint: Color
 
     var body: some View {
+        let side = min(size, 48), outset = max(0, (44 - side) / 2)
         Image(systemName: name)
-            .font(.system(size: min(size, 48) * 0.45, weight: .semibold))
+            .font(.system(size: side * 0.45, weight: .semibold))
             .foregroundStyle(tint)
-            .frame(width: min(size, 48), height: min(size, 48))
+            .frame(width: side, height: side)
             .background(tint.opacity(0.14), in: Circle())
             .opacity(isEnabled ? 1 : 0.4)
-            .frame(minWidth: 44, minHeight: 44)
+            .padding(outset)
             .contentShape(Rectangle())
+            .padding(-outset)
     }
 }
 

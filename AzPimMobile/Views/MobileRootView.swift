@@ -63,8 +63,10 @@ struct MobileRootView: View {
                 // The card leaves the screen (or shows the error): VoiceOver hears which.
                 let id = assignment.id, name = assignment.displayRoleName
                 Task {
-                    let done = await store.deactivate(assignment)
+                    // Said as soon as Azure answers, then the refresh `deactivate` would have run.
+                    let done = await store.deactivate(assignment, refreshAfter: false)
                     VoiceOverAnnouncer.post(done ? String(localized: "\(name): deactivated") : store.rowErrors[id])
+                    if done { await store.refresh() }
                 }
             }
         } message: { assignment in
@@ -97,9 +99,16 @@ struct MobileRootView: View {
         }
     }
 
-    /// The refresh errors the panel's banners show (offline aside: its own line).
+    /// The refresh errors the panel's banners show (`StatusSection`: accounts in use, offline aside), prefixed with the
+    /// account when there are several, as on the Mac panel.
     private var refreshErrorTexts: [String] {
-        Set(store.refreshErrors.values.flatMap(\.values).filter { $0 != .offline }.map(\.message)).sorted()
+        let supersession = store.supersession(accountList)
+        let accounts = accountList.filter { !supersession.isRetired($0.id) }
+        return accounts.flatMap { account in
+            Set((store.refreshErrors[account.id] ?? [:]).values).filter { $0 != .offline }.map(\.message).sorted().map {
+                accounts.count > 1 ? String(localized: "\(account.upn): \($0)") : $0
+            }
+        }
     }
 }
 
