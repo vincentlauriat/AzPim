@@ -94,14 +94,18 @@ struct RolesSplitView: View {
 }
 
 /// A line of the roles list, in the panel's style: a small dial for an activation, else the source square; name,
-/// scope and the state (time left, eligible, permanent).
+/// scope and the state (time left, eligible, permanent). The mark above the text at accessibility sizes: the list
+/// column is narrow, the name gets its whole width.
 private struct RoleListRow: View {
     @Environment(RoleStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var badgeSize: CGFloat = 34
     let row: RoleRow
 
     var body: some View {
-        HStack(spacing: 12) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             if let assignment = row.assignment, assignment.endAt != nil {
                 ActivationDial(assignment: assignment, size: min(badgeSize, 56))
             } else {

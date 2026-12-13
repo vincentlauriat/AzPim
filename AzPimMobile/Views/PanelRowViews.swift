@@ -98,7 +98,7 @@ struct EligibleRoleRow: View {
         } else {
             Button("Activate") { navigation.activating = role }
                 .font(.subheadline.weight(.semibold))
-                .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.small)
+                .buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
                 .tint(Theme.accentFill)
                 .disabled(role.activateBlock(in: store) != nil)
         }
@@ -131,6 +131,7 @@ struct FavoriteChip: View {
             .foregroundStyle(Theme.violet)
             .padding(.horizontal, 14)
             .padding(.vertical, 9)
+            .frame(minHeight: 44)
             .background(Theme.violet.opacity(0.14), in: Capsule())
             .contentShape(Capsule())
         }
@@ -141,15 +142,17 @@ struct FavoriteChip: View {
     }
 }
 
-/// Role name over its scope.
+/// Role name over its scope; wrapped in full at accessibility sizes, where a truncated name or scope says too little.
 struct RoleTitle: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let name: String
     let scope: String
 
     var body: some View {
+        let large = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 2) {
-            Text(name).font(.body.weight(.medium)).lineLimit(2)
-            Text(scope).font(.footnote).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+            Text(name).font(.body.weight(.medium)).lineLimit(large ? nil : 2)
+            Text(scope).font(.footnote).foregroundStyle(Theme.caption).lineLimit(large ? nil : 1).truncationMode(.middle)
         }
     }
 }

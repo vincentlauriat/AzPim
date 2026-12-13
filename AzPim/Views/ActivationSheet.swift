@@ -8,6 +8,7 @@ import SwiftUI
 /// sheet: its result is notified and shown inline (`RoleStore.announceActivation`); an error stays here.
 struct ActivationSheet: View {
     @Environment(RoleStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
     let role: EligibleRole
     /// False outside the menu bar panel (Roles Window): keeps the record out of the time-to-activation median.
     var fromPanel = true
@@ -39,16 +40,18 @@ struct ActivationSheet: View {
         let block = self.block
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Activate \(role.displayRoleName)").font(.headline)
-                Text(role.displayScopeName).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-                Text(policyHint).font(.caption).foregroundStyle(.secondary)
+                Text("Activate \(role.displayRoleName)").font(.headline).accessibilityAddTraits(.isHeader)
+                Text(role.displayScopeName).font(.caption).foregroundStyle(Theme.caption)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1).truncationMode(.middle)
+                Text(policyHint).font(.caption).foregroundStyle(Theme.caption)
             }
 
             DurationPicker(minutes: Binding(get: { minutes }, set: { minutes = $0; durationTouched = true }),
                            policyMax: role.maxDuration)
 
             TextField("Justification", text: $justification, prompt: Text("Why do you need this role?"), axis: .vertical)
-                .lineLimit(2...4)
+                // iPhone at accessibility sizes: room for the whole prompt and a few lines of text.
+                .lineLimit(typeSize.isAccessibilitySize ? 3...8 : 2...4)
                 .focused($focused)
 
             if role.requiresTicket {
@@ -72,7 +75,7 @@ struct ActivationSheet: View {
                 }
                 // One sentence under the button: why it cannot be pressed (not while this sheet's own request runs).
                 if !sending, let block {
-                    Text(block.message).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
+                    Text(block.message).font(.caption).foregroundStyle(Theme.caption).multilineTextAlignment(.trailing)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -103,6 +106,10 @@ struct ActivationSheet: View {
     private func send() async {
         sending = true
         defer { sending = false }
+        #if os(iOS)
+        // The sheet only shows a spinner: VoiceOver hears that the request left (its result is announced after).
+        VoiceOverAnnouncer.post(String(localized: "Activating \(role.displayRoleName)…"))
+        #endif
         let input = ActivationInput(duration: duration, justification: justification.trimmingCharacters(in: .whitespacesAndNewlines),
                                     ticketNumber: role.requiresTicket ? ticket.trimmingCharacters(in: .whitespacesAndNewlines) : nil,
                                     ticketSystem: role.requiresTicket ? ticketSystem.trimmingCharacters(in: .whitespacesAndNewlines) : nil)
@@ -113,22 +120,26 @@ struct ActivationSheet: View {
     }
 }
 
-/// Ticket system and number, side by side under their labels (Activation Sheet, grouped favorite sheet). `tenant`:
-/// shown above when the grouped sheet asks one ticket per tenant.
+/// Ticket system and number, side by side under their labels, stacked at accessibility sizes (Activation Sheet,
+/// grouped favorite sheet). `tenant`: shown above when the grouped sheet asks one ticket per tenant.
 struct TicketFields: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var system: String
     @Binding var number: String
     var tenant: String?
 
     var body: some View {
+        let large = typeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
         VStack(alignment: .leading, spacing: 4) {
             if let tenant { Text(tenant).font(.caption.weight(.semibold)) }
-            HStack(alignment: .top, spacing: 8) {
+            layout {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Ticket system").font(.caption).foregroundStyle(.secondary)
                     TextField("Ticket system", text: $system, prompt: Text("ServiceNow, Jira…")).labelsHidden()
                 }
-                .frame(maxWidth: 130)
+                .frame(maxWidth: large ? .infinity : 130, alignment: .leading)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Ticket number").font(.caption).foregroundStyle(.secondary)
                     TextField("Ticket number", text: $number, prompt: Text("INC0012345")).labelsHidden()

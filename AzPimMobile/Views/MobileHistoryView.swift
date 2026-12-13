@@ -107,7 +107,7 @@ struct MobileHistoryView: View {
                     canceling.remove(id)
                 }
             }
-            .buttonStyle(.bordered).controlSize(.small)
+            .buttonStyle(.bordered)
             if let error = cancelErrors[id] {
                 Text(error).font(.footnote).foregroundStyle(Theme.danger)
             }

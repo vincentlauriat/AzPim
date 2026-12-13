@@ -4,7 +4,15 @@ import WidgetKit
 // The widgets' views (2.0 step 4b), compiled by the widget extension, which draws them from the snapshot, and by the
 // app, whose Debug widget gallery renders them for screenshots. The family is a parameter (not `\.widgetFamily`), so
 // the gallery can draw every size. Countdowns are `Text(timerInterval:)` and the ring `ProgressView(timerInterval:)`:
-// they move by themselves between timeline entries.
+// they move by themselves between timeline entries. A widget has a fixed size: its text grows with Dynamic Type up to
+// xLarge (`widgetTypeSizes`), beyond that it would only be cut.
+
+extension View {
+    /// Dynamic Type of a widget or a Live Activity: up to xLarge, where the medium widget still holds its three roles.
+    func widgetTypeSizes() -> some View {
+        dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+}
 
 // MARK: - Active roles
 
@@ -14,6 +22,10 @@ struct ActiveRolesWidgetView: View {
     let family: WidgetFamily
 
     var body: some View {
+        content.widgetTypeSizes()
+    }
+
+    @ViewBuilder private var content: some View {
         if let first = roles.first {
             let others = roles.count - 1
             switch family {
@@ -25,6 +37,7 @@ struct ActiveRolesWidgetView: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(first.name))
+                .accessibilityValue(first.endAt.map { Text("Ends at \($0, style: .time)") } ?? Text("Permanent"))
             case .accessoryInline:
                 // « ☁︎ Contributor 1:23:45 »: one line, the symbol, the name and the countdown.
                 let label = Text(Image(systemName: first.symbol)) + Text(verbatim: " \(first.name) ")
@@ -84,6 +97,7 @@ private struct SoonestRole: View {
                 .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -116,6 +130,7 @@ private struct RoleList: View {
                         .lineLimit(1)
                         .frame(maxWidth: 84, alignment: .trailing)
                 }
+                .accessibilityElement(children: .combine)
             }
             Spacer(minLength: 0)
         }
@@ -133,6 +148,7 @@ private struct EmptyRoles: View {
                 AccessoryWidgetBackground()
                 Image(systemName: "checkmark.shield").font(.title3)
             }
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("No active role"))
         case .accessoryInline:
             Label("No active role", systemImage: "checkmark.shield")
@@ -141,7 +157,7 @@ private struct EmptyRoles: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         default:
             VStack(alignment: .leading, spacing: 6) {
-                Image(systemName: "checkmark.shield").font(.title2).foregroundStyle(Theme.slate)
+                Image(systemName: "checkmark.shield").font(.title2).foregroundStyle(Theme.slate).accessibilityHidden(true)
                 Spacer(minLength: 0)
                 Text("No active role").font(.headline)
             }
@@ -235,9 +251,13 @@ struct FavoritesWidgetView: View {
     static let shownInMedium = 4
 
     var body: some View {
+        content.widgetTypeSizes()
+    }
+
+    @ViewBuilder private var content: some View {
         if favorites.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Image(systemName: "star").font(.title2).foregroundStyle(Theme.violet)
+                Image(systemName: "star").font(.title2).foregroundStyle(Theme.violet).accessibilityHidden(true)
                 Spacer(minLength: 0)
                 Text("No favorites").font(.headline)
                 Text("Create favorites in AzPim.").font(.caption).foregroundStyle(.secondary)
@@ -258,7 +278,7 @@ struct FavoritesWidgetView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else if let first = favorites.first {
             VStack(alignment: .leading, spacing: 4) {
-                Image(systemName: "star.fill").font(.title2).foregroundStyle(Theme.violet)
+                Image(systemName: "star.fill").font(.title2).foregroundStyle(Theme.violet).accessibilityHidden(true)
                 Spacer(minLength: 0)
                 Text(first.name).font(.headline).lineLimit(2).minimumScaleFactor(0.8)
                 Text("\(first.roleCount) roles").font(.caption).foregroundStyle(.secondary)
@@ -267,6 +287,7 @@ struct FavoritesWidgetView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
             .widgetURL(WidgetSnapshot.favoriteURL(first.id))
         }
     }

@@ -7,6 +7,7 @@ import SwiftUI
 /// `startFavorite`). With a single favorite, its sheet opens at once.
 struct FavoriteChooserSheet: View {
     @Environment(RoleStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
     let close: () -> Void
 
     /// Nil until read (no « No Favorites » flash).
@@ -51,17 +52,33 @@ struct FavoriteChooserSheet: View {
             Button {
                 Task { await choose(favorite) }
             } label: {
-                HStack {
-                    Label(favorite.name, systemImage: "star.fill").foregroundStyle(Theme.violet)
-                    Spacer()
-                    if loading == favorite.id {
-                        ProgressView()
-                    } else {
-                        Text("\(favorite.items.count) roles").font(.footnote).foregroundStyle(.secondary)
+                // The count under the name at accessibility sizes, where both would not fit on one line.
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 4) {
+                        name(favorite)
+                        count(favorite)
+                    }
+                } else {
+                    HStack {
+                        name(favorite)
+                        Spacer()
+                        count(favorite)
                     }
                 }
             }
             .disabled(loading != nil)
+        }
+    }
+
+    private func name(_ favorite: Favorite) -> some View {
+        Label(favorite.name, systemImage: "star.fill").foregroundStyle(Theme.violet)
+    }
+
+    @ViewBuilder private func count(_ favorite: Favorite) -> some View {
+        if loading == favorite.id {
+            ProgressView()
+        } else {
+            Text("\(favorite.items.count) roles").font(.footnote).foregroundStyle(Theme.caption)
         }
     }
 

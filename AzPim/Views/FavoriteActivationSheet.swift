@@ -17,6 +17,7 @@ struct FavoriteRunRequest: Identifiable {
 /// per tenant. Prefilled like the Activation Sheet when every ticket role is in one tenant.
 struct FavoriteActivationSheet: View {
     @Environment(RoleStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
     let request: FavoriteRunRequest
     /// False outside the menu bar panel: keeps the records out of the time-to-activation median.
     var fromPanel = true
@@ -45,17 +46,20 @@ struct FavoriteActivationSheet: View {
         let block = self.block, needs = self.needs
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Activate \(request.favorite.name)").font(.headline)
-                Text("\(roles.count) roles").font(.caption).foregroundStyle(.secondary)
+                Text("Activate \(request.favorite.name)").font(.headline).accessibilityAddTraits(.isHeader)
+                Text("\(roles.count) roles").font(.caption).foregroundStyle(Theme.caption)
             }
 
             VStack(alignment: .leading, spacing: 4) {
                 let spansTenants = self.spansTenants
+                // Its warning under each role at accessibility sizes (iPhone), where a line holds a few words.
+                let large = typeSize.isAccessibilitySize
+                let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 6))
                 ForEach(roles) { role in
-                    HStack(spacing: 6) {
+                    layout {
                         Text(roleLine(role, tenant: spansTenants))
-                            .lineLimit(1).truncationMode(.middle)
-                        Spacer(minLength: 4)
+                            .lineLimit(large ? nil : 1).truncationMode(.middle)
+                        if !large { Spacer(minLength: 4) }
                         if role.policyFetchedAt == nil {
                             Text("Not sent: unreadable policy").font(.caption).foregroundStyle(Theme.warning)
                         } else if role.requiresTicket {
@@ -70,11 +74,11 @@ struct FavoriteActivationSheet: View {
                 TextField("Justification", text: $justification,
                           prompt: Text(needs.justification ? "Why do you need these roles?" : "Leave empty to keep each role’s own"),
                           axis: .vertical)
-                    .lineLimit(2...4)
+                    .lineLimit(typeSize.isAccessibilitySize ? 3...8 : 2...4)
                     .focused($focused)
                 // Said whether the field is empty or not: what is typed here wins over each role's own.
                 if needs.replacesJustification {
-                    Text("Replaces each role’s justification.").font(.caption).foregroundStyle(.secondary)
+                    Text("Replaces each role’s justification.").font(.caption).foregroundStyle(Theme.caption)
                 }
             }
 
@@ -95,7 +99,7 @@ struct FavoriteActivationSheet: View {
                         .disabled(block != nil || sending)
                 }
                 if !sending, let block {
-                    Text(block.message).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
+                    Text(block.message).font(.caption).foregroundStyle(Theme.caption).multilineTextAlignment(.trailing)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

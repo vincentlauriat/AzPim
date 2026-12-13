@@ -50,7 +50,7 @@ struct DurationPicker: View {
     }
 
     @ViewBuilder private func chip(_ title: String, value: Int) -> some View {
-        let button = Button(title) { minutes = value }.controlSize(.small)
+        let button = Button(title) { minutes = value }.controlSize(Theme.secondaryControl)
         // The chip matching the current duration is filled.
         if minutes == value {
             button.buttonStyle(.borderedProminent).tint(Theme.accentFill).accessibilityAddTraits(.isSelected)

@@ -8,6 +8,7 @@ struct RoleLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RoleActivityAttributes.self) { context in
             RoleActivityLockScreen(context: context)
+                .widgetTypeSizes()
                 .activityBackgroundTint(nil)
                 .activitySystemActionForegroundColor(Color(uiColor: UIColor(hex: Theme.Tone.accent.dark)))
         } dynamicIsland: { context in
@@ -78,6 +79,7 @@ private struct RoleActivityLockScreen: View {
                 Text(context.attributes.scopeName).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                 OthersLabel(count: context.state.otherActive)
             }
+            .accessibilityElement(children: .combine)
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 6) {
                 RoleTimer(state: context.state, isStale: context.isStale)
@@ -141,6 +143,7 @@ private struct ExtendButton: View {
             Link(destination: url) {
                 Label("Extend", systemImage: "clock.arrow.circlepath").font(.subheadline.weight(.semibold))
             }
+            .accessibilityHint(Text("Opens the role in AzPim, where Extend runs."))
             .buttonStyle(.borderedProminent)
             .tint(ActivityTone.accent(dark: false))
         }

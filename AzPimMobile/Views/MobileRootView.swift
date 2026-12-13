@@ -59,7 +59,16 @@ struct MobileRootView: View {
                             isPresented: Binding(get: { navigation.deactivating != nil },
                                                  set: { if !$0 { navigation.deactivating = nil } }),
                             titleVisibility: .visible, presenting: navigation.deactivating) { assignment in
-            Button("Deactivate", role: .destructive) { Task { await store.deactivate(assignment) } }
+            Button("Deactivate", role: .destructive) {
+                // The card leaves the screen (or shows the error): VoiceOver hears which.
+                let id = assignment.id, name = assignment.displayRoleName
+                Task {
+                    // Said as soon as Azure answers, then the refresh `deactivate` would have run.
+                    let done = await store.deactivate(assignment, refreshAfter: false)
+                    VoiceOverAnnouncer.post(done ? String(localized: "\(name): deactivated") : store.rowErrors[id])
+                    if done { await store.refresh() }
+                }
+            }
         } message: { assignment in
             Text(assignment.displayScopeName)
         }
@@ -75,6 +84,12 @@ struct MobileRootView: View {
             if let role = store.resolvedRole(id: id) { navigation.selection = role.id }
             store.focusedRoleId = nil
         }
+        // VoiceOver hears the offline line and each new refresh error, as on the Mac panel (they appear without moving
+        // the focus). Here, above the layout switch, so a fold or a scrolled list never says them twice.
+        .onChange(of: store.isOffline ? store.lastOnline.map(StatusSection.offlineText) : nil) { _, new in
+            VoiceOverAnnouncer.post(new)
+        }
+        .onChange(of: refreshErrorTexts) { old, new in new.filter { !old.contains($0) }.forEach(VoiceOverAnnouncer.post) }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             store.panelOpenedAt = .now
@@ -83,13 +98,27 @@ struct MobileRootView: View {
             Task { await store.refreshIfStale() }
         }
     }
+
+    /// The refresh errors the panel's banners show (`StatusSection`: accounts in use, offline aside), prefixed with the
+    /// account when there are several, as on the Mac panel.
+    private var refreshErrorTexts: [String] {
+        let supersession = store.supersession(accountList)
+        let accounts = accountList.filter { !supersession.isRetired($0.id) }
+        return accounts.flatMap { account in
+            Set((store.refreshErrors[account.id] ?? [:]).values).filter { $0 != .offline }.map(\.message).sorted().map {
+                accounts.count > 1 ? String(localized: "\(account.upn): \($0)") : $0
+            }
+        }
+    }
 }
 
-/// Shown while the demo runs: the data is fictional, and Settings has Exit demo.
+/// Shown while the demo runs: the data is fictional, and Settings has Exit demo. Its text stops growing at the first
+/// accessibility size: a strip always on screen must not take the content's room.
 private struct DemoStrip: View {
     var body: some View {
         Label("Demo · fictional data", systemImage: "theatermasks")
             .font(.caption.weight(.semibold))
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .foregroundStyle(Theme.violet)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)

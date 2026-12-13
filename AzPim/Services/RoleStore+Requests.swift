@@ -294,7 +294,10 @@ extension RoleStore {
             guard wasPending, Date.now.timeIntervalSince(record.sentAt) < 86_400,
                   let text = RequestDecision.notification(status: status, roleName: record.displayRoleName,
                                                           scopeName: record.displayScopeName) else { continue }
-            await notifications.notify(title: text.title, body: text.body)
+            // No banner to read: VoiceOver says the decision, as `announce` does for a result.
+            if await !notifications.notify(title: text.title, body: text.body) {
+                VoiceOverAnnouncer.post("\(text.title). \(text.body)")
+            }
         }
     }
 
