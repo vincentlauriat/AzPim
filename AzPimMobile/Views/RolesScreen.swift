@@ -190,7 +190,7 @@ struct StatusSection: View {
     }
 }
 
-/// Settings, History (with the count of requests waiting for an approver) and the refresh spinner.
+/// Settings, Favorites, History (with the count of requests waiting for an approver) and the refresh spinner.
 struct MobileToolbar: ToolbarContent {
     @Environment(RoleStore.self) private var store
     @Environment(MobileNavigation.self) private var navigation

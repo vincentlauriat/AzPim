@@ -41,7 +41,7 @@ struct FavoritesScreen: View {
         .confirmationDialog(confirmingDelete.map { String(localized: "Delete “\($0.name)”?") } ?? "",
                             isPresented: Binding(get: { confirmingDelete != nil }, set: { if !$0 { confirmingDelete = nil } }),
                             titleVisibility: .visible, presenting: confirmingDelete) { favorite in
-            Button("Delete", role: .destructive) { store.delete(favorite) }
+            Button("Delete", role: .destructive) { confirmingDelete = nil; store.delete(favorite) }
         } message: { favorite in
             Text("\(favorite.items.count) roles")
         }
@@ -175,12 +175,15 @@ struct FavoriteDetailScreen: View {
     }
 
     private func rename(_ favorite: Favorite) {
-        switch store.rename(favorite, to: name, others: favorites.filter { $0.id != favorite.id }.map(\.name)) {
+        // Leaving the screen after « Delete favorite » calls this on the deleted model: read nothing from it.
+        guard favorite.modelContext != nil, !favorite.isDeleted else { return }
+        switch store.rename(favorite, to: name, others: favorites.filter { $0.id != favoriteId }.map(\.name)) {
         case .success:
             nameError = nil
         case .failure(let failure):
-            nameError = String(localized: "\(failure.userMessage) — kept “\(favorite.name)”.")
-            VoiceOverAnnouncer.post(nameError)
+            let message = String(localized: "\(failure.userMessage) — kept “\(favorite.name)”.")
+            if message != nameError { VoiceOverAnnouncer.post(message) }   // Return, focus loss and leaving all rename
+            nameError = message
         }
     }
 
