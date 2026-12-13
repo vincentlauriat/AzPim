@@ -33,8 +33,9 @@ struct MobileRootView: View {
                 }
             }
         }
-        // The demo (« Try the demo »): a thin strip above every screen, in both layouts.
-        .safeAreaInset(edge: .top, spacing: 0) { if session.isDemo { DemoStrip() } }
+        // The demo (« Try the demo »): a thin strip under every screen, in both layouts (at the top it would run under
+        // the navigation bar's floating toolbar).
+        .safeAreaInset(edge: .bottom, spacing: 0) { if session.isDemo { DemoStrip() } }
         .environment(navigation)
         .sheet(item: $navigation.activating) { role in
             ScrollView { ActivationSheet(role: role) { navigation.activating = nil }.padding(.top, 8) }
@@ -91,8 +92,8 @@ private struct DemoStrip: View {
             .font(.caption.weight(.semibold))
             .foregroundStyle(Theme.violet)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 4)
-            .background(Theme.violet.opacity(0.12))
+            .padding(.vertical, 6)
+            .background(.bar)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
     }
