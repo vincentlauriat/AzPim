@@ -17,7 +17,7 @@ struct ErrorBanner: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Label {
-                Text(account.map { String(localized: "\($0): \(kind.message)") } ?? kind.message).font(.system(size: 12))
+                Text(account.map { String(localized: "\($0): \(kind.message)") } ?? kind.message).font(Self.font)
             } icon: {
                 Image(systemName: icon).foregroundStyle(Theme.warning)
             }
@@ -32,16 +32,23 @@ struct ErrorBanner: View {
                     #endif
                     copied = true
                 }
-                .controlSize(.small)
+                .controlSize(Theme.secondaryControl)
             }
             if case .interactionRequired = kind, let onSignIn {
-                Button("Sign in…", action: onSignIn).controlSize(.small)
+                Button("Sign in…", action: onSignIn).controlSize(Theme.secondaryControl)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(Theme.warning.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
+
+    /// The Mac panel's fixed 12 pt; a Dynamic Type style on iPhone.
+    #if os(iOS)
+    private static let font = Font.footnote
+    #else
+    private static let font = Font.system(size: 12)
+    #endif
 
     private var icon: String {
         switch kind {

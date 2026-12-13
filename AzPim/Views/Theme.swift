@@ -28,6 +28,22 @@ enum Theme {
     /// Entra roles (iPhone source icons).
     static let teal = Tone.teal.color
 
+    /// Captions under a title (scope, hints, why a button is disabled): the system's secondary grey on the Mac; the
+    /// slate token on iPhone, where that grey stays under 4.5:1 on white cards and translucent sheets.
+    #if os(iOS)
+    static let caption = slate
+    #else
+    static let caption = Color.secondary
+    #endif
+
+    /// Size of a secondary bordered button (duration chips, banner actions): small in the Mac panel, regular on iPhone
+    /// for a finger-sized target.
+    #if os(iOS)
+    static let secondaryControl = ControlSize.regular
+    #else
+    static let secondaryControl = ControlSize.small
+    #endif
+
     /// Fill of a prominent button (Activate): its white label keeps 4.5:1 or more.
     static let accentFill = Tone.accentFill.color
 

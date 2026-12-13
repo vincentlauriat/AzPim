@@ -143,9 +143,11 @@ final class NotificationScheduler: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    /// Immediate notification (follow-ups, approval decisions).
-    func notify(title: String, body: String) async {
+    /// Immediate notification (follow-ups, approval decisions). False when notifications are not allowed (nothing shows).
+    @discardableResult
+    func notify(title: String, body: String) async -> Bool {
         await center.add(LocalNotification(id: UUID().uuidString, title: title, body: body))
+        return await center.isAuthorized()
     }
 
     /// Result of an action, posted only when notifications are allowed: false when not posted (the caller's inline

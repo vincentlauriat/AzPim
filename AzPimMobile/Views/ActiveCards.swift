@@ -9,21 +9,19 @@ extension ActiveAssignment {
     /// Azure refuses deactivation within 5 minutes of activation (BackendSchema › business rules).
     func isTooRecentToDeactivate(at now: Date) -> Bool { now.timeIntervalSince(startAt) < 300 }
 
-    /// VoiceOver: « Contributor, rg-app-prod, 3 hours, 15 minutes left », or « …, Permanent ».
-    func spokenSummary(now: Date, alsoPermanent: Bool) -> String {
-        var parts = [displayRoleName, displayScopeName]
+    /// VoiceOver label of its card: « Contributor, rg-app-prod ».
+    var spokenName: String { "\(displayRoleName), \(displayScopeName)" }
+
+    /// VoiceOver value of its card, what its dial shows first: « 3 hours, 15 minutes left » or « Permanent » (maybe
+    /// « also permanent »), then in progress and the row's last error.
+    @MainActor func spokenState(in store: RoleStore, alsoPermanent: Bool) -> String {
+        var parts: [String] = []
         if let endAt {
-            parts.append(String(localized: "\(Countdown.spoken(endAt.timeIntervalSince(now))) left"))
+            parts.append(String(localized: "\(Countdown.spoken(endAt.timeIntervalSince(store.now))) left"))
         } else {
             parts.append(String(localized: "Permanent"))
         }
         if alsoPermanent { parts.append(String(localized: "also permanent")) }
-        return parts.joined(separator: ", ")
-    }
-
-    /// VoiceOver value of its card: in progress, and the row's last error.
-    @MainActor func spokenState(in store: RoleStore) -> String {
-        var parts: [String] = []
         if store.isBusy(self) { parts.append(String(localized: "In progress")) }
         if let error = store.rowErrors[id] { parts.append(error) }
         return parts.joined(separator: ", ")
@@ -84,10 +82,10 @@ struct HeroCard: View {
             summary
             buttons
             if let role = assignment.eligibleRole, let result = navigation.extendResults[role.id] {
-                Text(result).font(.footnote).foregroundStyle(.secondary)
+                Text(result).font(.footnote).foregroundStyle(Theme.caption)
             }
             if tooRecent {
-                Text("Can't deactivate within 5 minutes of activation.").font(.footnote).foregroundStyle(.secondary)
+                Text("Can't deactivate within 5 minutes of activation.").font(.footnote).foregroundStyle(Theme.caption)
             }
             if let error = store.rowErrors[assignment.id] {
                 Text(error).font(.footnote).foregroundStyle(Theme.danger)
@@ -96,8 +94,8 @@ struct HeroCard: View {
         .padding(18)
         .dialCard(radius: 24, glow: Theme.remaining(remaining))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(heroLabel)
-        .accessibilityValue(assignment.spokenState(in: store))
+        .accessibilityLabel(assignment.spokenName)
+        .accessibilityValue(heroValue)
         .accessibilityHint(tooRecent ? Text("Can't deactivate within 5 minutes of activation.") : Text(""))
         .opensDetail(assignment.detailRowId, navigation: navigation)
         .accessibilityActions { activeRoleActions(assignment, store: store, navigation: navigation) }
@@ -108,27 +106,28 @@ struct HeroCard: View {
         assignment.assignmentType == .activated && !store.isBusy(assignment) && assignment.isTooRecentToDeactivate(at: store.now)
     }
 
-    /// The summary and the last Extend result (also announced when it comes).
-    private var heroLabel: String {
-        let summary = assignment.spokenSummary(now: store.now, alsoPermanent: alsoPermanent)
-        guard let role = assignment.eligibleRole, let result = navigation.extendResults[role.id] else { return summary }
-        return "\(summary), \(result)"
+    /// The time left and state, then the last Extend result (also announced when it comes).
+    private var heroValue: String {
+        let state = assignment.spokenState(in: store, alsoPermanent: alsoPermanent)
+        guard let role = assignment.eligibleRole, let result = navigation.extendResults[role.id] else { return state }
+        return "\(state), \(result)"
     }
 
     private var summary: some View {
         stacked {
             ActivationDial(assignment: assignment, size: min(dialSize, 132))
             VStack(alignment: .leading, spacing: 3) {
-                Text(assignment.displayRoleName).font(.title3.weight(.semibold)).lineLimit(3)
-                Text(assignment.displayScopeName).font(.subheadline).foregroundStyle(.secondary)
-                    .lineLimit(2).truncationMode(.middle)
+                Text(assignment.displayRoleName).font(.title3.weight(.semibold))
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 3)
+                Text(assignment.displayScopeName).font(.subheadline).foregroundStyle(Theme.caption)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2).truncationMode(.middle)
                 if let remaining {
                     Text(Countdown.long(remaining))
                         .font(.system(.title2, design: .rounded, weight: .semibold)).monospacedDigit()
                         .foregroundStyle(Theme.remaining(remaining))
                         .padding(.top, 4)
                 }
-                if alsoPermanent { Text("also permanent").font(.caption).foregroundStyle(.secondary) }
+                if alsoPermanent { Text("also permanent").font(.caption).foregroundStyle(Theme.caption) }
             }
             if !typeSize.isAccessibilitySize {
                 Spacer(minLength: 0)
@@ -163,15 +162,20 @@ struct HeroCard: View {
     }
 }
 
-/// A hero button's symbol and title, on one line, as wide as the button may be.
+/// A hero button's symbol and title on one line, as wide as the button may be. When they do not fit (accessibility
+/// sizes) the symbol goes first, then the title wraps: never shrunk or cut.
 private struct ActionTitle: View {
     let title: LocalizedStringKey
     let systemImage: String
 
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: systemImage).accessibilityHidden(true)
-            Text(title).lineLimit(1).minimumScaleFactor(0.8)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                Image(systemName: systemImage).accessibilityHidden(true)
+                Text(title).lineLimit(1)
+            }
+            Text(title).lineLimit(1)
+            Text(title).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
         .font(.body.weight(.semibold))
         .frame(maxWidth: .infinity)
@@ -183,6 +187,7 @@ private struct ActionTitle: View {
 struct ActiveRoleCard: View {
     @Environment(RoleStore.self) private var store
     @Environment(MobileNavigation.self) private var navigation
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var dialSize: CGFloat = 46
     let assignment: ActiveAssignment
     let alsoPermanent: Bool
@@ -190,6 +195,8 @@ struct ActiveRoleCard: View {
     private var remaining: TimeInterval? { assignment.endAt.map { $0.timeIntervalSince(store.now) } }
 
     var body: some View {
+        // One card per row at accessibility sizes (`RolesScreen`): room for every line in full.
+        let large = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
                 if assignment.endAt != nil {
@@ -201,19 +208,19 @@ struct ActiveRoleCard: View {
                 actions
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(assignment.displayRoleName).font(.subheadline.weight(.semibold)).lineLimit(2)
+                Text(assignment.displayRoleName).font(.subheadline.weight(.semibold)).lineLimit(large ? nil : 2)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(assignment.displayScopeName).font(.caption).foregroundStyle(.secondary)
-                    .lineLimit(1).truncationMode(.middle)
-                if alsoPermanent { Text("also permanent").font(.caption2).foregroundStyle(.secondary) }
+                Text(assignment.displayScopeName).font(.caption).foregroundStyle(Theme.caption)
+                    .lineLimit(large ? nil : 1).truncationMode(.middle)
+                if alsoPermanent { Text("also permanent").font(.caption2).foregroundStyle(Theme.caption) }
             }
             Spacer(minLength: 0)
             status
             if tooRecent {
-                Text("Deactivate after 5 min").font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+                Text("Deactivate after 5 min").font(.caption2).foregroundStyle(Theme.caption).lineLimit(large ? nil : 2)
             }
             if let error = store.rowErrors[assignment.id] {
-                Text(error).font(.caption).foregroundStyle(Theme.danger).lineLimit(3)
+                Text(error).font(.caption).foregroundStyle(Theme.danger).lineLimit(large ? nil : 3)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -221,8 +228,8 @@ struct ActiveRoleCard: View {
         .dialCard()
         .contextMenu { activeRoleActions(assignment, store: store, navigation: navigation) }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(assignment.spokenSummary(now: store.now, alsoPermanent: alsoPermanent))
-        .accessibilityValue(assignment.spokenState(in: store))
+        .accessibilityLabel(assignment.spokenName)
+        .accessibilityValue(assignment.spokenState(in: store, alsoPermanent: alsoPermanent))
         .accessibilityHint(tooRecent ? Text("Can't deactivate within 5 minutes of activation.") : Text(""))
         .opensDetail(assignment.detailRowId, navigation: navigation)
         .accessibilityActions { activeRoleActions(assignment, store: store, navigation: navigation) }
@@ -269,7 +276,7 @@ struct ActiveRoleCard: View {
     }
 }
 
-/// A card's small action: a symbol in a tinted circle, dimmed when disabled.
+/// A card's small action: a symbol in a tinted circle, dimmed when disabled; tappable over 44 pt.
 private struct CircleSymbol: View {
     @Environment(\.isEnabled) private var isEnabled
     @ScaledMetric(relativeTo: .body) private var size: CGFloat = 32
@@ -283,6 +290,8 @@ private struct CircleSymbol: View {
             .frame(width: min(size, 48), height: min(size, 48))
             .background(tint.opacity(0.14), in: Circle())
             .opacity(isEnabled ? 1 : 0.4)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
     }
 }
 

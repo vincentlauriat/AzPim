@@ -87,12 +87,12 @@ struct RoleDetailScreen: View {
                     HStack { ProgressView(); Spacer() }
                 } else if let assignment = row.assignment {
                     Button { navigation.extend(role, store: store) } label: {
-                        Label("Extend", systemImage: "clock.arrow.circlepath")
+                        Label("Extend", systemImage: "clock.arrow.circlepath").wrapsLines()
                     }
                     .disabled(store.isOffline)
                     let tooRecent = assignment.isTooRecentToDeactivate(at: store.now)
                     Button(role: .destructive) { navigation.deactivating = assignment } label: {
-                        Label("Deactivate…", systemImage: "stop.circle")
+                        Label("Deactivate…", systemImage: "stop.circle").wrapsLines()
                     }
                     .disabled(tooRecent || store.isOffline)
                     if tooRecent {
@@ -101,7 +101,7 @@ struct RoleDetailScreen: View {
                 } else {
                     let block = role.activateBlock(in: store)
                     Button { navigation.activating = role } label: {
-                        Label("Activate…", systemImage: "bolt.fill")
+                        Label("Activate…", systemImage: "bolt.fill").wrapsLines()
                     }
                     .disabled(block != nil)
                     if let block { Text(block.message).font(.footnote).foregroundStyle(.secondary) }
@@ -132,7 +132,12 @@ struct RoleDetailScreen: View {
                     VoiceOverAnnouncer.post(String(localized: "Added to “\(favorite.name)”"))
                 }
             } label: {
-                Label("Add to favorite", systemImage: "star")
+                // Not a `Label`: a menu's label in a list row cuts its wrapped title at accessibility sizes.
+                HStack(alignment: .firstTextBaseline) {
+                    Image(systemName: "star").accessibilityHidden(true)
+                    Text("Add to favorite").multilineTextAlignment(.leading).wrapsLines()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             if let name = addedTo[role.id] {
                 Label("Added to “\(name)”", systemImage: "checkmark.circle.fill")
@@ -216,5 +221,12 @@ struct DetailRow: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+private extension View {
+    /// A list button's title wraps at accessibility sizes instead of being cut.
+    func wrapsLines() -> some View {
+        fixedSize(horizontal: false, vertical: true)
     }
 }

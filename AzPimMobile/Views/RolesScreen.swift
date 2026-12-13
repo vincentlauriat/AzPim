@@ -144,10 +144,12 @@ struct RolesScreen: View {
             HStack {
                 Text("Favorites")
                 Spacer()
-                Button("Edit") { navigation.showFavorites = true }
-                    .font(.subheadline)
-                    .textCase(nil)
-                    .accessibilityLabel("Edit Favorites")
+                Button { navigation.showFavorites = true } label: {
+                    Text("Edit").frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .font(.subheadline)
+                .textCase(nil)
+                .accessibilityLabel("Edit Favorites")
             }
         }
     }
@@ -172,11 +174,11 @@ struct StatusSection: View {
                 .sorted { $0.message < $1.message }.map { (account, $0) }
         }
         let recent = store.lastResult.flatMap { $0.isRecent(at: store.now) ? $0 : nil }
-        if store.isOffline || !banners.isEmpty || recent != nil {
+        let offline = store.isOffline ? store.lastOnline.map(Self.offlineText) : nil
+        if offline != nil || !banners.isEmpty || recent != nil {
             Section {
-                if store.isOffline, let lastOnline = store.lastOnline {
-                    Label("Offline · data from \(lastOnline.appFormatted(date: .omitted, time: .shortened))",
-                          systemImage: "wifi.slash")
+                if let offline {
+                    Label(offline, systemImage: "wifi.slash")
                         .font(.callout).foregroundStyle(Theme.warning)
                 }
                 ForEach(banners, id: \.1.message) { account, kind in
@@ -187,6 +189,11 @@ struct StatusSection: View {
                 if let recent { ResultStatusLine(result: recent) }
             }
         }
+    }
+
+    /// The offline line; also announced by `MobileRootView`.
+    static func offlineText(_ lastOnline: Date) -> String {
+        String(localized: "Offline · data from \(lastOnline.appFormatted(date: .omitted, time: .shortened))")
     }
 }
 

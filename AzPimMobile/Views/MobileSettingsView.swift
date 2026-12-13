@@ -10,6 +10,7 @@ struct MobileSettingsView: View {
     @Environment(RoleStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(LiveActivityController.self) private var liveActivity
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(LiveActivityController.enabledKey) private var liveActivityEnabled = true
     @Query(sort: \Account.sortOrder) private var accountList: [Account]
     @State private var busy = false
@@ -97,26 +98,31 @@ struct MobileSettingsView: View {
         }
     }
 
+    /// The account, its Entra roles state and Sign out: side by side, stacked at accessibility sizes (where the UPN
+    /// wraps instead of being cut and each button keeps a whole line).
     private func accountRow(_ account: Account) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(account.upn).font(.body.weight(.medium)).lineLimit(1).truncationMode(.middle)
+        let large = typeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(account.upn).font(.body.weight(.medium)).lineLimit(large ? nil : 1).truncationMode(.middle)
             Text(account.tenantName ?? account.tenantId).font(.footnote).foregroundStyle(.secondary)
-            HStack {
+            layout {
                 switch account.directoryAccess {
                 case .enabled:
                     Label("Entra roles enabled", systemImage: "checkmark.circle.fill")
                         .font(.footnote).foregroundStyle(Theme.active)
+                        .fixedSize(horizontal: false, vertical: true)
                 case .consentRequired:
-                    Button("Admin consent required…") { consentAccount = account }
+                    Button { consentAccount = account } label: { Text("Admin consent required…").tapTarget() }
                         .font(.footnote).buttonStyle(.borderless)
                 case .notRequested:
-                    Button("Enable Entra roles") { Task { await enableDirectory(account) } }
+                    Button { Task { await enableDirectory(account) } } label: { Text("Enable Entra roles").tapTarget() }
                         .font(.footnote).buttonStyle(.borderless).disabled(busy)
                 case .notApplicable:
                     EmptyView()
                 }
-                Spacer()
-                Button("Sign out", role: .destructive) { signingOut = account }
+                if !large { Spacer() }
+                Button(role: .destructive) { signingOut = account } label: { Text("Sign out").tapTarget() }
                     .font(.footnote).buttonStyle(.borderless)
             }
         }
@@ -160,5 +166,12 @@ struct MobileSettingsView: View {
         } catch {
             self.error = AccountService.message(for: error)
         }
+    }
+}
+
+private extension View {
+    /// A small text button's label, 44 pt tall at least: the whole height is tappable.
+    func tapTarget() -> some View {
+        frame(minHeight: 44).contentShape(Rectangle())
     }
 }

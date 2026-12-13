@@ -239,6 +239,22 @@
         }
       }
     },
+    "%@: deactivated" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: deactivated"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : désactivé"
+          }
+        }
+      }
+    },
     "%@: not sent (%@)" : {
       "localizations" : {
         "en" : {
@@ -2349,6 +2365,22 @@
         }
       }
     },
+    "Ends at %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends at %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se termine à %@"
+          }
+        }
+      }
+    },
     "Entra" : {
       "shouldTranslate" : false
     },
@@ -3558,6 +3590,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre la fiche d’activation"
+          }
+        }
+      }
+    },
+    "Opens the role in AzPim, where Extend runs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the role in AzPim, where Extend runs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre le rôle dans AzPim, où se fait la prolongation."
           }
         }
       }

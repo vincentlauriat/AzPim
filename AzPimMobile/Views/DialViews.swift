@@ -140,7 +140,7 @@ struct EmptyDialCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("No active role").font(.headline)
                 Text("Activate an eligible role below: its countdown shows here.")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(Theme.caption)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
