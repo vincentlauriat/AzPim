@@ -201,10 +201,15 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         CODE_SIGN_ENTITLEMENTS: AzPimMobile/AzPimMobile.entitlements
-        # Simulator: ad-hoc signed so the keychain group entitlement applies (MSAL cache). Device and App Store
-        # builds need the team's App ID and provisioning profile (step 5).
+        # Debug (simulator): ad-hoc signed so the keychain group entitlement applies (MSAL cache).
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
+      # Release (device, App Store): Xcode-managed signing, no hard-coded profile; archive with -allowProvisioningUpdates.
+      configs:
+        Release:
+          CODE_SIGN_IDENTITY: "Apple Development"
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: KFLACS69T9
     info:
       path: AzPimMobile/Info.plist
       properties:
@@ -237,6 +242,8 @@ targets:
         LSApplicationQueriesSchemes: [msauthv2, msauthv3]
         # Live Activity of the role that ends first (2.0 step 4a), started from the foreground app only.
         NSSupportsLiveActivities: true
+        # Only HTTPS and OS-provided crypto: exempt from export compliance questions on upload.
+        ITSAppUsesNonExemptEncryption: false
 
   # Widget extension: draws the Live Activity (2.0 step 4a), the widgets (4b) and the Control Center control (4c). No
   # AzPimCore, no MSAL, no network; it only reads the widget snapshot the app writes to the App Group.
@@ -264,6 +271,12 @@ targets:
         CODE_SIGN_STYLE: Manual
         MARKETING_VERSION: "2.0"
         CURRENT_PROJECT_VERSION: "1"
+      # Release: same as the app (Xcode-managed signing).
+      configs:
+        Release:
+          CODE_SIGN_IDENTITY: "Apple Development"
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: KFLACS69T9
     info:
       path: AzPimWidgets/Info.plist
       properties:

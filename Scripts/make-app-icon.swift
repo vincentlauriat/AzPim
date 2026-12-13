@@ -1,12 +1,15 @@
 #!/usr/bin/env swift
 // Generates the AzPim app icon set (shield + countdown dial) into AppIcon.appiconset,
-// plus docs/assets/icon-256.png for the README and the landing page.
+// plus docs/assets/icon-256.png for the README and the landing page, and the iPhone icon
+// (AzPimMobile/Assets.xcassets): same artwork, full-bleed and fully opaque (the App Store rejects an alpha channel;
+// iOS applies the rounded mask itself).
 // Usage: ./Scripts/make-app-icon.swift
 import AppKit
 
 let canvas: CGFloat = 1024
 let root = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().deletingLastPathComponent()
 let iconSet = root.appendingPathComponent("AzPim/Assets.xcassets/AppIcon.appiconset")
+let iosIconSet = root.appendingPathComponent("AzPimMobile/Assets.xcassets/AppIcon.appiconset")
 let docsIcon = root.appendingPathComponent("docs/assets/icon-256.png")
 
 func color(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
@@ -26,22 +29,26 @@ func arc(_ ctx: CGContext, center: CGPoint, ring: (radius: CGFloat, width: CGFlo
     ctx.restoreGState()
 }
 
-func draw(_ ctx: CGContext) {
-    // Body on the macOS icon grid: 824 pt square, 185 pt corner radius, soft drop shadow.
-    let body = CGPath(roundedRect: CGRect(x: 100, y: 100, width: 824, height: 824),
-                      cornerWidth: 185, cornerHeight: 185, transform: nil)
-    ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -10), blur: 28, color: color(0x000000, 0.35))
-    ctx.addPath(body)
-    ctx.setFillColor(color(0x0B4FC9))
-    ctx.fillPath()
-    ctx.restoreGState()
-    ctx.saveGState()
-    ctx.addPath(body)
-    ctx.clip()
+func draw(_ ctx: CGContext, fullBleed: Bool = false) {
     let gradient = CGGradient(colorsSpace: nil, colors: [color(0x3D8BFF), color(0x0A3FB0)] as CFArray, locations: [0, 1])!
-    ctx.drawLinearGradient(gradient, start: CGPoint(x: 512, y: 924), end: CGPoint(x: 512, y: 100), options: [])
-    ctx.restoreGState()
+    if fullBleed {
+        ctx.drawLinearGradient(gradient, start: CGPoint(x: 512, y: canvas), end: CGPoint(x: 512, y: 0), options: [])
+    } else {
+        // Body on the macOS icon grid: 824 pt square, 185 pt corner radius, soft drop shadow.
+        let body = CGPath(roundedRect: CGRect(x: 100, y: 100, width: 824, height: 824),
+                          cornerWidth: 185, cornerHeight: 185, transform: nil)
+        ctx.saveGState()
+        ctx.setShadow(offset: CGSize(width: 0, height: -10), blur: 28, color: color(0x000000, 0.35))
+        ctx.addPath(body)
+        ctx.setFillColor(color(0x0B4FC9))
+        ctx.fillPath()
+        ctx.restoreGState()
+        ctx.saveGState()
+        ctx.addPath(body)
+        ctx.clip()
+        ctx.drawLinearGradient(gradient, start: CGPoint(x: 512, y: 924), end: CGPoint(x: 512, y: 100), options: [])
+        ctx.restoreGState()
+    }
 
     // Shield.
     let shield = CGMutablePath()
@@ -70,15 +77,16 @@ func draw(_ ctx: CGContext) {
     ctx.restoreGState()
 }
 
-func render(_ size: Int) -> Data {
+func render(_ size: Int, fullBleed: Bool = false) -> Data {
     // Exactly size×size pixels (no Retina backing-scale doubling).
     let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
                         space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+                        bitmapInfo: (fullBleed ? CGImageAlphaInfo.noneSkipLast : .premultipliedLast).rawValue)!
     ctx.interpolationQuality = .high
     ctx.scaleBy(x: CGFloat(size) / canvas, y: CGFloat(size) / canvas)
-    draw(ctx)
-    return NSBitmapImageRep(cgImage: ctx.makeImage()!).representation(using: .png, properties: [:])!
+    draw(ctx, fullBleed: fullBleed)
+    let image = NSBitmapImageRep(cgImage: ctx.makeImage()!)
+    return image.representation(using: .png, properties: [:])!
 }
 
 for size in [16, 32, 64, 128, 256, 512, 1024] {
@@ -86,5 +94,7 @@ for size in [16, 32, 64, 128, 256, 512, 1024] {
     try render(size).write(to: url)
     print("wrote \(url.lastPathComponent)")
 }
+try render(1024, fullBleed: true).write(to: iosIconSet.appendingPathComponent("icon_1024.png"))
+print("wrote AzPimMobile icon_1024.png (opaque, full-bleed)")
 try render(256).write(to: docsIcon)
 print("wrote docs/assets/icon-256.png")
