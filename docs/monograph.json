@@ -1090,6 +1090,11 @@
   "year": "2026",
   "notes": [
    {
+    "en": "<a href=\"privacy.html\">Privacy policy</a> · <a href=\"support.html\">Support</a>",
+    "fr": "<a href=\"privacy.html\">Politique de confidentialité</a> · <a href=\"support.html\">Assistance</a>",
+    "zh": "<a href=\"privacy.html\">隱私權政策</a> · <a href=\"support.html\">支援</a>"
+   },
+   {
     "en": "Not affiliated with Microsoft. Azure, Entra and Microsoft are trademarks of Microsoft.",
     "fr": "Sans lien avec Microsoft. Azure, Entra et Microsoft sont des marques de Microsoft.",
     "zh": "與 Microsoft 無關。Azure、Entra 與 Microsoft 為 Microsoft 的商標。"
