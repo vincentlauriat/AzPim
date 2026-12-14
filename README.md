@@ -5,13 +5,19 @@
 <h1 align="center">AzPim</h1>
 
 <p align="center">
-  Your Microsoft PIM roles in the macOS menu bar: see what is active, activate, extend and end roles,
-  without opening the Azure portal.
+  Your Microsoft PIM roles in the macOS menu bar and on iPhone: see what is active, activate, extend and end
+  roles, without opening the Azure portal.
+</p>
+
+<p align="center">
+  <a href="https://github.com/vincentlauriat/AzPim/releases/latest"><img src="https://img.shields.io/github/v/release/vincentlauriat/AzPim?label=Mac%20(DMG)" alt="Mac release"></a>
+  <a href="https://apps.apple.com/app/id6846723918"><img src="https://img.shields.io/badge/App%20Store-iPhone%20(iOS%2017%2B)-0D96F6?logo=apple&logoColor=white" alt="Download on the App Store"></a>
 </p>
 
 <p align="center">
   <a href="https://vincentlauriat.github.io/AzPim/">Website</a> ·
   <a href="#install">Install</a> ·
+  <a href="#azpim-for-iphone">iPhone</a> ·
   <a href="#sign-in">Sign-in</a> ·
   <a href="#privacy-and-security">Privacy</a> ·
   <a href="#technical-description">Technical description</a> ·
@@ -23,14 +29,15 @@
   <img src="docs/images/panel-fr-light.png" width="340" alt="The same panel in French, light appearance">
 </p>
 
-> **Status: 1.0.** Sign in with Microsoft (client ID built in, no app registration of your own) or with the Azure
+> **Status: Mac 1.0, iPhone 2.0.** AzPim for iPhone (iOS 17, iPhone only) is free on the
+> [App Store](https://apps.apple.com/app/id6846723918); the Mac app stays a signed and notarized DMG. On the Mac: sign in with Microsoft (client ID built in, no app registration of your own) or with the Azure
 > CLI. Verified live: Entra roles, PIM groups, MFA step-up. Not verified live yet: Shortcuts run headless
 > (`shortcuts run`, Raycast), see the Shortcuts row below.
 
 ## Contents
 
 **Presentation**
-[Why](#why) · [Features](#features) · [Install](#install) · [Sign-in](#sign-in) ·
+[Why](#why) · [Features](#features) · [AzPim for iPhone](#azpim-for-iphone) · [Install](#install) · [Sign-in](#sign-in) ·
 [Privacy and security](#privacy-and-security)
 
 **Technical description**
@@ -94,9 +101,37 @@ about to end in the middle of a deployment. AzPim keeps all of it one click away
 
 Screenshots use demo data (Contoso).
 
+## AzPim for iPhone
+
+Activate from your phone, work on your PC: the activation happens in Microsoft's cloud, so it applies everywhere.
+Your iPhone keeps the time. Free on the [App Store](https://apps.apple.com/app/id6846723918), iOS 17 or later, iPhone only.
+
+| | |
+|---|---|
+| **All eligible roles** | Microsoft Entra roles, Azure resource roles and PIM for Groups side by side; each role's policy is respected (maximum duration, justification, ticket, MFA, approval). |
+| **Countdown dials** | A dial for every active role; the one ending first is a hero card with Extend and Deactivate (green, orange under 15 min, red under 5). |
+| **Live Activity** | The role that ends first stays on the Lock Screen and in the Dynamic Island, with its countdown and an Extend button that opens the app on the role. |
+| **Widgets** | *Active roles* (Home Screen small and medium; Lock Screen rectangular, circular, inline) and *Favorites* (Home Screen). A widget never activates anything: it opens the sheet, which waits for Activate. |
+| **Expiry notification** | A reminder before a role ends, with **Extend** (runs in the foreground, on the role's detail). |
+| **Favorites** | Several roles at once, each with its own duration; built and edited on the iPhone (not synced with the Mac). |
+| **Control Center (iOS 18)** | The *Run Favorite* control opens a favorite chooser; nothing is activated until Activate is tapped. |
+| **Try the demo** | « Try the demo » on the welcome screen runs the app on fictional data, entirely on the device (no widgets, Live Activity or notifications from demo data). |
+| **Accessibility and layout** | VoiceOver and Dynamic Type; one column on a phone, two panes from 600 pt (iPhone Duo unfolded, landscape). |
+| **Sign-in** | Microsoft only (MSAL), through Microsoft Authenticator when installed; tokens in the iPhone's Keychain. Entra roles and PIM groups need the one-time admin consent, Azure resource roles do not. |
+
+<p align="center">
+  <img src="docs/images/iphone-roles-en.webp" width="220" alt="iPhone panel: the role that ends first as a large dial with Extend and Deactivate, other active roles as small cards">
+  <img src="docs/images/iphone-eligible-en.webp" width="220" alt="Favorites as chips and eligible roles grouped by source">
+  <img src="docs/images/iphone-detail-en.webp" width="220" alt="A role's detail with Extend, Deactivate, Add to favorite and its policy">
+</p>
+
+Implementation details are in [Build, tests and CI](#12-build-tests-and-ci) under *iPhone app (2.0)*.
+
 ## Install
 
-Requires macOS 14 or later. Download the signed and notarized DMG from
+**iPhone.** Install AzPim from the [App Store](https://apps.apple.com/app/id6846723918) (iOS 17 or later, free). Updates come from the App Store.
+
+**Mac.** Requires macOS 14 or later. Download the signed and notarized DMG from
 [GitHub Releases](https://github.com/vincentlauriat/AzPim/releases/latest) and drag AzPim to Applications.
 Updates arrive automatically through Sparkle, or from Settings › About › Check for Updates.
 
@@ -148,6 +183,9 @@ ticket and maximum duration.
 - **No server, no telemetry, no account.** For your roles, AzPim talks only to `management.azure.com`,
   `graph.microsoft.com` and `login.microsoftonline.com`. Release builds also check for updates on
   `raw.githubusercontent.com` (the Sparkle feed) and download updates from GitHub Releases.
+- **iPhone.** The iPhone app talks only to Microsoft (no update check: the App Store updates it), keeps MSAL's tokens in
+  the iPhone's Keychain, and its widgets read a snapshot with no token, account or tenant. Privacy policy:
+  [vincentlauriat.github.io/AzPim/privacy.html](https://vincentlauriat.github.io/AzPim/privacy.html).
 - **AzPim stores no token.** The Azure CLI keeps its own; the Microsoft sign-in uses the Keychain cache of
   Microsoft's MSAL library.
 - **Local data** (roles, policies, history, favorites) sits in `~/Library/Application Support/AzPim/`, a folder
@@ -913,7 +951,7 @@ AZPIM_SNAPSHOT=/tmp/shots build/Build/Products/Debug/AzPim.app/Contents/MacOS/Az
   7. hosted app tests, failing if zero tests ran;
   8. an unsigned Release build that checks `SUFeedURL`, `SUPublicEDKey` and a universal `x86_64` + `arm64` binary.
 
-**iPhone app (2.0, in progress).** The `AzPimMobile` target (iOS 17, iPhone, bundle id
+**iPhone app (2.0).** The `AzPimMobile` target (iOS 17, iPhone, bundle id
 `fr.vincentlauriat.azpim.ios`) compiles the Mac app's platform-neutral code from `AzPim/` (store, services,
 Activation Sheet, theme) with its own compact UI in `AzPimMobile/`. macOS-only lines (Azure CLI, AppKit, pasteboard)
 are behind `#if os(macOS)`; macOS-only files (hot key, deep links, Sparkle, menu bar, windows) are not in the target.
@@ -1073,6 +1111,8 @@ fixed by the next build.
 |---|---|
 | `AzPim/` | SwiftUI app: `AzPimApp.swift`, `Services/` (stores, MSAL, notifications, hot key, deep links, updater), `Intents/` (App Intents), `Views/`, `Debug/` (snapshot mode), String Catalogs, entitlements |
 | `AzPimMobile/` | iPhone app (2.0): compact SwiftUI UI, demo mode; shares the store and services of `AzPim/` |
+| `AzPimWidgets/` | iPhone widget extension: Live Activity, *Active roles* and *Favorites* widgets, *Run Favorite* control; draws only, no store, token or network code |
+| `Shared/` | Compiled by both the iPhone app and `AzPimWidgets`: Live Activity attributes (`LiveActivity/`), widget views (`Widgets/`), the *Run Favorite* intent (`Controls/`) |
 | `AzPimTests/` | Unit tests hosted in the Debug app (`RoleStore` with fakes) |
 | `Packages/AzPimCore/` | UI-free logic: `Auth/` (token providers, `az` runner, JWT claims), `PIM/` (ARM and Graph clients, HTTP client, errors), `Models/` (SwiftData schema, validation, supersession, preferences, deep links), `Activity/` (durations, tickets, quick activation, Extend, favorites, intents), `Resources/` (core strings), tests |
 | `Config/AzPim.xcconfig` | `AZPIM_CLIENT_ID` (optional git-ignored `AzPim.local.xcconfig` override) |
@@ -1100,8 +1140,8 @@ fixed by the next build.
 - [ ] Step 5 — quality: error states, accessibility, performance, security reviews (in progress)
 - [x] Step 6 — signed and notarized DMG, automatic updates (Sparkle): 1.0 shipped (build 7); 0.9.4 was the first AzPim build
 - [ ] Later — Mac App Store version
-- [ ] 2.0 — AzPim for iPhone: iOS target and Microsoft sign-in, adaptive layout (simulator) done; Live Activity and
-  widgets, App Store next
+- [x] 2.0 — AzPim for iPhone: Microsoft sign-in, adaptive layout, Live Activity, widgets, favorites, Control Center,
+  demo mode, accessibility; on the [App Store](https://apps.apple.com/app/id6846723918)
 
 ## License
 
