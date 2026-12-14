@@ -5,15 +5,15 @@
  "url": "https://vincentlauriat.github.io/AzPim/",
  "accent": "#0F6CBD",
  "meta": {
-  "title": "AzPim — your PIM roles in the macOS menu bar",
-  "description": "Free, open-source macOS menu bar app to see, activate, extend and deactivate your own Microsoft PIM roles: Azure resources, Entra roles and PIM groups. No portal, no telemetry.",
+  "title": "AzPim — your PIM roles in the macOS menu bar and on iPhone",
+  "description": "Free, open-source apps to see, activate, extend and deactivate your own Microsoft PIM roles from the macOS menu bar or your iPhone: Azure resources, Entra roles and PIM groups. No portal, no telemetry.",
   "og_image": "https://vincentlauriat.github.io/AzPim/images/panel-en-light.png",
   "favicon": "assets/icon-256.png"
  },
  "role": {
-  "en": "Microsoft PIM in the macOS menu bar",
-  "fr": "Microsoft PIM dans la barre de menus macOS",
-  "zh": "macOS 選單列中的 Microsoft PIM"
+  "en": "Microsoft PIM in the macOS menu bar and on iPhone",
+  "fr": "Microsoft PIM dans la barre de menus macOS et sur iPhone",
+  "zh": "macOS 選單列與 iPhone 上的 Microsoft PIM"
  },
  "thesis": {
   "en": "Your PIM roles, one click away.",
@@ -21,19 +21,27 @@
   "zh": "你的 PIM 角色，一鍵即達。"
  },
  "lede": {
-  "en": "See which roles are active and when they expire, activate in one click with the right justification, and get warned before a role ends in the middle of a deployment. No portal, no 10-click journey.",
-  "fr": "Voyez quels rôles sont actifs et quand ils expirent, activez-les en un clic avec la bonne justification, et soyez prévenu avant qu'un rôle ne tombe en plein déploiement. Sans le portail, sans parcours en dix clics.",
-  "zh": "一眼看出哪些角色已啟用、何時到期，一鍵附上正確理由即可啟用，並在部署途中角色到期前收到提醒。不必開入口網站，不必點十下。"
+  "en": "See which roles are active and when they expire, activate in one click with the right justification, and get warned before a role ends in the middle of a deployment. No portal, no 10-click journey. On iPhone, your phone keeps the time: Lock Screen countdown, widgets and a one-tap Extend.",
+  "fr": "Voyez quels rôles sont actifs et quand ils expirent, activez-les en un clic avec la bonne justification, et soyez prévenu avant qu'un rôle ne tombe en plein déploiement. Sans le portail, sans parcours en dix clics. Sur iPhone, votre téléphone tient le temps : écran verrouillé, widgets et prolongation en une touche.",
+  "zh": "一眼看出哪些角色已啟用、何時到期，一鍵附上正確理由即可啟用，並在部署途中角色到期前收到提醒。不必開入口網站，不必點十下。在 iPhone 上，由手機替你計時：鎖定畫面倒數、小工具，一點即可延長。"
  },
  "actions": [
   {
    "label": {
-    "en": "Download",
-    "fr": "Télécharger",
-    "zh": "下載"
+    "en": "Download for Mac",
+    "fr": "Télécharger pour Mac",
+    "zh": "下載 Mac 版"
    },
    "href": "https://github.com/vincentlauriat/AzPim/releases/latest",
    "primary": true
+  },
+  {
+   "label": {
+    "en": "App Store (iPhone)",
+    "fr": "App Store (iPhone)",
+    "zh": "App Store（iPhone）"
+   },
+   "href": "https://apps.apple.com/app/id6846723918"
   },
   {
    "label": "GitHub",
@@ -60,9 +68,9 @@
     "zh": "需求"
    },
    "v": {
-    "en": "macOS 14 or later",
-    "fr": "macOS 14 ou plus récent",
-    "zh": "macOS 14 或更新版本"
+    "en": "macOS 14 or later · iOS 17 or later (iPhone)",
+    "fr": "macOS 14 ou plus récent · iOS 17 ou plus récent (iPhone)",
+    "zh": "macOS 14 或更新版本 · iOS 17 或更新版本（iPhone）"
    }
   },
   {
@@ -84,9 +92,9 @@
     "zh": "發行"
    },
    "v": {
-    "en": "Signed and notarized DMG · automatic updates",
-    "fr": "DMG signé et notarisé · mises à jour automatiques",
-    "zh": "已簽章並經公證的 DMG · 自動更新"
+    "en": "Mac: signed and notarized DMG, automatic updates · iPhone: App Store, free",
+    "fr": "Mac : DMG signé et notarisé, mises à jour automatiques · iPhone : App Store, gratuit",
+    "zh": "Mac：已簽章並經公證的 DMG，自動更新 · iPhone：App Store，免費"
    }
   },
   {
@@ -95,7 +103,7 @@
     "fr": "Construit avec",
     "zh": "技術"
    },
-   "v": "Swift · SwiftUI · SwiftData · MSAL"
+   "v": "Swift · SwiftUI · SwiftData · MSAL · WidgetKit · ActivityKit · App Intents"
   }
  ],
  "hero": {
@@ -277,9 +285,93 @@
     "zh": "法文與英文"
    },
    "p": {
-    "en": "The app follows the macOS language.",
-    "fr": "L'app suit la langue de macOS.",
-    "zh": "App 介面跟隨 macOS 語言。"
+    "en": "The apps follow the system language, on the Mac and on iPhone.",
+    "fr": "Les apps suivent la langue du système, sur Mac comme sur iPhone.",
+    "zh": "App 介面跟隨系統語言，Mac 與 iPhone 皆然。"
+   }
+  },
+  {
+   "h": {
+    "en": "On iPhone too",
+    "fr": "Sur iPhone aussi",
+    "zh": "iPhone 也能用"
+   },
+   "p": {
+    "en": "Activate from your phone, work on your PC: the activation happens in Microsoft's cloud, so it applies everywhere. Entra roles, Azure resource roles and PIM for Groups, with each role's policy respected.",
+    "fr": "Activez sur votre téléphone, travaillez sur votre PC : l'activation a lieu dans le cloud de Microsoft, elle vaut partout. Rôles Entra, rôles de ressources Azure et PIM pour les groupes, en respectant la politique de chaque rôle.",
+    "zh": "在手機上啟用，在電腦上工作：啟用發生在 Microsoft 雲端，因此處處有效。涵蓋 Entra 角色、Azure 資源角色與 PIM 群組，並遵守每個角色的原則。"
+   }
+  },
+  {
+   "h": {
+    "en": "Countdown dials",
+    "fr": "Cadrans à rebours",
+    "zh": "倒數錶盤"
+   },
+   "p": {
+    "en": "A dial for every active role: the one ending first leads, green, orange under 15 minutes, red under 5, with Extend and Deactivate.",
+    "fr": "Un cadran pour chaque rôle actif : celui qui finit le premier en tête, vert, orange sous 15 minutes, rouge sous 5, avec Prolonger et Désactiver.",
+    "zh": "每個已啟用角色都有一個錶盤：最先到期的置頂，綠色，少於 15 分鐘轉橘，少於 5 分鐘轉紅，並附延長與停用。"
+   }
+  },
+  {
+   "h": {
+    "en": "Live Activity and Dynamic Island",
+    "fr": "Activité en direct et Dynamic Island",
+    "zh": "即時動態與動態島"
+   },
+   "p": {
+    "en": "The role that ends first stays on the Lock Screen and in the Dynamic Island with its countdown and an Extend button.",
+    "fr": "Le rôle qui finit le premier reste sur l'écran verrouillé et dans la Dynamic Island, avec son compte à rebours et un bouton Prolonger.",
+    "zh": "最先到期的角色會留在鎖定畫面與動態島，顯示倒數並附延長按鈕。"
+   }
+  },
+  {
+   "h": {
+    "en": "Widgets",
+    "fr": "Widgets",
+    "zh": "小工具"
+   },
+   "p": {
+    "en": "<i>Active roles</i> on the Home Screen and Lock Screen, <i>Favorites</i> on the Home Screen. A widget never activates anything by itself: it opens the sheet, which waits for Activate.",
+    "fr": "<i>Rôles actifs</i> sur l'écran d'accueil et l'écran verrouillé, <i>Favoris</i> sur l'écran d'accueil. Un widget n'active jamais rien seul : il ouvre la fiche, qui attend Activer.",
+    "zh": "主畫面與鎖定畫面的<i>已啟用角色</i>，主畫面的<i>我的最愛</i>。小工具從不自行啟用任何角色：它會開啟表單，等你點「啟用」。"
+   }
+  },
+  {
+   "h": {
+    "en": "Favorites on iPhone",
+    "fr": "Favoris sur iPhone",
+    "zh": "iPhone 上的我的最愛"
+   },
+   "p": {
+    "en": "Several roles in one favorite, each with its own duration; run one from a widget or, on iOS 18, from the Control Center control <i>Run Favorite</i>. iPhone favorites are not synced with the Mac.",
+    "fr": "Plusieurs rôles dans un favori, chacun avec sa durée ; lancez-en un depuis un widget ou, sous iOS 18, depuis la commande du Centre de contrôle <i>Lancer un favori</i>. Les favoris de l'iPhone ne sont pas synchronisés avec le Mac.",
+    "zh": "一個最愛可含多個角色，各有自己的時長；可從小工具執行，或在 iOS 18 從控制中心的「執行最愛」執行。iPhone 的我的最愛不會與 Mac 同步。"
+   }
+  },
+  {
+   "h": {
+    "en": "Try the demo",
+    "fr": "Essayer la démo",
+    "zh": "試用示範"
+   },
+   "p": {
+    "en": "<i>Try the demo</i> on the welcome screen explores AzPim on fictional data, entirely on the iPhone: nothing is sent to Microsoft.",
+    "fr": "<i>Essayer la démo</i> sur l'écran d'accueil fait découvrir AzPim sur des données fictives, entièrement sur l'iPhone : rien n'est envoyé à Microsoft.",
+    "zh": "在歡迎畫面點「試用示範」，即可用虛構資料體驗 AzPim，全程只在 iPhone 上執行：不會傳送任何資料給 Microsoft。"
+   }
+  },
+  {
+   "h": {
+    "en": "Accessible and adaptive",
+    "fr": "Accessible et adaptatif",
+    "zh": "無障礙與自適應版面"
+   },
+   "p": {
+    "en": "VoiceOver and Dynamic Type; one column on a phone, two panes when there is room (iPhone Duo unfolded, landscape).",
+    "fr": "VoiceOver et Dynamic Type ; une colonne sur un téléphone, deux volets quand la place le permet (iPhone Duo déplié, paysage).",
+    "zh": "支援 VoiceOver 與動態字體；手機上為單欄，空間足夠時為雙窗格（iPhone Duo 展開、橫向）。"
    }
   }
  ],
@@ -392,6 +484,118 @@
    ]
   },
   {
+   "id": "iphone",
+   "h": {
+    "en": "AzPim for iPhone",
+    "fr": "AzPim pour iPhone",
+    "zh": "AzPim iPhone 版"
+   },
+   "p": {
+    "en": "Free on the App Store, iOS 17 or later, iPhone only. Your iPhone is the timer: dials, Live Activity, widgets and a notification with Extend before a role ends.",
+    "fr": "Gratuit sur l'App Store, iOS 17 ou plus récent, iPhone uniquement. Votre iPhone tient le temps : cadrans, Activité en direct, widgets et une notification avec Prolonger avant la fin d'un rôle.",
+    "zh": "App Store 免費下載，iOS 17 或更新版本，僅限 iPhone。由 iPhone 替你計時：錶盤、即時動態、小工具，角色到期前還有可延長的通知。"
+   },
+   "blocks": [
+    {
+     "type": "plates",
+     "items": [
+      {
+       "src": {
+        "en": "images/iphone-roles-en.webp",
+        "fr": "images/iphone-roles-fr.webp",
+        "zh": "images/iphone-roles-en.webp"
+       },
+       "w": 600,
+       "h": 1303,
+       "alt": {
+        "en": "The iPhone panel: the active role that ends first as a large dial with Extend and Deactivate, then the other active roles as small cards.",
+        "fr": "Le panneau iPhone : le rôle actif qui finit le premier en grand cadran avec Prolonger et Désactiver, puis les autres rôles actifs en petites cartes.",
+        "zh": "iPhone 面板：最先到期的已啟用角色以大型錶盤顯示，附延長與停用，其他已啟用角色則以小卡片顯示。"
+       },
+       "caption": {
+        "en": "iPhone panel: the role that ends first leads, with Extend and Deactivate.",
+        "fr": "Panneau iPhone : le rôle qui finit le premier en tête, avec Prolonger et Désactiver.",
+        "zh": "iPhone 面板：最先到期的角色置頂，附延長與停用。"
+       }
+      },
+      {
+       "src": {
+        "en": "images/iphone-eligible-en.webp",
+        "fr": "images/iphone-eligible-fr.webp",
+        "zh": "images/iphone-eligible-en.webp"
+       },
+       "w": 600,
+       "h": 1304,
+       "alt": {
+        "en": "Favorites as chips, then eligible roles grouped by source (Entra, Azure, PIM groups), each with an Activate button.",
+        "fr": "Les favoris en pastilles, puis les rôles activables groupés par source (Entra, Azure, groupes PIM), chacun avec un bouton Activer.",
+        "zh": "我的最愛以標籤顯示，接著是依來源（Entra、Azure、PIM 群組）分組的可啟用角色，各附啟用按鈕。"
+       },
+       "caption": {
+        "en": "Favorites and eligible roles by source.",
+        "fr": "Favoris et rôles activables par source.",
+        "zh": "我的最愛與依來源分組的可啟用角色。"
+       }
+      },
+      {
+       "src": {
+        "en": "images/iphone-detail-en.webp",
+        "fr": "images/iphone-detail-fr.webp",
+        "zh": "images/iphone-detail-en.webp"
+       },
+       "w": 600,
+       "h": 1303,
+       "alt": {
+        "en": "A role's detail: time left, Extend, Deactivate, Add to favorite, then its source, account, scope and policy.",
+        "fr": "Le détail d'un rôle : temps restant, Prolonger, Désactiver, Ajouter à un favori, puis sa source, son compte, son étendue et sa politique.",
+        "zh": "角色詳細資料：剩餘時間、延長、停用、加入我的最愛，以及來源、帳號、範圍與原則。"
+       },
+       "caption": {
+        "en": "A role's detail and its policy.",
+        "fr": "Le détail d'un rôle et sa politique.",
+        "zh": "角色詳細資料及其原則。"
+       }
+      },
+      {
+       "src": {
+        "en": "images/iphone-favorite-en.webp",
+        "fr": "images/iphone-favorite-fr.webp",
+        "zh": "images/iphone-favorite-en.webp"
+       },
+       "w": 600,
+       "h": 1304,
+       "alt": {
+        "en": "Run a favorite: the chooser opened by the Control Center control lists the favorites and their role counts.",
+        "fr": "Lancer un favori : le sélecteur ouvert par la commande du Centre de contrôle liste les favoris et leur nombre de rôles.",
+        "zh": "執行最愛：由控制中心控制項開啟的選擇器，列出各個最愛及其角色數。"
+       },
+       "caption": {
+        "en": "Run Favorite, from the Control Center control (iOS 18).",
+        "fr": "Lancer un favori, depuis la commande du Centre de contrôle (iOS 18).",
+        "zh": "從控制中心控制項執行最愛（iOS 18）。"
+       }
+      }
+     ]
+    },
+    {
+     "type": "p",
+     "t": {
+      "en": "Screenshots use demo data (Contoso).",
+      "fr": "Captures réalisées avec des données de démonstration (Contoso).",
+      "zh": "截圖使用示範資料（Contoso）。"
+     }
+    },
+    {
+     "type": "html",
+     "t": {
+      "en": "<p><a href=\"https://apps.apple.com/app/id6846723918\">Download AzPim for iPhone on the App Store</a></p>",
+      "fr": "<p><a href=\"https://apps.apple.com/app/id6846723918\">Télécharger AzPim pour iPhone sur l'App Store</a></p>",
+      "zh": "<p><a href=\"https://apps.apple.com/app/id6846723918\">在 App Store 下載 AzPim iPhone 版</a></p>"
+     }
+    }
+   ]
+  },
+  {
    "id": "signin",
    "h": {
     "en": "Two ways to sign in",
@@ -459,6 +663,14 @@
     {
      "type": "pre",
      "code": "brew install azure-cli\naz login"
+    },
+    {
+     "type": "p",
+     "t": {
+      "en": "On iPhone, sign-in is Microsoft only, through Microsoft Authenticator when it is installed. Azure resource roles work right away; Entra roles and PIM groups need the same one-time admin consent, and AzPim prepares the email for your administrator.",
+      "fr": "Sur iPhone, la connexion se fait uniquement avec Microsoft, via Microsoft Authenticator s'il est installé. Les rôles Azure fonctionnent tout de suite ; les rôles Entra et les groupes PIM demandent le même consentement administrateur unique, et AzPim prépare l'e-mail pour votre administrateur.",
+      "zh": "在 iPhone 上僅能使用 Microsoft 登入，若已安裝 Microsoft Authenticator 則透過它登入。Azure 資源角色可立即使用；Entra 角色與 PIM 群組需要同樣的一次性管理員同意，AzPim 會替你準備寄給管理員的電子郵件。"
+     }
     },
     {
      "type": "p",
@@ -749,6 +961,58 @@
      "items": [
       {
        "h": {
+        "en": "On iPhone",
+        "fr": "Sur iPhone",
+        "zh": "在 iPhone 上"
+       },
+       "p": {
+        "en": "From the App Store to a role counting down on your Lock Screen.",
+        "fr": "De l'App Store à un rôle qui décompte sur votre écran verrouillé.",
+        "zh": "從 App Store 到鎖定畫面上倒數的角色。"
+       }
+      }
+     ]
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "en": "Install AzPim from the <a href=\"https://apps.apple.com/app/id6846723918\">App Store</a> (iOS 17 or later). To look around first, tap <i>Try the demo</i> on the welcome screen: fictional data, nothing sent to Microsoft; leave it with Settings › Exit demo.",
+       "fr": "Installez AzPim depuis l'<a href=\"https://apps.apple.com/app/id6846723918\">App Store</a> (iOS 17 ou plus récent). Pour faire le tour d'abord, touchez <i>Essayer la démo</i> sur l'écran d'accueil : données fictives, rien n'est envoyé à Microsoft ; sortez-en par Réglages › Quitter la démo.",
+       "zh": "從 <a href=\"https://apps.apple.com/app/id6846723918\">App Store</a> 安裝 AzPim（iOS 17 或更新版本）。想先四處看看，可在歡迎畫面點「試用示範」：使用虛構資料，不會傳送任何資料給 Microsoft；之後從「設定 › 結束示範」離開。"
+      },
+      {
+       "en": "Sign in with your Microsoft work or school account, through Microsoft Authenticator when it is installed. For Entra roles and PIM groups, send your administrator the consent email AzPim prepares; Azure resource roles work without it.",
+       "fr": "Connectez-vous avec votre compte Microsoft professionnel ou scolaire, via Microsoft Authenticator s'il est installé. Pour les rôles Entra et les groupes PIM, envoyez à votre administrateur l'e-mail de consentement que prépare AzPim ; les rôles Azure fonctionnent sans.",
+       "zh": "使用你的 Microsoft 公司或學校帳號登入，若已安裝 Microsoft Authenticator 則透過它登入。若要使用 Entra 角色與 PIM 群組，請把 AzPim 準備好的同意郵件寄給管理員；Azure 資源角色不需要。"
+      },
+      {
+       "en": "Tap Activate next to an eligible role, choose the duration (capped by the policy), type the justification and the ticket if the policy asks, then Activate. The role then counts down on its dial, on the Lock Screen and in the Dynamic Island.",
+       "fr": "Touchez Activer à côté d'un rôle activable, choisissez la durée (plafonnée par la politique), saisissez la justification et le ticket si la politique les exige, puis Activer. Le rôle décompte ensuite sur son cadran, sur l'écran verrouillé et dans la Dynamic Island.",
+       "zh": "在可啟用角色旁點「啟用」，選擇時長（受原則上限約束），如原則要求則輸入理由與工單，再點「啟用」。之後角色會在錶盤、鎖定畫面與動態島上倒數。"
+      },
+      {
+       "en": "Before a role ends, a notification offers Extend: it opens AzPim on the role, where Extend runs. Extend and Deactivate are also on the role's card and detail; Azure refuses both within 5 minutes of an activation.",
+       "fr": "Avant la fin d'un rôle, une notification propose Prolonger : elle ouvre AzPim sur le rôle, où la prolongation s'exécute. Prolonger et Désactiver sont aussi sur la carte et le détail du rôle ; Azure refuse les deux dans les 5 minutes qui suivent une activation.",
+       "zh": "角色到期前，通知會提供「延長」：它會在 AzPim 中開啟該角色並在那裡執行延長。延長與停用也在角色卡片與詳細資料中；啟用後 5 分鐘內，Azure 會拒絕這兩項操作。"
+      },
+      {
+       "en": "Build favorites with « Add to favorite » on a role's detail, set each role's duration in the favorite, and run one from the panel, a Favorites widget or, on iOS 18, the Control Center control <i>Run Favorite</i>. Nothing is activated until you tap Activate.",
+       "fr": "Créez des favoris avec « Ajouter à un favori » dans le détail d'un rôle, réglez la durée de chaque rôle dans le favori, et lancez-en un depuis le panneau, un widget Favoris ou, sous iOS 18, la commande du Centre de contrôle <i>Lancer un favori</i>. Rien n'est activé avant que vous touchiez Activer.",
+       "zh": "在角色詳細資料中用「加入我的最愛」建立最愛，在最愛中為每個角色設定時長，並可從面板、「我的最愛」小工具，或在 iOS 18 從控制中心的「執行最愛」執行。在你點「啟用」之前不會啟用任何角色。"
+      },
+      {
+       "en": "Add the <i>Active roles</i> and <i>Favorites</i> widgets from the Home Screen or Lock Screen editor. Settings › Live Activity turns the Live Activity off.",
+       "fr": "Ajoutez les widgets <i>Rôles actifs</i> et <i>Favoris</i> depuis l'éditeur de l'écran d'accueil ou de l'écran verrouillé. Réglages › Activité en direct désactive l'Activité en direct.",
+       "zh": "從主畫面或鎖定畫面編輯器加入「已啟用角色」與「我的最愛」小工具。「設定 › 即時動態」可關閉即時動態。"
+      }
+     ]
+    },
+    {
+     "type": "specs",
+     "items": [
+      {
+       "h": {
         "en": "Troubleshooting",
         "fr": "Dépannage",
         "zh": "疑難排解"
@@ -812,9 +1076,9 @@
     "zh": "技術架構"
    },
    "p": {
-    "en": "A native Swift app with no backend: it talks straight to Microsoft's APIs with the signed-in user's own token.",
-    "fr": "Une app Swift native sans serveur : elle parle directement aux API de Microsoft avec le jeton de l'utilisateur connecté.",
-    "zh": "原生 Swift App，沒有後端：以已登入使用者自己的權杖直接呼叫 Microsoft API。"
+    "en": "Native Swift apps with no backend, on the Mac and on iPhone: they talk straight to Microsoft's APIs with the signed-in user's own token.",
+    "fr": "Des apps Swift natives sans backend, sur Mac et sur iPhone : elles parlent directement aux API de Microsoft avec le jeton de l'utilisateur connecté.",
+    "zh": "Mac 與 iPhone 上的原生 Swift App，沒有後端：以已登入使用者自己的權杖直接呼叫 Microsoft API。"
    },
    "blocks": [
     {
@@ -918,14 +1182,62 @@
       ],
       [
        {
+        "en": "iPhone app",
+        "fr": "App iPhone",
+        "zh": "iPhone App"
+       },
+       {
+        "en": "SwiftUI, iOS 17 or later, iPhone only. The <code>AzPimMobile</code> target compiles the Mac app's platform-neutral store and services with its own compact UI; one column on a phone, two panes from 600 pt (iPhone Duo unfolded, landscape)",
+        "fr": "SwiftUI, iOS 17 ou plus récent, iPhone uniquement. La cible <code>AzPimMobile</code> compile le store et les services indépendants de la plateforme de l'app Mac, avec sa propre interface compacte ; une colonne sur un téléphone, deux volets à partir de 600 pt (iPhone Duo déplié, paysage)",
+        "zh": "SwiftUI，iOS 17 或更新版本，僅限 iPhone。<code>AzPimMobile</code> 目標編譯 Mac App 與平台無關的資料儲存與服務，並有自己的精簡介面；手機上為單欄，600 pt 以上為雙窗格（iPhone Duo 展開、橫向）"
+       }
+      ],
+      [
+       {
+        "en": "Sign-in, iPhone",
+        "fr": "Connexion, iPhone",
+        "zh": "登入（iPhone）"
+       },
+       {
+        "en": "MSAL for iOS, brokered by Microsoft Authenticator when it is installed; tokens in the iPhone's Keychain",
+        "fr": "MSAL pour iOS, via Microsoft Authenticator s'il est installé ; jetons dans le trousseau de l'iPhone",
+        "zh": "iOS 版 MSAL，若已安裝 Microsoft Authenticator 則由其代理；權杖存於 iPhone 的鑰匙圈"
+       }
+      ],
+      [
+       {
+        "en": "Widgets and Live Activity",
+        "fr": "Widgets et Activité en direct",
+        "zh": "小工具與即時動態"
+       },
+       {
+        "en": "WidgetKit and ActivityKit in the <code>AzPimWidgets</code> extension, which only draws: it reads a small JSON snapshot from the App Group (display names, times, favorite names; no token, account or tenant). No push server: a Live Activity starts while AzPim is in the foreground",
+        "fr": "WidgetKit et ActivityKit dans l'extension <code>AzPimWidgets</code>, qui ne fait que dessiner : elle lit un petit instantané JSON dans l'App Group (noms affichés, horaires, noms des favoris ; ni jeton, ni compte, ni tenant). Pas de serveur de push : une Activité en direct démarre quand AzPim est au premier plan",
+        "zh": "<code>AzPimWidgets</code> 擴充功能中的 WidgetKit 與 ActivityKit 只負責繪製：它從 App Group 讀取一個小型 JSON 快照（顯示名稱、時間、最愛名稱；不含權杖、帳號或租用戶）。沒有推播伺服器：即時動態在 AzPim 位於前景時啟動"
+       }
+      ],
+      [
+       {
+        "en": "Control Center",
+        "fr": "Centre de contrôle",
+        "zh": "控制中心"
+       },
+       {
+        "en": "App Intents: the <i>Run Favorite</i> control (iOS 18) opens the app's favorite chooser; the deployment target stays iOS 17",
+        "fr": "App Intents : la commande <i>Lancer un favori</i> (iOS 18) ouvre le sélecteur de favoris de l'app ; la cible de déploiement reste iOS 17",
+        "zh": "App Intents：「執行最愛」控制項（iOS 18）會開啟 App 的最愛選擇器；部署目標仍為 iOS 17"
+       }
+      ],
+      [
+       {
         "en": "Updates",
         "fr": "Mises à jour",
         "zh": "更新"
        },
        {
-        "en": "Sparkle 2, appcast signed with EdDSA, DMG on GitHub Releases",
-        "fr": "Sparkle 2, appcast signé en EdDSA, DMG sur GitHub Releases",
-        "zh": "Sparkle 2，以 EdDSA 簽署的 appcast，DMG 放在 GitHub Releases"
+        "en": "Mac: Sparkle 2, appcast signed with EdDSA, DMG on GitHub Releases. iPhone: the App Store",
+        "fr": "Mac : Sparkle 2, appcast signé en EdDSA, DMG sur GitHub Releases. iPhone : l'App Store",
+        "zh": "Mac：Sparkle 2，以 EdDSA 簽署的 appcast，DMG 置於 GitHub Releases。iPhone：App Store"
        }
       ],
       [
@@ -959,9 +1271,9 @@
         "zh": "語言"
        },
        {
-        "en": "English and French, following the macOS language",
-        "fr": "Anglais et français, selon la langue de macOS",
-        "zh": "英文與法文，跟隨 macOS 語言"
+        "en": "English and French, following the system language",
+        "fr": "Anglais et français, selon la langue du système",
+        "zh": "英文與法文，跟隨系統語言"
        }
       ]
      ]
@@ -994,9 +1306,9 @@
         "zh": "無伺服器、無遙測"
        },
        "p": {
-        "en": "AzPim has no server of its own: it talks to <code>management.azure.com</code>, <code>graph.microsoft.com</code> and <code>login.microsoftonline.com</code> for PIM, and to GitHub only to check for and download updates. No account to create.",
-        "fr": "AzPim n'a aucun serveur à lui : il parle à <code>management.azure.com</code>, <code>graph.microsoft.com</code> et <code>login.microsoftonline.com</code> pour PIM, et à GitHub uniquement pour vérifier et télécharger les mises à jour. Aucun compte à créer.",
-        "zh": "AzPim 沒有自己的伺服器：PIM 相關只與 <code>management.azure.com</code>、<code>graph.microsoft.com</code> 和 <code>login.microsoftonline.com</code> 通訊，僅在檢查與下載更新時連線 GitHub。無需建立帳號。"
+        "en": "AzPim has no server of its own: it talks to <code>management.azure.com</code>, <code>graph.microsoft.com</code> and <code>login.microsoftonline.com</code> for PIM, and to GitHub only to check for and download updates. No account to create. The iPhone app talks only to Microsoft and is updated by the App Store.",
+        "fr": "AzPim n'a aucun serveur à lui : il parle à <code>management.azure.com</code>, <code>graph.microsoft.com</code> et <code>login.microsoftonline.com</code> pour PIM, et à GitHub uniquement pour vérifier et télécharger les mises à jour. Aucun compte à créer. L'app iPhone ne parle qu'à Microsoft et se met à jour par l'App Store.",
+        "zh": "AzPim 沒有自己的伺服器：PIM 相關只與 <code>management.azure.com</code>、<code>graph.microsoft.com</code> 和 <code>login.microsoftonline.com</code> 通訊，僅在檢查與下載更新時連線 GitHub。無需建立帳號。iPhone App 只與 Microsoft 通訊，並透過 App Store 更新。"
        }
       },
       {
@@ -1006,21 +1318,21 @@
         "zh": "磁碟上不存權杖"
        },
        "p": {
-        "en": "The Azure CLI keeps its own tokens; the Microsoft sign-in uses the Keychain cache of Microsoft's MSAL library.",
-        "fr": "L'Azure CLI garde ses propres jetons ; la connexion Microsoft utilise le cache Trousseau de la bibliothèque MSAL de Microsoft.",
-        "zh": "Azure CLI 自行保管權杖；Microsoft 登入使用 Microsoft MSAL 程式庫的鑰匙圈快取。"
+        "en": "The Azure CLI keeps its own tokens; the Microsoft sign-in uses the Keychain cache of Microsoft's MSAL library. On iPhone, tokens stay in the iPhone's Keychain and only go to Microsoft.",
+        "fr": "L'Azure CLI garde ses propres jetons ; la connexion Microsoft utilise le cache Trousseau de la bibliothèque MSAL de Microsoft. Sur iPhone, les jetons restent dans le trousseau de l'iPhone et ne partent que vers Microsoft.",
+        "zh": "Azure CLI 自行保管權杖；Microsoft 登入使用 Microsoft MSAL 程式庫的鑰匙圈快取。在 iPhone 上，權杖保存在 iPhone 的鑰匙圈中，只會傳送給 Microsoft。"
        }
       },
       {
        "h": {
-        "en": "Your data stays on your Mac",
-        "fr": "Vos données restent sur votre Mac",
-        "zh": "資料留在你的 Mac 上"
+        "en": "Your data stays on your devices",
+        "fr": "Vos données restent sur vos appareils",
+        "zh": "資料留在你的裝置上"
        },
        "p": {
-        "en": "Roles, history and favorites live in a folder only you can read, with a one-click Delete All Local Data. Small preferences (remembered durations, ticket system, recent ticket numbers kept 8 h) are in the app's preferences file.",
-        "fr": "Rôles, historique et favoris sont dans un dossier lisible par vous seul, avec « Delete All Local Data » en un clic. Les petites préférences (durées mémorisées, système de tickets, numéros de ticket récents gardés 8 h) sont dans le fichier de préférences de l'app.",
-        "zh": "角色、歷史與我的最愛存放在只有你能讀取的資料夾中，並可一鍵「Delete All Local Data」。少量偏好設定（記住的時長、工單系統、保留 8 小時的近期工單號碼）存放在 App 的偏好設定檔中。"
+        "en": "Roles, history and favorites live in a folder only you can read, with a one-click Delete All Local Data. Small preferences (remembered durations, ticket system, recent ticket numbers kept 8 h) are in the app's preferences file. The iPhone keeps its own store; its widgets read a snapshot with no token, account or tenant, and the demo never touches it.",
+        "fr": "Rôles, historique et favoris sont dans un dossier lisible par vous seul, avec « Delete All Local Data » en un clic. Les petites préférences (durées mémorisées, système de tickets, numéros de ticket récents gardés 8 h) sont dans le fichier de préférences de l'app. L'iPhone garde sa propre base ; ses widgets lisent un instantané sans jeton, ni compte, ni tenant, et la démo n'y touche jamais.",
+        "zh": "角色、歷史與我的最愛存放在只有你能讀取的資料夾中，並可一鍵「Delete All Local Data」。少量偏好設定（記住的時長、工單系統、保留 8 小時的近期工單號碼）存放在 App 的偏好設定檔中。iPhone 有自己的資料儲存；其小工具讀取的快照不含權杖、帳號或租用戶，示範模式也從不觸及它。"
        }
       },
       {
@@ -1047,9 +1359,9 @@
     "zh": "安裝"
    },
    "p": {
-    "en": "Download the signed and notarized DMG from GitHub Releases; it updates itself. It signs in with Microsoft as well as with the Azure CLI. Or build it from source (Xcode and XcodeGen required):",
-    "fr": "Téléchargez le DMG signé et notarisé depuis GitHub Releases ; il se met à jour tout seul. Il se connecte avec Microsoft comme via Azure CLI. Ou compilez-le depuis les sources (Xcode et XcodeGen requis) :",
-    "zh": "從 GitHub Releases 下載已簽章並經公證的 DMG，它會自動更新。可使用 Microsoft 或 Azure CLI 登入。或從原始碼建置（需要 Xcode 與 XcodeGen）："
+    "en": "On the Mac, download the signed and notarized DMG from GitHub Releases; it updates itself and signs in with Microsoft as well as with the Azure CLI. On iPhone, get AzPim free on the <a href=\"https://apps.apple.com/app/id6846723918\">App Store</a> (iOS 17 or later). Or build the Mac app from source (Xcode and XcodeGen required):",
+    "fr": "Sur Mac, téléchargez le DMG signé et notarisé depuis GitHub Releases ; il se met à jour tout seul et se connecte avec Microsoft comme avec l'Azure CLI. Sur iPhone, installez AzPim gratuitement depuis l'<a href=\"https://apps.apple.com/app/id6846723918\">App Store</a> (iOS 17 ou plus récent). Ou compilez l'app Mac depuis les sources (Xcode et XcodeGen requis) :",
+    "zh": "在 Mac 上，從 GitHub Releases 下載已簽章並經公證的 DMG；它會自動更新，可用 Microsoft 或 Azure CLI 登入。在 iPhone 上，從 <a href=\"https://apps.apple.com/app/id6846723918\">App Store</a> 免費取得 AzPim（iOS 17 或更新版本）。或從原始碼建置 Mac App（需要 Xcode 與 XcodeGen）："
    },
    "blocks": [
     {
@@ -1066,19 +1378,27 @@
    "zh": "最小權限，毫無阻力。"
   },
   "p": {
-   "en": "Free, open source, macOS 14 or later.",
-   "fr": "Gratuit, open source, macOS 14 ou plus récent.",
-   "zh": "免費、開源，macOS 14 或更新版本。"
+   "en": "Free, open source, macOS 14 or later and iOS 17 or later.",
+   "fr": "Gratuit, open source, macOS 14 ou plus récent et iOS 17 ou plus récent.",
+   "zh": "免費、開源，macOS 14 或更新版本，iOS 17 或更新版本。"
   },
   "actions": [
    {
     "label": {
-     "en": "Download",
-     "fr": "Télécharger",
-     "zh": "下載"
+     "en": "Download for Mac",
+     "fr": "Télécharger pour Mac",
+     "zh": "下載 Mac 版"
     },
     "href": "https://github.com/vincentlauriat/AzPim/releases/latest",
     "primary": true
+   },
+   {
+    "label": {
+     "en": "App Store (iPhone)",
+     "fr": "App Store (iPhone)",
+     "zh": "App Store（iPhone）"
+    },
+    "href": "https://apps.apple.com/app/id6846723918"
    },
    {
     "label": "GitHub",
@@ -1089,6 +1409,11 @@
  "colophon": {
   "year": "2026",
   "notes": [
+   {
+    "en": "<a href=\"privacy.html\">Privacy policy</a> · <a href=\"support.html\">Support</a>",
+    "fr": "<a href=\"privacy.html\">Politique de confidentialité</a> · <a href=\"support.html\">Assistance</a>",
+    "zh": "<a href=\"privacy.html\">隱私權政策</a> · <a href=\"support.html\">支援</a>"
+   },
    {
     "en": "Not affiliated with Microsoft. Azure, Entra and Microsoft are trademarks of Microsoft.",
     "fr": "Sans lien avec Microsoft. Azure, Entra et Microsoft sont des marques de Microsoft.",
