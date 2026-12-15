@@ -3,48 +3,6 @@ import SwiftData
 import Testing
 @testable import AzPimCore
 
-/// In-memory key-value store: keeps encoded `Data` (as iCloud does), counts writes and records the call order.
-@MainActor
-final class FakeSyncStore: FavoriteSyncStore {
-    var values: [String: Data] = [:]
-    var writes = 0
-    var calls: [String] = []
-    var handler: (@MainActor @Sendable (FavoriteSyncChange) -> Void)?
-
-    func data(forKey key: String) -> Data? { values[key] }
-    func set(_ data: Data, forKey key: String) {
-        values[key] = data
-        writes += 1
-    }
-    func removeObject(forKey key: String) {
-        values[key] = nil
-        writes += 1
-    }
-    var keys: [String] { Array(values.keys) }
-    func synchronize() -> Bool {
-        calls.append("synchronize")
-        return true
-    }
-    func startObserving(_ handler: @escaping @MainActor @Sendable (FavoriteSyncChange) -> Void) {
-        calls.append("observe")
-        self.handler = handler
-    }
-    func stopObserving() {
-        calls.append("stop")
-        handler = nil
-    }
-
-    /// Another device's write, then its notification.
-    func receive(_ record: FavoriteRecord, reason: FavoriteSyncChangeReason = .server) throws {
-        values[FavoriteRecord.key(record.id)] = try record.encoded()
-        handler?(FavoriteSyncChange(reason: reason, keys: [FavoriteRecord.key(record.id)]))
-    }
-
-    func record(_ id: UUID) -> FavoriteRecord? {
-        values[FavoriteRecord.key(id)].flatMap { try? JSONDecoder().decode(FavoriteRecord.self, from: $0) }
-    }
-}
-
 @MainActor
 struct FavoriteSyncTests {
     let container: ModelContainer
@@ -232,15 +190,46 @@ struct FavoriteSyncTests {
         #expect(try favorites().count == 2)
     }
 
-    @Test func theSameFavoriteMadeOnBothDevicesAdoptsTheRemoteId() throws {
+    @Test func theSameFavoriteMadeOnBothDevicesTakesTheSmallerId() throws {
         let mine = local("Deploy", keys: ["t|o|a", "t|o|b"])
-        let theirs = record(name: "Deploy", keys: ["t|o|b", "t|o|a"], modified: clock.now.addingTimeInterval(-60))
+        mine.id = try #require(UUID(uuidString: "FFFFFFFF-0000-0000-0000-000000000000"))
+        let theirs = record(id: try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000001")), name: "deploy",
+                            keys: ["t|o|b", "t|o|a"], modified: clock.now.addingTimeInterval(-60))
         remote.values[FavoriteRecord.key(theirs.id)] = try theirs.encoded()
         let sync = engine()
         sync.activate()
         #expect(try favorites().map(\.id) == [theirs.id])
-        #expect(mine.id == theirs.id)
-        #expect(remote.keys.count == 1)   // no duplicate pushed under the old id
+        #expect(mine.name == "Deploy")   // the local copy was newer
+        #expect(remote.keys.filter { $0.hasPrefix(FavoriteRecord.favoritePrefix) } == [FavoriteRecord.key(theirs.id)])
+    }
+
+    /// Both devices had "Prod" before sync and pushed it under their own ids before seeing the other's (iCloud takes a
+    /// minute): they still end with one favorite, the same id on both, and no "Prod 2".
+    @Test func twinsAlreadyPushedFromBothDevicesConverge() throws {
+        let other = try AzPimStore.makeContainer(inMemory: true)
+        let otherDefaults = try #require(UserDefaults(suiteName: "FavoriteSyncTests.other.\(UUID().uuidString)"))
+        let mine = local("Prod", keys: ["t|o|a"])
+        let theirs = Favorite(name: "Prod", items: [item("t|o|a")])
+        other.mainContext.insert(theirs)
+        try other.mainContext.save()
+        let smaller = min(mine.id.uuidString, theirs.id.uuidString)
+        // Each device pushes alone first (the other's write has not arrived yet).
+        let cloudA = FakeSyncStore(), cloudB = FakeSyncStore()
+        let syncA = engine(cloudA)
+        let clock = self.clock
+        let syncB = FavoriteSyncEngine(store: cloudB, context: other.mainContext, defaults: otherDefaults, now: { clock.now })
+        syncA.activate()
+        syncB.activate()
+        // Then iCloud delivers each side's writes to the other, until nothing is left to send.
+        var rounds = 0
+        while FakeSyncStore.exchange(cloudA, cloudB), rounds < 5 { rounds += 1 }
+        #expect(rounds < 5)
+        #expect(cloudA.values == cloudB.values)
+        let onA = try favorites(), onB = try other.mainContext.fetch(FetchDescriptor<Favorite>())
+        #expect(onA.map(\.name) == ["Prod"] && onB.map(\.name) == ["Prod"])
+        #expect(onA.map(\.id.uuidString) == [smaller] && onB.map(\.id.uuidString) == [smaller])
+        #expect(cloudA.keys.filter { $0.hasPrefix(FavoriteRecord.favoritePrefix) }.count == 1)
+        #expect(cloudA.keys.filter { $0.hasPrefix(FavoriteRecord.tombstonePrefix) }.count == 1)
     }
 
     @Test func swappedNamesBothApply() throws {

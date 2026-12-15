@@ -47,7 +47,10 @@ public final class FavoriteSyncEngine {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private var observing = false
+    /// The last push stopped short of the limits.
     @ObservationIgnored private var quotaExceeded = false
+    /// iCloud reported a quota violation: shown until sync is turned off (iCloud never says it is resolved).
+    @ObservationIgnored private var quotaNotified = false
     /// Called after a pull changed the local favorites (saved): the app reconciles them and refreshes its widgets.
     @ObservationIgnored public var onApplied: (@MainActor () -> Void)?
     @ObservationIgnored private let logger = Logger(subsystem: "fr.vincentlauriat.azpim", category: "FavoriteSync")
@@ -92,6 +95,7 @@ public final class FavoriteSyncEngine {
         store?.stopObserving()
         observing = false
         quotaExceeded = false
+        quotaNotified = false
         // Turning sync off and on is the consent to push this device's favorites into the current account.
         defaults.removeObject(forKey: Self.accountChangedKey)
         updateStatus()
@@ -109,7 +113,7 @@ public final class FavoriteSyncEngine {
         switch change.reason {
         case .quotaViolation:
             logger.error("iCloud key-value storage quota exceeded: some favorites are not synced")
-            quotaExceeded = true
+            quotaNotified = true
         case .accountChange:
             // Never push this device's favorites into another person's (or another) account, never wipe them: pull
             // the new account's favorites in and hold local ones back until the user turns sync off and on.
@@ -132,7 +136,7 @@ public final class FavoriteSyncEngine {
         } else if accountChanged {
             status = .accountChanged
         } else {
-            status = quotaExceeded ? .quotaExceeded : .syncing
+            status = quotaExceeded || quotaNotified ? .quotaExceeded : .syncing
         }
     }
 
@@ -169,8 +173,14 @@ public final class FavoriteSyncEngine {
         guard let store, observing else { return false }
         let remote = RemoteFavorites(store)
         guard let locals = try? context.fetch(FetchDescriptor<Favorite>()) else { return false }
-        guard Self.apply(remote, to: locals, localTombstones: localTombstones, context: context) else { return false }
+        let result = Self.apply(remote, to: locals, localTombstones: localTombstones, context: context)
+        guard result.changed else { return false }
         try? context.save()
+        if !result.retired.isEmpty {
+            // A twin took the other device's id: its own id's record leaves iCloud.
+            recordDeletion(result.retired)
+            push()
+        }
         onApplied?()
         return true
     }

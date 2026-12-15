@@ -3,16 +3,22 @@ import SwiftData
 
 /// The pull's merge (`FavoriteSyncEngine.pull`): iCloud's records and tombstones applied to the local favorites.
 extension FavoriteSyncEngine {
+    /// What a pull changed: whether local favorites changed, and the local ids a twin gave up (their iCloud keys go).
+    struct MergeResult {
+        var changed: Bool
+        var retired: [UUID]
+    }
+
     /// The merge, on the fetched local favorites. Rows are updated by id; a favorite new to this device is inserted
-    /// once; the same favorite made on both devices before they synced (same name, same roles) adopts the remote id;
-    /// an incoming name taken by another favorite is made unique (the unique `name` would otherwise merge two rows at
-    /// save). Each applied favorite keeps the remote `modifiedAt`: no push follows.
+    /// once; the same favorite made on both devices before they synced (same name, same roles) converges on the smaller
+    /// id; an incoming name taken by another favorite is made unique (the unique `name` would otherwise merge two rows
+    /// at save). Each applied favorite keeps the remote `modifiedAt`: nothing is pushed back.
     static func apply(_ remote: RemoteFavorites, to locals: [Favorite], localTombstones: [UUID: Int64],
-                      context: ModelContext) -> Bool {
+                      context: ModelContext) -> MergeResult {
         let deleted = applyTombstones(remote, to: locals, context: context)
         let alive = locals.filter { !deleted.contains($0.id) }
-        let (updates, adopted) = matches(remote, alive: alive, localTombstones: localTombstones, context: context)
-        guard !updates.isEmpty else { return !deleted.isEmpty || adopted }
+        let (updates, retired) = matches(remote, alive: alive, localTombstones: localTombstones, context: context)
+        guard !updates.isEmpty else { return MergeResult(changed: !deleted.isEmpty || !retired.isEmpty, retired: retired) }
         // Names checked against the final state: the favorites this pull leaves alone, then each one already named
         // (two favorites swapping names both get theirs).
         let updating = Set(updates.map { ObjectIdentifier($0.favorite) })
@@ -24,7 +30,7 @@ extension FavoriteSyncEngine {
             favorite.items = items(record.items, keeping: favorite.items)
             favorite.modifiedAt = FavoriteRecord.date(record.modified)
         }
-        return true
+        return MergeResult(changed: true, retired: retired)
     }
 
     /// Deletes the local favorites a newer tombstone removed (unless a still newer record brought them back).
@@ -40,23 +46,25 @@ extension FavoriteSyncEngine {
         return deleted
     }
 
-    /// Each record newer than its local row, paired with that row: by id, else a never-synced twin that takes the
-    /// record's id, else a new row inserted once. `adopted`: a twin changed its id (a change even with no update).
+    /// Each record newer than its local row, paired with that row: by id, else a twin (same favorite made on both
+    /// devices), else a new row inserted once. Twins converge on the smaller id whatever reached iCloud first: the
+    /// twin holding the larger id takes the record's and retires its own (returned: its iCloud keys are tombstoned);
+    /// a record whose twin here holds the smaller id is skipped (the other device converges).
     private static func matches(_ remote: RemoteFavorites, alive: [Favorite], localTombstones: [UUID: Int64],
-                                context: ModelContext) -> (updates: [(favorite: Favorite, record: FavoriteRecord)], adopted: Bool) {
-        let byId = Dictionary(alive.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+                                context: ModelContext) -> (updates: [(favorite: Favorite, record: FavoriteRecord)], retired: [UUID]) {
         var updates: [(favorite: Favorite, record: FavoriteRecord)] = []
-        var adopted = Set<UUID>()
+        var retired: [UUID] = []
         for record in remote.records.values.sorted(by: { $0.id.uuidString < $1.id.uuidString }) {
             let deletedAt = max(remote.tombstones[record.id] ?? .min, localTombstones[record.id] ?? .min)
             guard deletedAt < record.modified else { continue }
-            let local = byId[record.id]
-                ?? alive.first { isTwin($0, of: record, remote: remote) && !adopted.contains($0.id) }
+            var local = alive.first { $0.id == record.id }
+            if local == nil, let twin = alive.first(where: { isTwin($0, of: record, remote: remote) }) {
+                guard record.id.uuidString < twin.id.uuidString else { continue }
+                retired.append(twin.id)
+                twin.id = record.id
+                local = twin
+            }
             if let local {
-                if local.id != record.id {
-                    local.id = record.id
-                    adopted.insert(record.id)
-                }
                 if record.modified > FavoriteRecord.milliseconds(local.modifiedAt) { updates.append((local, record)) }
                 continue
             }
@@ -65,13 +73,12 @@ extension FavoriteSyncEngine {
             context.insert(favorite)
             updates.append((favorite, record))
         }
-        return (updates, !adopted.isEmpty)
+        return (updates, retired)
     }
 
-    /// A local favorite never synced (its id unknown to iCloud) with the record's name and exactly its roles.
+    /// The same favorite made on another device: same name (whatever the case) and exactly the same roles.
     private static func isTwin(_ favorite: Favorite, of record: FavoriteRecord, remote: RemoteFavorites) -> Bool {
-        guard remote.records[favorite.id] == nil, remote.tombstones[favorite.id] == nil,
-              !remote.unknownVersion.contains(favorite.id),
+        guard favorite.id != record.id, !remote.unknownVersion.contains(favorite.id),
               favorite.name.caseInsensitiveCompare(record.name) == .orderedSame else { return false }
         let keys = favorite.items.compactMap(\.roleKey)
         return keys.count == favorite.items.count && Set(keys) == Set(record.items.map(\.roleKey))

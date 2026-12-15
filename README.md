@@ -663,7 +663,8 @@ engine is `FavoriteSyncEngine` in the core (`Packages/AzPimCore/Sources/AzPimCor
 - **Merge.** Last writer wins per favorite on `modifiedAt`; ties keep the local copy. A pull updates rows by id, keeps
   the remote `modifiedAt` (so it is never pushed back), deletes favorites older than a tombstone, renames an incoming
   favorite whose name another one holds (`Validation.uniqueFavoriteName`, names checked against the final state), and
-  lets a never-synced local favorite with the same name and roles adopt the remote id instead of duplicating. Then the
+  makes the same favorite created on both devices (same name, same roles) converge on the smaller of the two ids,
+  even when both were already pushed, instead of duplicating it. Then the
   items are reconciled (`reconcileFavorites`: key-only items point at this device's roles) and `favoritesDidChange`
   refreshes the widgets, the control and the Live Activity.
 - **Push.** From the favorite-editing funnel (`saveFavorites`), after each refresh's reconcile and at start: local
