@@ -340,14 +340,14 @@
   },
   {
    "h": {
-    "en": "Favorites on iPhone",
-    "fr": "Favoris sur iPhone",
-    "zh": "iPhone 上的我的最愛"
+    "en": "Favorites, synced with the Mac",
+    "fr": "Favoris, synchronisés avec le Mac",
+    "zh": "我的最愛，與 Mac 同步"
    },
    "p": {
-    "en": "Several roles in one favorite, each with its own duration; run one from a widget or, on iOS 18, from the Control Center control <i>Run Favorite</i>. iPhone favorites are not synced with the Mac.",
-    "fr": "Plusieurs rôles dans un favori, chacun avec sa durée ; lancez-en un depuis un widget ou, sous iOS 18, depuis la commande du Centre de contrôle <i>Lancer un favori</i>. Les favoris de l'iPhone ne sont pas synchronisés avec le Mac.",
-    "zh": "一個最愛可含多個角色，各有自己的時長；可從小工具執行，或在 iOS 18 從控制中心的「執行最愛」執行。iPhone 的我的最愛不會與 Mac 同步。"
+    "en": "Several roles in one favorite, each with its own duration; run one from a widget or, on iOS 18, from the Control Center control <i>Run Favorite</i>. Favorites sync with AzPim for Mac through your own iCloud (on by default, in Settings).",
+    "fr": "Plusieurs rôles dans un favori, chacun avec sa durée ; lancez-en un depuis un widget ou, sous iOS 18, depuis la commande du Centre de contrôle <i>Lancer un favori</i>. Les favoris se synchronisent avec AzPim pour Mac via votre propre iCloud (actif par défaut, dans les Réglages).",
+    "zh": "一個最愛可含多個角色，各有自己的時長；可從小工具執行，或在 iOS 18 從控制中心的「執行最愛」執行。我的最愛會透過你自己的 iCloud 與 Mac 版 AzPim 同步（預設開啟，可在設定中關閉）。"
    }
   },
   {
@@ -1306,9 +1306,9 @@
         "zh": "無伺服器、無遙測"
        },
        "p": {
-        "en": "AzPim has no server of its own: it talks to <code>management.azure.com</code>, <code>graph.microsoft.com</code> and <code>login.microsoftonline.com</code> for PIM, and to GitHub only to check for and download updates. No account to create. The iPhone app talks only to Microsoft and is updated by the App Store.",
-        "fr": "AzPim n'a aucun serveur à lui : il parle à <code>management.azure.com</code>, <code>graph.microsoft.com</code> et <code>login.microsoftonline.com</code> pour PIM, et à GitHub uniquement pour vérifier et télécharger les mises à jour. Aucun compte à créer. L'app iPhone ne parle qu'à Microsoft et se met à jour par l'App Store.",
-        "zh": "AzPim 沒有自己的伺服器：PIM 相關只與 <code>management.azure.com</code>、<code>graph.microsoft.com</code> 和 <code>login.microsoftonline.com</code> 通訊，僅在檢查與下載更新時連線 GitHub。無需建立帳號。iPhone App 只與 Microsoft 通訊，並透過 App Store 更新。"
+        "en": "AzPim has no server of its own: it talks to <code>management.azure.com</code>, <code>graph.microsoft.com</code> and <code>login.microsoftonline.com</code> for PIM, and to GitHub only to check for and download updates. No account to create. The iPhone app talks only to Microsoft and is updated by the App Store. Favorites sync through your own iCloud account, never through a developer server.",
+        "fr": "AzPim n'a aucun serveur à lui : il parle à <code>management.azure.com</code>, <code>graph.microsoft.com</code> et <code>login.microsoftonline.com</code> pour PIM, et à GitHub uniquement pour vérifier et télécharger les mises à jour. Aucun compte à créer. L'app iPhone ne parle qu'à Microsoft et se met à jour par l'App Store. Les favoris se synchronisent via votre propre compte iCloud, jamais via un serveur du développeur.",
+        "zh": "AzPim 沒有自己的伺服器：PIM 相關只與 <code>management.azure.com</code>、<code>graph.microsoft.com</code> 和 <code>login.microsoftonline.com</code> 通訊，僅在檢查與下載更新時連線 GitHub。無需建立帳號。iPhone App 只與 Microsoft 通訊，並透過 App Store 更新。我的最愛透過你自己的 iCloud 帳號同步，從不經過開發者的伺服器。"
        }
       },
       {
@@ -1330,9 +1330,9 @@
         "zh": "資料留在你的裝置上"
        },
        "p": {
-        "en": "Roles, history and favorites live in a folder only you can read, with a one-click Delete All Local Data. Small preferences (remembered durations, ticket system, recent ticket numbers kept 8 h) are in the app's preferences file. The iPhone keeps its own store; its widgets read a snapshot with no token, account or tenant, and the demo never touches it.",
-        "fr": "Rôles, historique et favoris sont dans un dossier lisible par vous seul, avec « Delete All Local Data » en un clic. Les petites préférences (durées mémorisées, système de tickets, numéros de ticket récents gardés 8 h) sont dans le fichier de préférences de l'app. L'iPhone garde sa propre base ; ses widgets lisent un instantané sans jeton, ni compte, ni tenant, et la démo n'y touche jamais.",
-        "zh": "角色、歷史與我的最愛存放在只有你能讀取的資料夾中，並可一鍵「Delete All Local Data」。少量偏好設定（記住的時長、工單系統、保留 8 小時的近期工單號碼）存放在 App 的偏好設定檔中。iPhone 有自己的資料儲存；其小工具讀取的快照不含權杖、帳號或租用戶，示範模式也從不觸及它。"
+        "en": "Roles, history and favorites live in a folder only you can read, with a one-click Delete All Local Data. Small preferences (remembered durations, ticket system, recent ticket numbers kept 8 h) are in the app's preferences file. The iPhone keeps its own store; its widgets read a snapshot with no token, account or tenant, and the demo never touches it. Only favorites leave the device, to your own iCloud, to sync between the Mac and the iPhone (Settings can turn it off).",
+        "fr": "Rôles, historique et favoris sont dans un dossier lisible par vous seul, avec « Delete All Local Data » en un clic. Les petites préférences (durées mémorisées, système de tickets, numéros de ticket récents gardés 8 h) sont dans le fichier de préférences de l'app. L'iPhone garde sa propre base ; ses widgets lisent un instantané sans jeton, ni compte, ni tenant, et la démo n'y touche jamais. Seuls les favoris quittent l'appareil, vers votre propre iCloud, pour se synchroniser entre le Mac et l'iPhone (désactivable dans les Réglages).",
+        "zh": "角色、歷史與我的最愛存放在只有你能讀取的資料夾中，並可一鍵「Delete All Local Data」。少量偏好設定（記住的時長、工單系統、保留 8 小時的近期工單號碼）存放在 App 的偏好設定檔中。iPhone 有自己的資料儲存；其小工具讀取的快照不含權杖、帳號或租用戶，示範模式也從不觸及它。只有我的最愛會離開裝置，存到你自己的 iCloud，以便在 Mac 與 iPhone 之間同步（可在設定中關閉）。"
        }
       },
       {

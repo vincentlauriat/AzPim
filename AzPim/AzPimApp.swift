@@ -57,6 +57,9 @@ struct AzPimApp: App {
         // returned above and never take the shortcut from the user's session.
         let palette = QuickPaletteController(container: container, accounts: accountService, store: roleStore)
         GlobalHotKey.onPress = { palette.toggle() }
+        // Favorites sync with iCloud: only signed builds carry the key-value store entitlement (release.sh); an unsigned
+        // Debug build never touches iCloud.
+        roleStore.startFavoriteSync(store: UbiquitousFavoriteStore.isEntitled ? UbiquitousFavoriteStore() : nil)
         Task { @MainActor in roleStore.start(); GlobalHotKey.registerStored() }
     }
 

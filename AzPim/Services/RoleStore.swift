@@ -65,11 +65,11 @@ final class RoleStore {
     /// Sources each account loaded without error in this launch: a Microsoft sign-in supersedes an Azure CLI account
     /// source by source, once it has loaded it (stored rows count too, see `Account.facts`).
     var loadedSources: [UUID: Set<RoleSource>] = [:]
+    var favoriteSync: FavoriteSyncEngine?   // iCloud (`RoleStore+FavoriteSync`); nil: demo, snapshots, test host
     #if DEBUG
     /// Snapshot fixtures: never refreshed (no `az`, no Keychain).
     @ObservationIgnored var snapshotFrozen = false
     #endif
-
     // Seams (unit tests). The defaults are the production behaviour.
     /// Token provider of an account (Azure CLI or MSAL).
     @ObservationIgnored var tokenProvider: @MainActor (Account) throws -> any TokenProvider

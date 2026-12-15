@@ -22,6 +22,8 @@ public enum PreferenceKeys {
     public static let lastTickets = "activation.lastTickets"
     /// Global shortcut of the quick-activate palette (`GlobalShortcut.storageValue`, « none » when off; unset = ⌃⌥P).
     public static let quickActivateShortcut = "shortcut.quickActivate"
+    /// Settings › Sync favorites with iCloud (unset = on). Not copied from AzurePim, which had no sync.
+    public static let favoritesSync = "sync.favorites"
 
     public static let all: [String] = [allowLinkActivation, panelShowActive, panelShowPermanent,
                                        panelShowFavorites, panelShowEligible, panelShowPermanentGroup,

@@ -12,13 +12,7 @@ extension RoleStore {
     /// `base`, else `base 2`, `base 3`… : the first name `Validation.favoriteName` accepts among `existing`.
     /// `maxIndex` bounds the search (a role name cut to leave room for the suffix); nil: unbounded.
     nonisolated static func uniqueFavoriteName(_ base: String, existing: [String], maxIndex: Int? = nil) -> String {
-        var name = base
-        var index = 2
-        while case .failure = Validation.favoriteName(name, existing: existing), maxIndex.map({ index < $0 }) ?? true {
-            name = "\(base) \(index)"
-            index += 1
-        }
-        return name
+        Validation.uniqueFavoriteName(base, existing: existing, maxIndex: maxIndex)
     }
 
     /// Sort order after the last favorite.
@@ -67,8 +61,9 @@ extension RoleStore {
     }
 
     func delete(_ favorite: Favorite) {
+        let id = favorite.id
         context.delete(favorite)
-        saveFavorites()
+        saveFavorites(deleted: [id])
     }
 
     /// Renames after `Validation.favoriteName` against the other favorites' names. Nothing is saved when it fails or
@@ -113,11 +108,15 @@ extension RoleStore {
         saveFavorites([favorite])
     }
 
-    /// `edited`: the favorites whose name, order or items changed (a new favorite is dated by its init).
-    private func saveFavorites(_ edited: [Favorite] = []) {
+    /// `edited`: the favorites whose name, order or items changed (a new favorite is dated by its init). `deleted`: ids
+    /// of deleted favorites (their iCloud tombstones). Then pushes to iCloud (`favoriteSync`): every local favorite
+    /// newer than its iCloud copy, new ones included.
+    private func saveFavorites(_ edited: [Favorite] = [], deleted: [UUID] = []) {
         let now = Date.now
         for favorite in edited { favorite.modifiedAt = now }
         try? context.save()
+        favoriteSync?.recordDeletion(deleted)
+        favoriteSync?.push()
         NotificationCenter.default.post(name: Self.favoritesDidChange, object: self)
     }
 }

@@ -21,6 +21,18 @@ public enum Validation {
         return .success(name)
     }
 
+    /// `base`, else `base 2`, `base 3`… : the first name `favoriteName` accepts among `existing`. `maxIndex` bounds the
+    /// search (a name cut to leave room for the suffix); nil: unbounded.
+    public static func uniqueFavoriteName(_ base: String, existing: [String], maxIndex: Int? = nil) -> String {
+        var name = base
+        var index = 2
+        while case .failure = favoriteName(name, existing: existing), maxIndex.map({ index < $0 }) ?? true {
+            name = "\(base) \(index)"
+            index += 1
+        }
+        return name
+    }
+
     public static func justification(_ text: String, required: Bool) -> Failure? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if required && trimmed.isEmpty { return .empty("justification") }

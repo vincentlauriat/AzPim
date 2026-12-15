@@ -131,7 +131,7 @@ struct FavoriteEntityQuery: EntityStringQuery {
     @MainActor
     private static func all() throws -> [FavoriteEntity] {
         let store = try IntentSupport.store()
-        let favorites = (try? store.context.fetch(FetchDescriptor<Favorite>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
+        let favorites = (try? store.context.fetch(FetchDescriptor<Favorite>(sortBy: Favorite.displayOrder))) ?? []
         return favorites.map { FavoriteEntity(id: $0.id, name: $0.name, roleCount: $0.items.count) }
     }
 

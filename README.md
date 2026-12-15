@@ -78,6 +78,7 @@ about to end in the middle of a deployment. AzPim keeps all of it one click away
 | **Deactivate** | End a role as soon as you are done (Azure refuses it in the first 5 minutes; the button says so). |
 | **Expiry notifications** | A reminder before the end, with an **Extend** button. |
 | **Favorites** | Activate several roles in one click, from the panel or `azpim://activate?favorite=<name>` (always confirmed). |
+| **Favorites in iCloud** | Favorites (name, order, roles, durations, justifications) sync with AzPim for iPhone through your own iCloud account; on by default, *Settings › General › Sync favorites with iCloud*. |
 | **Shortcuts** | *Activate Role*, *Run Favorite*, *List Active Roles* and *Deactivate All Roles* actions for Shortcuts, Siri and Spotlight (and Raycast or Alfred through `shortcuts run`). Every request is confirmed, missing justifications and tickets are asked, and the same setting as links turns activation off (*Deactivate All Roles* is not gated by it: it only removes access, after its own confirmation). A shortcut started by `shortcuts run` or Raycast still shows the confirmation; with no UI to show it, it fails without sending anything (to be verified live). |
 | **History** | Every request, pending approvals (including ones sent from the portal) with **Cancel**, CSV export, median time to activate. |
 | **Roles window** | Search and filter every role, see its policy: maximum duration, justification, ticket, MFA, approval. |
@@ -113,7 +114,7 @@ Your iPhone keeps the time. Free on the [App Store](https://apps.apple.com/app/i
 | **Live Activity** | The role that ends first stays on the Lock Screen and in the Dynamic Island, with its countdown and an Extend button that opens the app on the role. |
 | **Widgets** | *Active roles* (Home Screen small and medium; Lock Screen rectangular, circular, inline) and *Favorites* (Home Screen). A widget never activates anything: it opens the sheet, which waits for Activate. |
 | **Expiry notification** | A reminder before a role ends, with **Extend** (runs in the foreground, on the role's detail). |
-| **Favorites** | Several roles at once, each with its own duration; built and edited on the iPhone (not synced with the Mac). |
+| **Favorites** | Several roles at once, each with its own duration; built and edited on the iPhone, synced with the Mac through your own iCloud (*Settings › Sync favorites with iCloud*, on by default). |
 | **Control Center (iOS 18)** | The *Run Favorite* control opens a favorite chooser; nothing is activated until Activate is tapped. |
 | **Try the demo** | « Try the demo » on the welcome screen runs the app on fictional data, entirely on the device (no widgets, Live Activity or notifications from demo data). |
 | **Accessibility and layout** | VoiceOver and Dynamic Type; one column on a phone, two panes from 600 pt (iPhone Duo unfolded, landscape). |
@@ -183,7 +184,12 @@ ticket and maximum duration.
 - **No server, no telemetry, no account.** For your roles, AzPim talks only to `management.azure.com`,
   `graph.microsoft.com` and `login.microsoftonline.com`. Release builds also check for updates on
   `raw.githubusercontent.com` (the Sparkle feed) and download updates from GitHub Releases.
-- **iPhone.** The iPhone app talks only to Microsoft (no update check: the App Store updates it), keeps MSAL's tokens in
+- **Favorites in your own iCloud.** To sync favorites between the Mac and the iPhone, both apps keep them in the
+  user's iCloud key-value storage (Apple): names, order, role and scope names, portable role keys (tenant, user and
+  role identifiers), durations and justifications. Never on a developer server; tokens, roles, history and preferences
+  are not synced. Off in Settings › Sync favorites with iCloud (local favorites kept, iCloud left as is). See
+  [Favorites sync](#favorites-sync-icloud).
+- **iPhone.** The iPhone app talks only to Microsoft and to the user's iCloud for favorites (no update check: the App Store updates it), keeps MSAL's tokens in
   the iPhone's Keychain, and its widgets read a snapshot with no token, account or tenant. Privacy policy:
   [vincentlauriat.github.io/AzPim/privacy.html](https://vincentlauriat.github.io/AzPim/privacy.html).
 - **AzPim stores no token.** The Azure CLI keeps its own; the Microsoft sign-in uses the Keychain cache of
@@ -584,7 +590,8 @@ from the panel row, from the palette (⇧Return) and from the expiry notificatio
 ### SwiftData
 
 The container is built by `AzPimStore.makeContainer` (`Packages/AzPimCore/Sources/AzPimCore/Models/Schema.swift`).
-Its schema is `AzPimSchemaV1` with `AzPimMigrationPlan`, which has no stages yet. The store is at
+Its schema is `AzPimSchemaV2` with `AzPimMigrationPlan`: one lightweight stage from the frozen `AzPimSchemaV1`
+(1.0 / 2.0 stores) that adds `Favorite.modifiedAt`. The store is at
 `~/Library/Application Support/AzPim/AzPim.store`, in a folder forced to `0700`. The store is not encrypted, an
 accepted risk recorded in the TRD; it holds no token. If it cannot open, the app stops rather than silently running
 from memory.
@@ -594,7 +601,7 @@ from memory.
 | `Account` | mode, UPN, object id, tenant id and name, MSAL home account id and client ID, directory access, sort order, last refresh | Unique `id`. Cascades to its roles, assignments and records. |
 | `EligibleRole` | remote schedule id, source, role definition id, role and scope names, scope type, member type, cached policy fields, `policyFetchedAt`, `lastJustification` | Local `id` = `<account id>\|<remote schedule id>`: the same role under two accounts never collides. |
 | `ActiveAssignment` | source, names, `assignmentType` (`activated` / `assigned`), `startAt`, `endAt`, `notifiedAt`, link to its `EligibleRole` | Updated in place on refresh, so views and in-flight actions keep a live object. |
-| `Favorite` | unique name, sort order, `[FavoriteItem]` (eligible role id, ISO 8601 duration, optional justification) | Soft reference to roles: a favorite survives a role that disappears. |
+| `Favorite` | unique name, sort order, `[FavoriteItem]` (eligible role id, portable `roleKey`, role / scope / source display fallbacks, ISO 8601 duration, optional justification), `modifiedAt` | Soft reference to roles: a favorite survives a role that disappears. Shown in `Favorite.displayOrder` (sort order, then name). |
 | `ActivationRecord` | account, eligible role id and name snapshot, action, duration, justification, ticket number, remote request id, status, error, `panelOpenedAt`, `sentAt`, `completedAt`, favorite name | History, pending-request polling, CSV export (`HistoryCSV`, with formula-injection escaping), median time to activate. |
 | `AppSettings` | refresh interval (default 5 min, 1–30), notification lead (15 min, 5–60), history retention (90 days, 7–365), menu bar style, `az` path, custom client ID, launch at login, onboarding completed | One row, seeded by `AzPimStore.settings(in:)`. |
 
@@ -631,8 +638,42 @@ All keys are declared in `PreferenceKeys` (`Packages/AzPimCore/Sources/AzPimCore
 | `activation.lastTickets` | Last ticket number per role with its date; offered again only within 8 h (`TicketRecall.window`) |
 | `shortcut.quickActivate` | Palette shortcut (unset = ⌃⌥P, `none` = off) |
 | `legacy.adopted` | The AzurePim setup was carried over once |
+| `sync.favorites` | Sync favorites with iCloud (unset = on) |
+| `favoritesSync.tombstones`, `favoritesSync.accountChanged` | Local deletions waiting for iCloud; pushing held back after an iCloud account change |
 
 Sparkle keeps its own `SU*` keys in the same domain.
+
+### Favorites sync (iCloud)
+
+Favorites sync between the Mac and the iPhone through iCloud key-value storage (`NSUbiquitousKeyValueStore`); the
+engine is `FavoriteSyncEngine` in the core (`Packages/AzPimCore/Sources/AzPimCore/Sync/`), wired by
+`AzPim/Services/RoleStore+FavoriteSync.swift`.
+
+- **Store.** Both apps use the same literal store id, `com.apple.developer.ubiquity-kvstore-identifier` =
+  `KFLACS69T9.fr.vincentlauriat.azpim` (the default `$(TeamIdentifierPrefix)$(CFBundleIdentifier)` would differ on
+  iOS). On the Mac the entitlement is restricted: `Scripts/release.sh` signs with `AzPim/AzPim.entitlements` and
+  checks that the Developer ID profile allows it. Unsigned Debug builds have no entitlement and never touch iCloud
+  (`UbiquitousFavoriteStore.isEntitled`; Settings says sync is unavailable). The demo, the snapshots and the test host
+  create no engine at all.
+- **Wire format.** One key per favorite, `fav.<uuid>` → compact JSON `{v, id, n, o, i: [{k, n, s, t, d, j}], m}`
+  (version, id, name, order, items by portable role key with display names, source, duration, justification, and
+  `modifiedAt` in integer milliseconds so it round-trips exactly). A deletion writes `tomb.<uuid>` → `{v, d}`, pruned
+  after 30 days. A value with a later `v` is neither applied nor overwritten. Writes stop short of the 1,024-key / 1 MB
+  limits (Settings shows it, as for an iCloud quota notification).
+- **Merge.** Last writer wins per favorite on `modifiedAt`; ties keep the local copy. A pull updates rows by id, keeps
+  the remote `modifiedAt` (so it is never pushed back), deletes favorites older than a tombstone, renames an incoming
+  favorite whose name another one holds (`Validation.uniqueFavoriteName`, names checked against the final state), and
+  lets a never-synced local favorite with the same name and roles adopt the remote id instead of duplicating. Then the
+  items are reconciled (`reconcileFavorites`: key-only items point at this device's roles) and `favoritesDidChange`
+  refreshes the widgets, the control and the Live Activity.
+- **Push.** From the favorite-editing funnel (`saveFavorites`), after each refresh's reconcile and at start: local
+  favorites newer than iCloud's copy, and local deletions (recorded even while sync is off, so they do not come back).
+  A favorite with an item that has no portable key yet (written before 2.1, role not seen again) waits for it.
+- **Lifecycle.** The `didChangeExternally` observer is registered before `synchronize()`, on the main queue. Pulls at
+  launch, on every external change and (iPhone) on foreground. Toggle off: no observing, no pushing, local and iCloud
+  data left as they are; on again: a merge. An iCloud **account change** keeps the local favorites and merges the new
+  account's, but pushes nothing into the new account until the user turns sync off and on (a relaunch does not resume
+  it).
 
 ### Delete All Local Data
 
@@ -648,6 +689,8 @@ Sparkle keeps its own `SU*` keys in the same domain.
 
 The store file itself stays, now empty. The panel layout keys, the link setting and the shortcut stay in
 UserDefaults. Nothing in Azure changes.
+The favorites' iCloud copy is not deleted (another device may still use it): with sync on, the next pull brings the
+favorites back. Turn *Sync favorites with iCloud* off first to keep them off this Mac.
 
 ## 7. Refresh, expiry notifications and the menu bar countdown
 
@@ -994,9 +1037,9 @@ a favorite chooser; the chosen favorite's grouped sheet lists what each role wil
 Activate is tapped (a single favorite opens its sheet at once). The control is not configurable with a favorite: the
 system resolves a control's configuration in the widget extension, which holds no favorites store. Its
 intent (`OpenFavoritesIntent`, an `OpenIntent`) runs in the app's process; the bundle adds the control under
-`if #available(iOS 18.0, *)`, so the deployment target stays iOS 17. Favorites are not synced between Mac and iPhone:
-the chooser lists the favorites of the iPhone's own store.
-**Favorites.** The iPhone builds and edits its own favorites (still not synced with the Mac). A role's detail, and
+`if #available(iOS 18.0, *)`, so the deployment target stays iOS 17. The chooser lists the favorites of the iPhone's
+own store, which holds the Mac's too when favorites sync through iCloud.
+**Favorites.** The iPhone builds and edits favorites like the Mac, and both sync through iCloud ([Favorites sync](#favorites-sync-icloud)). A role's detail, and
 an eligible row's context menu, have « Add to favorite »: the existing favorites (greyed out when they already hold the
 role) and « New favorite with this role »; a line, a haptic and a VoiceOver announcement confirm it. The Favorites
 screen (star in the toolbar, or Edit on the panel's favorites header; an empty state explains how to add one) lists

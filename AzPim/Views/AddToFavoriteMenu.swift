@@ -5,7 +5,7 @@ import SwiftUI
 /// Menu items adding a role to an existing favorite or to a new one (Mac Roles Window, iPhone role detail and rows).
 struct AddToFavoriteMenu: View {
     @Environment(RoleStore.self) private var store
-    @Query(sort: \Favorite.sortOrder) private var favorites: [Favorite]
+    @Query(sort: Favorite.displayOrder) private var favorites: [Favorite]
     let role: EligibleRole
     /// Called with the favorite the role went into (the iPhone's confirmation and haptic).
     var onAdded: ((Favorite) -> Void)?

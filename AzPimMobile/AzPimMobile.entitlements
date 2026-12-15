@@ -13,5 +13,8 @@
     <array>
         <string>group.fr.vincentlauriat.azpim</string>
     </array>
+    <!-- Favorites sync (iCloud key-value storage): the Mac app's store, same literal id (not the iOS bundle id's). -->
+    <key>com.apple.developer.ubiquity-kvstore-identifier</key>
+    <string>KFLACS69T9.fr.vincentlauriat.azpim</string>
 </dict>
 </plist>
