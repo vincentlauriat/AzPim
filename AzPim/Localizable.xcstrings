@@ -690,12 +690,12 @@
         }
       }
     },
-    "Accounts, cached roles, favorites and history stay on this Mac only." : {
+    "Accounts, cached roles and history stay on this Mac only; favorites also go to your iCloud while they sync." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les comptes, les rôles en cache, les favoris et l’historique restent sur ce Mac uniquement."
+            "value" : "Les comptes, les rôles en cache et l’historique restent sur ce Mac uniquement ; les favoris vont aussi dans votre iCloud tant qu’ils sont synchronisés."
           }
         }
       }
@@ -4363,12 +4363,12 @@
         }
       }
     },
-    "Signs out every account and deletes cached roles, favorites, history and preferences. Your roles in Azure are not changed." : {
+    "Signs out every account and deletes cached roles, favorites, history and preferences, and turns off favorites sync. The favorites in your iCloud stay for your other devices. Your roles in Azure are not changed." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déconnecte tous les comptes et supprime les rôles en cache, les favoris, l’historique et les préférences. Vos rôles dans Azure ne changent pas."
+            "value" : "Déconnecte tous les comptes, supprime les rôles en cache, les favoris, l’historique et les préférences, et désactive la synchronisation des favoris. Les favoris de votre iCloud restent pour vos autres appareils. Vos rôles dans Azure ne changent pas."
           }
         }
       }

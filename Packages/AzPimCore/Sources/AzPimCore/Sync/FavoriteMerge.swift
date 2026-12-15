@@ -13,9 +13,11 @@ extension FavoriteSyncEngine {
     /// once; the same favorite made on both devices before they synced (same name, same roles) converges on the smaller
     /// id; an incoming name taken by another favorite is made unique (the unique `name` would otherwise merge two rows
     /// at save). Each applied favorite keeps the remote `modifiedAt`: nothing is pushed back.
+    /// `seen`: ids this device saw in iCloud or pushed there. One of them gone from iCloud with no tombstone (pruned
+    /// after 30 days) was deleted elsewhere: it is deleted here too, never pushed back.
     static func apply(_ remote: RemoteFavorites, to locals: [Favorite], localTombstones: [UUID: Int64],
-                      context: ModelContext) -> MergeResult {
-        let deleted = applyTombstones(remote, to: locals, context: context)
+                      seen: Set<UUID> = [], context: ModelContext) -> MergeResult {
+        let deleted = applyTombstones(remote, to: locals, seen: seen, context: context)
         let alive = locals.filter { !deleted.contains($0.id) }
         let (updates, retired) = matches(remote, alive: alive, localTombstones: localTombstones, context: context)
         guard !updates.isEmpty else { return MergeResult(changed: !deleted.isEmpty || !retired.isEmpty, retired: retired) }
@@ -33,10 +35,18 @@ extension FavoriteSyncEngine {
         return MergeResult(changed: true, retired: retired)
     }
 
-    /// Deletes the local favorites a newer tombstone removed (unless a still newer record brought them back).
-    private static func applyTombstones(_ remote: RemoteFavorites, to locals: [Favorite], context: ModelContext) -> Set<UUID> {
+    /// Deletes the local favorites a newer tombstone removed (unless a still newer record brought them back), and the
+    /// ones once in iCloud that vanished from it (their tombstone was pruned).
+    private static func applyTombstones(_ remote: RemoteFavorites, to locals: [Favorite], seen: Set<UUID>,
+                                        context: ModelContext) -> Set<UUID> {
         var deleted = Set<UUID>()
         for favorite in locals {
+            if seen.contains(favorite.id), remote.records[favorite.id] == nil, remote.tombstones[favorite.id] == nil,
+               !remote.unknownVersion.contains(favorite.id) {
+                deleted.insert(favorite.id)
+                context.delete(favorite)
+                continue
+            }
             guard !remote.unknownVersion.contains(favorite.id), let deletedAt = remote.tombstones[favorite.id] else { continue }
             if let record = remote.records[favorite.id], record.modified > deletedAt { continue }
             guard FavoriteRecord.milliseconds(favorite.modifiedAt) <= deletedAt else { continue }
@@ -58,14 +68,17 @@ extension FavoriteSyncEngine {
             let deletedAt = max(remote.tombstones[record.id] ?? .min, localTombstones[record.id] ?? .min)
             guard deletedAt < record.modified else { continue }
             var local = alive.first { $0.id == record.id }
+            var newest = record
             if local == nil, let twin = alive.first(where: { isTwin($0, of: record, remote: remote) }) {
                 guard record.id.uuidString < twin.id.uuidString else { continue }
+                // The twin's own record may carry a later edit (a third device): the newer of the two is kept.
+                if let own = remote.records[twin.id], own.modified > record.modified { newest = own }
                 retired.append(twin.id)
                 twin.id = record.id
                 local = twin
             }
             if let local {
-                if record.modified > FavoriteRecord.milliseconds(local.modifiedAt) { updates.append((local, record)) }
+                if newest.modified > FavoriteRecord.milliseconds(local.modifiedAt) { updates.append((local, newest)) }
                 continue
             }
             let favorite = Favorite(name: record.name, items: [], sortOrder: record.sortOrder)

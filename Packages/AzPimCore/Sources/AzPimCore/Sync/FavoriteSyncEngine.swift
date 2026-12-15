@@ -39,6 +39,15 @@ public final class FavoriteSyncEngine {
     public static let tombstonesKey = "favoritesSync.tombstones"
     /// Set by an iCloud account change, cleared when sync is turned off.
     public static let accountChangedKey = "favoritesSync.accountChanged"
+    /// Favorite ids this device saw in iCloud or pushed there (`[uuid]`): one that vanishes from iCloud without a
+    /// tombstone (pruned) was deleted elsewhere, not "never pushed".
+    public static let seenKey = "favoritesSync.seen"
+    /// Hash of the iCloud account identity last seen (`FavoriteSyncStore.identity`).
+    public static let identityKey = "favoritesSync.identity"
+    /// Every key the engine keeps in the user's defaults, the toggle included (`reset`).
+    public static var defaultsKeys: [String] {
+        [PreferenceKeys.favoritesSync, tombstonesKey, accountChangedKey, seenKey, identityKey]
+    }
 
     public private(set) var status: Status = .off
 
@@ -54,6 +63,8 @@ public final class FavoriteSyncEngine {
     /// Called after a pull changed the local favorites (saved): the app reconciles them and refreshes its widgets.
     @ObservationIgnored public var onApplied: (@MainActor () -> Void)?
     @ObservationIgnored private let logger = Logger(subsystem: "fr.vincentlauriat.azpim", category: "FavoriteSync")
+    /// Replaces the save of a pull (tests make it fail).
+    @ObservationIgnored var saveOverride: (() throws -> Void)?
 
     /// `store` nil: sync unavailable in this build. Nothing starts before `activate()`.
     public init(store: (any FavoriteSyncStore)?, context: ModelContext, defaults: UserDefaults = .standard,
@@ -85,6 +96,8 @@ public final class FavoriteSyncEngine {
         // The observer first: the initial sync's change, delivered after `synchronize()`, must not be missed.
         store.startObserving { [weak self] change in self?.handle(change) }
         observing = true
+        // An account switched while the app was not running holds pushes too.
+        if identityChanged(atLaunch: true) { holdForAccountChange() }
         store.synchronize()
         pull()
         push()
@@ -101,11 +114,22 @@ public final class FavoriteSyncEngine {
         updateStatus()
     }
 
-    /// Foreground: asks iCloud for news, then pulls.
+    /// Foreground: asks iCloud for news, pulls, then pushes what is newer here (a pull never overwrites a newer local
+    /// edit, and the push writes only strictly newer favorites: no echo).
     public func refreshFromCloud() {
         guard let store, observing else { return }
         store.synchronize()
         pull()
+        push()
+    }
+
+    /// Delete All Local Data: sync off (the wipe must not be undone by the next pull) and this device's sync state
+    /// forgotten. iCloud is left alone: other devices rely on it. Sync can be turned on again in Settings.
+    public func reset() {
+        stop()
+        for key in Self.defaultsKeys { defaults.removeObject(forKey: key) }
+        defaults.set(false, forKey: PreferenceKeys.favoritesSync)
+        updateStatus()
     }
 
     func handle(_ change: FavoriteSyncChange) {
@@ -115,15 +139,38 @@ public final class FavoriteSyncEngine {
             logger.error("iCloud key-value storage quota exceeded: some favorites are not synced")
             quotaNotified = true
         case .accountChange:
-            // Never push this device's favorites into another person's (or another) account, never wipe them: pull
-            // the new account's favorites in and hold local ones back until the user turns sync off and on.
-            logger.notice("iCloud account changed: favorites kept locally, pushing paused")
-            defaults.set(true, forKey: Self.accountChangedKey)
+            // The new account has seen none of this device's favorites: nothing may be deleted as "vanished".
+            defaults.removeObject(forKey: Self.seenKey)
+            if identityChanged(atLaunch: false) { holdForAccountChange() }
         case .server, .initialSync, .unknown:
             break
         }
         pull()
+        push()
         updateStatus()
+    }
+
+    /// Never push this device's favorites into another account, never wipe them: pull the new account's favorites in
+    /// and hold local ones back until the user turns sync off and on.
+    private func holdForAccountChange() {
+        logger.notice("iCloud account changed: favorites kept locally, pushing paused")
+        defaults.removeObject(forKey: Self.seenKey)
+        defaults.set(true, forKey: Self.accountChangedKey)
+    }
+
+    /// Whether the iCloud account is another one than the last seen, and records the current one. At launch: only a
+    /// known account replaced by another known one. On an account-change notification: also when the account cannot
+    /// be told (conservative), but not for a first sign-in nor the same account signing in again.
+    private func identityChanged(atLaunch: Bool) -> Bool {
+        let previous = defaults.data(forKey: Self.identityKey), current = store?.identity
+        if let current { defaults.set(current, forKey: Self.identityKey) }
+        // Another or no account: what this device saw in iCloud says nothing about this store.
+        if previous != current { defaults.removeObject(forKey: Self.seenKey) }
+        switch (previous, current) {
+        case let (previous?, current?): return previous != current
+        case (nil, _?): return false
+        default: return !atLaunch
+        }
     }
 
     private var accountChanged: Bool { defaults.bool(forKey: Self.accountChangedKey) }
@@ -141,6 +188,11 @@ public final class FavoriteSyncEngine {
     }
 
     // MARK: - Local deletions
+
+    private var seen: Set<UUID> {
+        get { Set((defaults.stringArray(forKey: Self.seenKey) ?? []).compactMap(UUID.init(uuidString:))) }
+        set { defaults.set(newValue.map(\.uuidString).sorted(), forKey: Self.seenKey) }
+    }
 
     private var localTombstones: [UUID: Int64] {
         get {
@@ -173,12 +225,30 @@ public final class FavoriteSyncEngine {
         guard let store, observing else { return false }
         let remote = RemoteFavorites(store)
         guard let locals = try? context.fetch(FetchDescriptor<Favorite>()) else { return false }
-        let result = Self.apply(remote, to: locals, localTombstones: localTombstones, context: context)
-        guard result.changed else { return false }
-        try? context.save()
+        // An empty store (signed out, a reset account) proves nothing was deleted: nothing is taken as vanished.
+        let vanishable = remote.keyCount == 0 ? [] : seen
+        let result = Self.apply(remote, to: locals, localTombstones: localTombstones, seen: vanishable, context: context)
+        let remoteIds = Set(remote.records.keys).union(remote.tombstones.keys).union(remote.unknownVersion)
+        guard result.changed else {
+            seen = remoteIds.union(seen.intersection(locals.map(\.id)))
+            return false
+        }
+        do {
+            if let saveOverride { try saveOverride() } else { try context.save() }
+        } catch {
+            logger.error("Favorites from iCloud not saved: \(error.localizedDescription, privacy: .public)")
+            context.rollback()
+            return false
+        }
+        let kept = (try? context.fetch(FetchDescriptor<Favorite>()))?.map(\.id) ?? []
+        seen = remoteIds.union(seen.intersection(kept))
         if !result.retired.isEmpty {
-            // A twin took the other device's id: its own id's record leaves iCloud.
-            recordDeletion(result.retired)
+            // A twin took the other device's id: its own id's record leaves iCloud. Its last edit was merged into the
+            // surviving id, so the tombstone postdates it (or the push would keep the record as a later edit).
+            let stamp = FavoriteRecord.milliseconds(now())
+            var tombstones = localTombstones
+            for id in result.retired { tombstones[id] = max(stamp, (remote.records[id]?.modified ?? .min) + 1) }
+            localTombstones = tombstones
             push()
         }
         onApplied?()
@@ -198,7 +268,9 @@ public final class FavoriteSyncEngine {
             remove(FavoriteRecord.tombstoneKey(id), from: store, keys: &limits.keys, bytes: &limits.bytes)
         }
         var tombstones = localTombstones.filter { $0.value >= cutoff }
-        var refused = !pushFavorites(remote, to: store, limits: &limits)
+        var written: [UUID] = []
+        var refused = !pushFavorites(remote, to: store, limits: &limits, written: &written)
+        seen = seen.union(written)
         refused = !pushTombstones(&tombstones, remote, to: store, limits: &limits) || refused
         localTombstones = tombstones
         if refused { logger.error("Favorites not synced: iCloud key-value storage limits reached") }
@@ -208,7 +280,7 @@ public final class FavoriteSyncEngine {
 
     /// Local favorites newer than their iCloud copy. False when a write was refused (limits).
     private func pushFavorites(_ remote: RemoteFavorites, to store: any FavoriteSyncStore,
-                               limits: inout (keys: Int, bytes: Int)) -> Bool {
+                               limits: inout (keys: Int, bytes: Int), written: inout [UUID]) -> Bool {
         var complete = true
         for favorite in (try? context.fetch(FetchDescriptor<Favorite>())) ?? [] {
             guard !remote.unknownVersion.contains(favorite.id), let record = FavoriteRecord(favorite) else { continue }
@@ -218,6 +290,7 @@ public final class FavoriteSyncEngine {
             guard let data = try? record.encoded() else { continue }
             if write(data, forKey: FavoriteRecord.key(record.id), to: store, keys: &limits.keys, bytes: &limits.bytes) {
                 remove(FavoriteRecord.tombstoneKey(record.id), from: store, keys: &limits.keys, bytes: &limits.bytes)
+                written.append(record.id)
             } else {
                 complete = false
             }

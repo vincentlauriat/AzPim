@@ -653,8 +653,8 @@ engine is `FavoriteSyncEngine` in the core (`Packages/AzPimCore/Sources/AzPimCor
   `KFLACS69T9.fr.vincentlauriat.azpim` (the default `$(TeamIdentifierPrefix)$(CFBundleIdentifier)` would differ on
   iOS). On the Mac the entitlement is restricted: `Scripts/release.sh` signs with `AzPim/AzPim.entitlements` and
   checks that the Developer ID profile allows it. Unsigned Debug builds have no entitlement and never touch iCloud
-  (`UbiquitousFavoriteStore.isEntitled`; Settings says sync is unavailable). The demo, the snapshots and the test host
-  create no engine at all.
+  (`UbiquitousFavoriteStore.isEntitled`; Settings says sync is unavailable). iPhone Debug builds use iCloud only when
+  the scheme sets `AZPIM_SYNC_DEBUG=1`. The demo, the snapshots and the test host create no engine at all.
 - **Wire format.** One key per favorite, `fav.<uuid>` → compact JSON `{v, id, n, o, i: [{k, n, s, t, d, j}], m}`
   (version, id, name, order, items by portable role key with display names, source, duration, justification, and
   `modifiedAt` in integer milliseconds so it round-trips exactly). A deletion writes `tomb.<uuid>` → `{v, d}`, pruned
@@ -664,7 +664,10 @@ engine is `FavoriteSyncEngine` in the core (`Packages/AzPimCore/Sources/AzPimCor
   the remote `modifiedAt` (so it is never pushed back), deletes favorites older than a tombstone, renames an incoming
   favorite whose name another one holds (`Validation.uniqueFavoriteName`, names checked against the final state), and
   makes the same favorite created on both devices (same name, same roles) converge on the smaller of the two ids,
-  even when both were already pushed, instead of duplicating it. Then the
+  even when both were already pushed, instead of duplicating it (keeping the later edit of either id). A favorite this
+  device once saw in iCloud that is gone from it with no tombstone (pruned after 30 days) was deleted elsewhere: it is
+  deleted here too, not pushed back; an empty store (signed out) deletes nothing. A pull whose save fails is rolled
+  back. Then the
   items are reconciled (`reconcileFavorites`: key-only items point at this device's roles) and `favoritesDidChange`
   refreshes the widgets, the control and the Live Activity.
 - **Push.** From the favorite-editing funnel (`saveFavorites`), after each refresh's reconcile and at start: local
@@ -672,9 +675,10 @@ engine is `FavoriteSyncEngine` in the core (`Packages/AzPimCore/Sources/AzPimCor
   A favorite with an item that has no portable key yet (written before 2.1, role not seen again) waits for it.
 - **Lifecycle.** The `didChangeExternally` observer is registered before `synchronize()`, on the main queue. Pulls at
   launch, on every external change and (iPhone) on foreground. Toggle off: no observing, no pushing, local and iCloud
-  data left as they are; on again: a merge. An iCloud **account change** keeps the local favorites and merges the new
-  account's, but pushes nothing into the new account until the user turns sync off and on (a relaunch does not resume
-  it).
+  data left as they are; on again: a merge. An iCloud **account change** (a different account identity, compared with
+  the one last seen, also across relaunches; the same account signing in again or a first sign-in is not one) keeps
+  the local favorites and merges the new account's, but pushes nothing into the new account until the user turns sync
+  off and on.
 
 ### Delete All Local Data
 
@@ -690,8 +694,9 @@ engine is `FavoriteSyncEngine` in the core (`Packages/AzPimCore/Sources/AzPimCor
 
 The store file itself stays, now empty. The panel layout keys, the link setting and the shortcut stay in
 UserDefaults. Nothing in Azure changes.
-The favorites' iCloud copy is not deleted (another device may still use it): with sync on, the next pull brings the
-favorites back. Turn *Sync favorites with iCloud* off first to keep them off this Mac.
+It also turns *Sync favorites with iCloud* off and forgets the sync state of this Mac (`FavoriteSyncEngine.reset()`),
+so the next pull cannot bring the favorites back. Their iCloud copy is not deleted: other devices may still use it.
+Turning sync on again merges them back.
 
 ## 7. Refresh, expiry notifications and the menu bar countdown
 

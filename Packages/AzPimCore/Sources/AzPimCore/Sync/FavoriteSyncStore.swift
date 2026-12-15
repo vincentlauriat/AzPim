@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 #if os(macOS)
 import Security
@@ -47,6 +48,9 @@ public protocol FavoriteSyncStore: AnyObject {
     func removeObject(forKey key: String)
     /// Every key in the store (the favorites' and any other).
     var keys: [String] { get }
+    /// An opaque hash of the signed-in iCloud account (nil: none, or it cannot be told): an account change to another
+    /// account holds pushes, the same account signing in again does not.
+    var identity: Data? { get }
     /// Asks the store to exchange with iCloud; false when it cannot (no entitlement, no account).
     @discardableResult func synchronize() -> Bool
     /// Starts delivering external changes to `handler` on the main actor. Must be called before `synchronize()`: the
@@ -71,6 +75,12 @@ public final class UbiquitousFavoriteStore: FavoriteSyncStore {
     public func removeObject(forKey key: String) { store.removeObject(forKey: key) }
     public var keys: [String] { Array(store.dictionaryRepresentation.keys) }
     @discardableResult public func synchronize() -> Bool { store.synchronize() }
+
+    public var identity: Data? {
+        guard let token = FileManager.default.ubiquityIdentityToken,
+              let data = try? NSKeyedArchiver.archivedData(withRootObject: token, requiringSecureCoding: false) else { return nil }
+        return Data(SHA256.hash(data: data))
+    }
 
     public func startObserving(_ handler: @escaping @MainActor @Sendable (FavoriteSyncChange) -> Void) {
         stopObserving()

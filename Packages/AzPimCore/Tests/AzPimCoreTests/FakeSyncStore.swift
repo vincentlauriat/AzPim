@@ -10,6 +10,7 @@ final class FakeSyncStore: FavoriteSyncStore {
     var outbox: [(key: String, data: Data?)] = []
     var calls: [String] = []
     var handler: (@MainActor @Sendable (FavoriteSyncChange) -> Void)?
+    var identity: Data?
 
     func data(forKey key: String) -> Data? { values[key] }
     func set(_ data: Data, forKey key: String) {

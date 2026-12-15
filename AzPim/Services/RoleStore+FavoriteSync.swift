@@ -17,7 +17,12 @@ extension RoleStore {
     /// snapshot, the Control Center control and the Live Activity follow (`favoritesDidChange`, as after a local edit).
     func favoritesPulled() {
         reconcileFavorites()
-        try? context.save()
+        do {
+            try context.save()
+        } catch {
+            context.rollback()   // the next pull or refresh reconciles again
+            return
+        }
         NotificationCenter.default.post(name: Self.favoritesDidChange, object: self)
     }
 
