@@ -56,6 +56,15 @@ struct FavoriteResolutionTests {
         #expect(role(account(.msal), "sched-2", scope: "/subscriptions/SUB-2").roleKey != base.roleKey)
     }
 
+    @Test func noKeyWithoutATenantOrUserId() {
+        #expect(role(account(.msal, tenantId: "")).roleKey == nil)
+        #expect(role(account(.msal, objectId: "")).roleKey == nil)
+        // Nothing to match by key: two such roles never stand for each other.
+        let item = FavoriteItem(role: role(account(.azureCLI, objectId: "")))
+        #expect(item.roleKey == nil)
+        #expect(FavoriteResolution.role(for: FavoriteItem(eligibleRoleId: "gone"), among: [role(account(.msal, objectId: ""))]) == nil)
+    }
+
     @Test func itemForARoleCarriesItsKeyAndDisplayFallbacks() {
         let reader = role(account(.msal))
         let item = FavoriteItem(role: reader, duration: "PT1H", justification: "Deploy")

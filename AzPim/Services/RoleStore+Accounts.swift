@@ -53,6 +53,18 @@ extension RoleStore {
         return FavoriteResolution.role(for: item, among: roles).flatMap { resolvedRole(id: $0.id) }
     }
 
+    /// Each item with the role it activates (nil: not on this device), every role listed once: two items can resolve to
+    /// the same role (an item found only by key next to the local one, a superseded account's item). The first item
+    /// wins (its duration and justification); the run, its confirmation and the grouped sheet read this list.
+    func resolvedFavoriteItems(_ items: [FavoriteItem]) -> [(item: FavoriteItem, role: EligibleRole?)] {
+        var seen = Set<String>()
+        return items.compactMap { item in
+            let role = favoriteRole(for: item)
+            if let role, !seen.insert(role.id).inserted { return nil }
+            return (item, role)
+        }
+    }
+
     /// After each refresh: favorite items get their portable key and display fallbacks, and items found only by key
     /// point at the local role of the account in use, so the views' id lookups find them. Not an edit (no
     /// `modifiedAt` bump); items whose role is not on this device are kept.

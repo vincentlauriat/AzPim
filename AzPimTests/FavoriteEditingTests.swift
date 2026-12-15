@@ -140,6 +140,13 @@ struct FavoriteEditingTests {
         favorite.modifiedAt = Self.epoch
         store.rename(favorite, to: "Renamed", others: [])   // unchanged
         store.add(contributor, to: favorite)               // already there
+        store.setDuration(minutes: 30, roleId: contributor.id, in: favorite)
+        favorite.modifiedAt = Self.epoch
+        store.setDuration(minutes: 30, roleId: contributor.id, in: favorite)        // same duration
+        store.setJustification("", roleId: contributor.id, in: favorite)           // still none
+        store.setJustification("Ops", roleId: contributor.id, in: favorite)
+        favorite.modifiedAt = Self.epoch
+        store.setJustification("Ops", roleId: contributor.id, in: favorite)        // same text
         #expect(favorite.modifiedAt == Self.epoch)
     }
 
@@ -212,5 +219,21 @@ struct FavoriteEditingTests {
         #expect(harness.store.favoriteRole(for: item)?.id == viaMSAL.id)
         await harness.refresh()
         #expect(favorite.items.map(\.eligibleRoleId) == [viaMSAL.id])
+    }
+
+    /// A foreign item next to the local item of the same role (no rewrite: it would repeat the id) resolves to the same
+    /// role: the run, its confirmation and the grouped sheet send it once, with the first item's choices.
+    @Test func twoItemsOfTheSameRoleAreSentOnce() async throws {
+        let role = try #require(harness.role(account, "e1"))
+        let favorite = Favorite(name: "Twice", items: [FavoriteItem(role: role, duration: "PT1H", justification: "Mine"),
+                                                          foreignItem(role)])
+        harness.context.insert(favorite)
+        await harness.refresh()
+        #expect(favorite.items.count == 2)   // kept, not rewritten
+        #expect(store.resolvedFavoriteItems(favorite.items).map { $0.role?.id } == [role.id])
+        #expect(await store.favoriteRolesToSend(favorite).map(\.role.id) == [role.id])
+        await store.run(favorite)
+        #expect(harness.records().map(\.requestedDuration) == ["PT1H"])
+        #expect(harness.records().map(\.justification) == ["Mine"])
     }
 }

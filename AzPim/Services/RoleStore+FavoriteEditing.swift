@@ -98,14 +98,18 @@ extension RoleStore {
 
     /// Resolves the item by role id at each call: an index could point to a neighbour after a removal.
     func setDuration(minutes: Int, roleId: String, in favorite: Favorite) {
-        guard let index = favorite.items.firstIndex(where: { $0.eligibleRoleId == roleId }) else { return }
-        favorite.items[index].duration = ActivationDuration.iso(minutes)
+        let duration = ActivationDuration.iso(minutes)
+        guard let index = favorite.items.firstIndex(where: { $0.eligibleRoleId == roleId }),
+              favorite.items[index].duration != duration else { return }
+        favorite.items[index].duration = duration
         saveFavorites([favorite])
     }
 
     func setJustification(_ text: String, roleId: String, in favorite: Favorite) {
-        guard let index = favorite.items.firstIndex(where: { $0.eligibleRoleId == roleId }) else { return }
-        favorite.items[index].justification = text.isEmpty ? nil : String(text.prefix(500))
+        let justification = text.isEmpty ? nil : String(text.prefix(500))
+        guard let index = favorite.items.firstIndex(where: { $0.eligibleRoleId == roleId }),
+              favorite.items[index].justification != justification else { return }
+        favorite.items[index].justification = justification
         saveFavorites([favorite])
     }
 

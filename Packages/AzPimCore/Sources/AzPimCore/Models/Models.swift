@@ -91,9 +91,11 @@ public final class EligibleRole {
     public var source: RoleSource { RoleSource(rawValue: sourceRaw) ?? .azureResource }
     public var memberType: MemberType { MemberType(rawValue: memberTypeRaw) ?? .direct }
 
-    /// Portable key of this eligibility (`FavoriteItem.roleKey`); nil without an account.
+    /// Portable key of this eligibility (`FavoriteItem.roleKey`); nil without an account, or when its tenant or user id
+    /// is unknown (the key would match another user's role).
     public var roleKey: String? {
-        account.map { FavoriteItem.roleKey(tenantId: $0.tenantId, objectId: $0.objectId, matchKey: remote.matchKey) }
+        guard let account, !account.tenantId.isEmpty, !account.objectId.isEmpty else { return nil }
+        return FavoriteItem.roleKey(tenantId: account.tenantId, objectId: account.objectId, matchKey: remote.matchKey)
     }
 
     public var remote: RemoteEligibility {

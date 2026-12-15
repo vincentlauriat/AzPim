@@ -101,8 +101,8 @@ extension RoleStore {
     private func favoriteConfirmation(_ favorite: Favorite, answers: FavoriteAnswers?) -> (lines: [String], sent: Set<String>) {
         let active = Set(activeActivations().compactMap { $0.eligibleRole?.id })
         var sent = Set<String>()
-        let lines = favorite.items.map { item in
-            guard let role = favoriteRole(for: item) else {
+        let lines = resolvedFavoriteItems(favorite.items).map { item, resolved in
+            guard let role = resolved else {
                 return "• " + String(localized: "Unknown role") + "\n   " + String(localized: "no longer eligible")
             }
             let account = Self.accountLine(role.account)
