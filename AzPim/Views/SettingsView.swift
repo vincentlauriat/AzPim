@@ -36,6 +36,7 @@ struct SettingsView: View {
 /// Settings › General: launch at login, as macOS reports it (System Settings › Login Items can change it at any time).
 struct GeneralSettingsView: View {
     @Environment(AccountService.self) private var accounts
+    @Environment(RoleStore.self) private var store
     @Environment(\.modelContext) private var context
     @State private var status = SMAppService.mainApp.status
     @State private var error: String?
@@ -61,6 +62,9 @@ struct GeneralSettingsView: View {
             }
             Section("Keyboard") {
                 QuickActivateShortcutRow()
+            }
+            if let sync = store.favoriteSync {
+                FavoriteSyncSettings(sync: sync)
             }
         }
         .formStyle(.grouped)
@@ -90,6 +94,29 @@ struct GeneralSettingsView: View {
         guard settings.launchAtLogin != enabled else { return }
         settings.launchAtLogin = enabled
         try? context.save()
+    }
+}
+
+/// Settings › General › iCloud: favorites sync (on by default), and what needs the user's attention.
+struct FavoriteSyncSettings: View {
+    let sync: FavoriteSyncEngine
+
+    var body: some View {
+        Section("iCloud") {
+            VStack(alignment: .leading, spacing: 2) {
+                Toggle("Sync favorites with iCloud", isOn: Binding(get: { sync.status != .off && sync.status != .unavailable },
+                                                                   set: { sync.setEnabled($0) }))
+                    .disabled(sync.status == .unavailable)
+                Text("""
+                    Your favorites, with their roles, durations and justifications, are kept in your own iCloud account \
+                    and shared with AzPim on your other devices. A change may take a minute or two to arrive.
+                    """)
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            if let message = RoleStore.favoriteSyncMessage(sync.status) {
+                Text(message).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 }
 

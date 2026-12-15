@@ -50,6 +50,20 @@ struct AzPimMobileApp: App {
                                               widgetSnapshots: WidgetSnapshotWriter(store: roleStore),
                                               navigation: MobileNavigation())
         _session = State(initialValue: MobileSession(services))
+        // Favorites sync with iCloud (the demo's store never syncs: it gets no engine). Back in the foreground, iCloud is
+        // asked for news, then pulled.
+        #if DEBUG
+        // Debug builds leave the user's iCloud alone unless asked (scheme environment AZPIM_SYNC_DEBUG=1).
+        let syncStore: UbiquitousFavoriteStore? =
+            ProcessInfo.processInfo.environment["AZPIM_SYNC_DEBUG"] == "1" ? UbiquitousFavoriteStore() : nil
+        #else
+        let syncStore: UbiquitousFavoriteStore? = UbiquitousFavoriteStore()
+        #endif
+        roleStore.startFavoriteSync(store: syncStore)
+        _ = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil,
+                                                   queue: .main) { _ in
+            MainActor.assumeIsolated { roleStore.favoriteSync?.refreshFromCloud() }
+        }
         Task { @MainActor in roleStore.start() }
     }
 

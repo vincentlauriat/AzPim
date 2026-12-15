@@ -305,7 +305,7 @@ echo "→ Staging to $STAGING_DIR"
 ditto --norsrc --noextattr --noacl "$APP" "$STAGING"
 
 # Developer ID provisioning profile: required by the restricted entitlements in AzPim.entitlements
-# (application-identifier, keychain-access-groups for the MSAL token cache). Kept outside the repo.
+# (application-identifier, keychain-access-groups for the MSAL token cache, the iCloud key-value store of favorites sync). Kept outside the repo.
 PROVISIONING_PROFILE="${PROVISIONING_PROFILE:-$HOME/DevApps/Templates/clefs/AzPim_Developer_ID.provisionprofile}"
 echo "→ Embedding the provisioning profile $PROVISIONING_PROFILE"
 [ -f "$PROVISIONING_PROFILE" ] || { echo "✗ provisioning profile not found: $PROVISIONING_PROFILE" >&2; exit 1; }
@@ -321,6 +321,9 @@ if ent.get("com.apple.application-identifier") != app_id:
     sys.exit(f"✗ profile is for {ent.get('com.apple.application-identifier')}, not {app_id}")
 if "KFLACS69T9.*" not in ent.get("keychain-access-groups", []):
     sys.exit("✗ profile does not allow the KFLACS69T9.* keychain groups")
+# Favorites sync: without the key-value store entitlement in the profile, the signed app is killed at launch.
+if ent.get("com.apple.developer.ubiquity-kvstore-identifier") not in ("KFLACS69T9.*", "KFLACS69T9.fr.vincentlauriat.azpim"):
+    sys.exit("✗ profile does not allow the iCloud key-value store KFLACS69T9.fr.vincentlauriat.azpim")
 if profile["ExpirationDate"] <= datetime.datetime.now():
     sys.exit(f"✗ profile expired on {profile['ExpirationDate']:%Y-%m-%d}")
 serials = []

@@ -224,6 +224,12 @@ public final class Favorite {
     }
 }
 
+extension Favorite {
+    /// Display order everywhere: `sortOrder`, then name. Synced favorites can share an order (each device numbers its
+    /// own); `name` is unique, so the order is total and the same on every device.
+    public static var displayOrder: [SortDescriptor<Favorite>] { [SortDescriptor(\.sortOrder), SortDescriptor(\.name)] }
+}
+
 @Model
 public final class ActivationRecord {
     @Attribute(.unique) public var id: UUID

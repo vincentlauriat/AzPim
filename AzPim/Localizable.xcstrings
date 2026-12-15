@@ -690,12 +690,12 @@
         }
       }
     },
-    "Accounts, cached roles, favorites and history stay on this Mac only." : {
+    "Accounts, cached roles and history stay on this Mac only; favorites also go to your iCloud while they sync." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les comptes, les rôles en cache, les favoris et l’historique restent sur ce Mac uniquement."
+            "value" : "Les comptes, les rôles en cache et l’historique restent sur ce Mac uniquement ; les favoris vont aussi dans votre iCloud tant qu’ils sont synchronisés."
           }
         }
       }
@@ -4363,12 +4363,12 @@
         }
       }
     },
-    "Signs out every account and deletes cached roles, favorites, history and preferences. Your roles in Azure are not changed." : {
+    "Signs out every account and deletes cached roles, favorites, history and preferences, and turns off favorites sync. The favorites in your iCloud stay for your other devices. Your roles in Azure are not changed." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déconnecte tous les comptes et supprime les rôles en cache, les favoris, l’historique et les préférences. Vos rôles dans Azure ne changent pas."
+            "value" : "Déconnecte tous les comptes, supprime les rôles en cache, les favoris, l’historique et les préférences, et désactive la synchronisation des favoris. Les favoris de votre iCloud restent pour vos autres appareils. Vos rôles dans Azure ne changent pas."
           }
         }
       }
@@ -4416,6 +4416,16 @@
         }
       }
     },
+    "Sync favorites with iCloud" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchroniser les favoris avec iCloud"
+          }
+        }
+      }
+    },
     "Tap a favorite on the panel to activate its roles. Favorites stay on this iPhone." : {
       "localizations" : {
         "fr" : {
@@ -4448,6 +4458,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La copie située à %1$@ a été supprimée ; les données d’AzurePim situées à %2$@ n’ont pas été modifiées.\n%3$@"
+          }
+        }
+      }
+    },
+    "The iCloud account changed: favorites on this device were kept and are not sent to the new account. Turn sync off and on to sync them with it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le compte iCloud a changé : les favoris de cet appareil ont été conservés et ne sont pas envoyés au nouveau compte. Désactivez puis réactivez la synchronisation pour les synchroniser avec lui."
           }
         }
       }
@@ -4808,6 +4828,16 @@
         }
       }
     },
+    "Your favorites, with their roles, durations and justifications, are kept in your own iCloud account and shared with AzPim on your other devices. A change may take a minute or two to arrive." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos favoris, avec leurs rôles, durées et justifications, sont conservés dans votre propre compte iCloud et partagés avec AzPim sur vos autres appareils. Une modification peut mettre une minute ou deux à arriver."
+          }
+        }
+      }
+    },
     "Your organization requires a new sign-in (MFA) — run `%@` in Terminal." : {
       "localizations" : {
         "fr" : {
@@ -4904,6 +4934,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "échec"
+          }
+        }
+      }
+    },
+    "iCloud" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        }
+      }
+    },
+    "iCloud storage for AzPim is full: some favorites are not synced." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le stockage iCloud d’AzPim est plein : certains favoris ne sont pas synchronisés."
+          }
+        }
+      }
+    },
+    "iCloud sync is not available in this build." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La synchronisation iCloud n’est pas disponible dans cette version."
           }
         }
       }

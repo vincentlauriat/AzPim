@@ -42,7 +42,7 @@ struct AccountsSettingsView: View {
             PreferencesSection(settings: service.settings)
             Section("Privacy") {
                 HStack {
-                    Text("Accounts, cached roles, favorites and history stay on this Mac only.")
+                    Text("Accounts, cached roles and history stay on this Mac only; favorites also go to your iCloud while they sync.")
                         .font(.callout).foregroundStyle(.secondary)
                     Spacer()
                     Button("Delete All Local Data…", role: .destructive) { confirmingWipe = true }
@@ -52,13 +52,15 @@ struct AccountsSettingsView: View {
         .formStyle(.grouped)
         .confirmationDialog("Delete all AzPim data on this Mac?", isPresented: $confirmingWipe) {
             Button("Delete All", role: .destructive) {
+                // Sync off first: the next pull would bring the favorites back (iCloud keeps them for other devices).
+                store.favoriteSync?.reset()
                 do { try service.deleteAllLocalData() } catch { self.error = AccountService.message(for: error) }
                 store.pruneDurations()   // no role left: the remembered durations go too
             }
         } message: {
             Text("""
-                Signs out every account and deletes cached roles, favorites, history and preferences. \
-                Your roles in Azure are not changed.
+                Signs out every account and deletes cached roles, favorites, history and preferences, and turns off \
+                favorites sync. The favorites in your iCloud stay for your other devices. Your roles in Azure are not changed.
                 """)
         }
         .confirmationDialog("Remove \(pendingRemoval?.upn ?? "")?", isPresented: .constant(pendingRemoval != nil),

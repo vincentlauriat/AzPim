@@ -5,7 +5,7 @@ import SwiftUI
 /// Favorites Window (AppFlow, T4.2): create, rename, reorder, delete; per-role duration and justification.
 struct FavoritesView: View {
     @Environment(RoleStore.self) private var store
-    @Query(sort: \Favorite.sortOrder) private var favorites: [Favorite]
+    @Query(sort: Favorite.displayOrder) private var favorites: [Favorite]
     @State private var selection: Favorite.ID?
     @State private var confirmingDelete: Favorite?
     /// Favorite selected when the view appears (snapshot renders).

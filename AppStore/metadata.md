@@ -33,6 +33,7 @@ ONE PLACE FOR ALL YOUR ELIGIBLE ROLES
 • Microsoft Entra roles, Azure resource roles and PIM for Groups, side by side
 • Each role's policy is respected: maximum duration, justification, ticket, MFA, approval
 • Favorites activate several roles at once, each with its own duration
+• Favorites sync with AzPim for Mac through your own iCloud
 
 YOUR IPHONE IS THE TIMER
 • A countdown dial for every active role
@@ -45,6 +46,7 @@ PRIVATE BY DESIGN
 • No server, no account to create, no analytics, no tracking
 • You sign in with your own Microsoft work or school account, through Microsoft Authenticator when it is installed
 • Tokens stay in this iPhone's Keychain and only go to Microsoft
+• Favorites sync through your own iCloud account, never through our servers (there are none); turn it off in Settings
 • AzPim only does what your own PIM rights allow; Microsoft enforces every policy
 
 TRY IT WITHOUT A TENANT
@@ -77,6 +79,7 @@ TOUS VOS RÔLES ACTIVABLES AU MÊME ENDROIT
 • Rôles Microsoft Entra, rôles de ressources Azure et PIM pour les groupes, côte à côte
 • La politique de chaque rôle est respectée : durée maximale, justification, ticket, MFA, approbation
 • Les favoris activent plusieurs rôles d’un coup, chacun avec sa durée
+• Les favoris se synchronisent avec AzPim pour Mac via votre propre iCloud
 
 VOTRE IPHONE TIENT LE TEMPS
 • Un cadran à rebours pour chaque rôle actif
@@ -89,6 +92,7 @@ CONFIDENTIEL PAR CONCEPTION
 • Aucun serveur, aucun compte à créer, aucune statistique, aucun pistage
 • Vous vous connectez avec votre propre compte Microsoft professionnel ou scolaire, via Microsoft Authenticator s’il est installé
 • Les jetons restent dans le trousseau de cet iPhone et ne partent que vers Microsoft
+• Les favoris se synchronisent via votre propre compte iCloud, jamais via nos serveurs (il n’y en a pas) ; désactivable dans les Réglages
 • AzPim ne fait que ce que vos droits PIM permettent ; Microsoft applique chaque politique
 
 ESSAYEZ SANS TENANT
@@ -123,5 +127,7 @@ The developer collects nothing: no server, no analytics, no tracking. But Micros
 
 - Option A (conservative, matches MSAL's manifest): declare "Data Linked to You" — Contact Info: Name, Email Address; Identifiers: User ID, Device ID; Diagnostics: Other Diagnostic Data — purpose App Functionality; Tracking: No.
 - Option B: "Data Not Collected", arguing the data only goes to the user's organization's identity provider in real time to sign in, and neither the developer nor a partner can access it.
+
+Favorites sync (2.1): favorites, with their justifications, are stored in the user's own iCloud key-value storage. Data the user keeps in their private iCloud is not collected by the developer (Apple's App Privacy definition: collected = transmitted off the device in a way the developer or its partners can access): the labels do not change. The privacy policy says where favorites go.
 
 Recommendation: Option A. It matches the bundled SDK's own manifest, which Apple's review tooling compares against, and states in the privacy policy that the developer itself receives nothing.

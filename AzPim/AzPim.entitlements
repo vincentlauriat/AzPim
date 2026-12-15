@@ -16,5 +16,11 @@
     <array>
         <string>KFLACS69T9.com.microsoft.identity.universalstorage</string>
     </array>
+    <!-- Favorites sync (iCloud key-value storage), shared with the iPhone app: the same literal store id in both apps
+         (Xcode's default $(TeamIdentifierPrefix)$(CFBundleIdentifier) would differ on iOS). Restricted too: the
+         Developer ID profile allows KFLACS69T9.* (checked by release.sh). Unsigned Debug builds carry no entitlement
+         and never touch iCloud (UbiquitousFavoriteStore.isEntitled). -->
+    <key>com.apple.developer.ubiquity-kvstore-identifier</key>
+    <string>KFLACS69T9.fr.vincentlauriat.azpim</string>
 </dict>
 </plist>

@@ -72,7 +72,7 @@ extension RoleStore {
     /// The favorites the iPhone's Control Center control offers (2.0 step 4c), in the panel's order; a favorite with no
     /// role is left out (nothing to run).
     func runnableFavorites() -> [Favorite] {
-        let favorites = (try? context.fetch(FetchDescriptor<Favorite>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
+        let favorites = (try? context.fetch(FetchDescriptor<Favorite>(sortBy: Favorite.displayOrder))) ?? []
         return favorites.filter { !$0.items.isEmpty }
     }
 

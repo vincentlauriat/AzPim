@@ -8,7 +8,7 @@ extension RoleStore {
     func widgetSnapshot(now: Date = .now) -> WidgetSnapshot {
         let accountList = (try? context.fetch(FetchDescriptor<Account>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
         let assignments = (try? context.fetch(FetchDescriptor<ActiveAssignment>(sortBy: [SortDescriptor(\.endAt)]))) ?? []
-        let favorites = (try? context.fetch(FetchDescriptor<Favorite>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
+        let favorites = (try? context.fetch(FetchDescriptor<Favorite>(sortBy: Favorite.displayOrder))) ?? []
         let supersession = supersession(accountList)
         let model = PanelModel(accounts: accountList.filter { !supersession.isRetired($0.id) }, assignments: assignments,
                                supersession: supersession, now: now)

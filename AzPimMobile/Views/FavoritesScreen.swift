@@ -9,7 +9,7 @@ import SwiftUI
 struct FavoritesScreen: View {
     @Environment(RoleStore.self) private var store
     @Environment(MobileNavigation.self) private var navigation
-    @Query(sort: \Favorite.sortOrder) private var favorites: [Favorite]
+    @Query(sort: Favorite.displayOrder) private var favorites: [Favorite]
     @State private var confirmingDelete: Favorite?
 
     var body: some View {
@@ -108,7 +108,7 @@ private struct FavoriteRow: View {
 struct FavoriteDetailScreen: View {
     @Environment(RoleStore.self) private var store
     @Environment(MobileNavigation.self) private var navigation
-    @Query(sort: \Favorite.sortOrder) private var favorites: [Favorite]
+    @Query(sort: Favorite.displayOrder) private var favorites: [Favorite]
     @Query(sort: \EligibleRole.roleName) private var roles: [EligibleRole]
     let favoriteId: UUID
     @State private var name = ""

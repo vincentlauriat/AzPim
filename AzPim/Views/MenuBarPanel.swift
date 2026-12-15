@@ -10,7 +10,7 @@ struct MenuBarPanel: View {
     @Environment(\.openSettings) private var openSettings
     @Query(sort: \Account.sortOrder) private var accountList: [Account]
     @Query(sort: \ActiveAssignment.endAt) private var assignments: [ActiveAssignment]
-    @Query(sort: \Favorite.sortOrder) private var favorites: [Favorite]
+    @Query(sort: Favorite.displayOrder) private var favorites: [Favorite]
     /// Requests that may still be waiting; `isWaiting` decides (a sent one stops blocking the row after 15 min).
     @Query(filter: #Predicate<ActivationRecord> { $0.statusRaw == "pendingApproval" || $0.statusRaw == "sent" })
     private var pendingRecords: [ActivationRecord]
