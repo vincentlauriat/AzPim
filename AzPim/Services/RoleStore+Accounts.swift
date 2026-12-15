@@ -44,9 +44,23 @@ extension RoleStore {
         return eligibleRole(id: supersession.resolve(eligibleRoleId: id, source: role.source))
     }
 
-    /// The role a favorite item activates (see `resolvedRole`): the confirmation and the run read the same one.
+    /// The role a favorite item activates (see `resolvedRole`): the confirmation and the run read the same one. By local
+    /// id, else by portable key (`FavoriteResolution`): an item made on another device or under another sign-in.
     func favoriteRole(for item: FavoriteItem) -> EligibleRole? {
-        resolvedRole(id: item.eligibleRoleId)
+        if let role = resolvedRole(id: item.eligibleRoleId) { return role }
+        guard item.roleKey != nil else { return nil }
+        let roles = (try? context.fetch(FetchDescriptor<EligibleRole>())) ?? []
+        return FavoriteResolution.role(for: item, among: roles).flatMap { resolvedRole(id: $0.id) }
+    }
+
+    /// After each refresh: favorite items get their portable key and display fallbacks, and items found only by key
+    /// point at the local role of the account in use, so the views' id lookups find them. Not an edit (no
+    /// `modifiedAt` bump); items whose role is not on this device are kept.
+    func reconcileFavorites() {
+        let favorites = (try? context.fetch(FetchDescriptor<Favorite>())) ?? []
+        guard !favorites.isEmpty else { return }
+        let roles = (try? context.fetch(FetchDescriptor<EligibleRole>())) ?? []
+        FavoriteResolution.reconcile(favorites, roles: roles) { resolvedRole(id: $0.id) ?? $0 }
     }
 
     /// PIM sources of one account, acting only with a token of that account's own identity.

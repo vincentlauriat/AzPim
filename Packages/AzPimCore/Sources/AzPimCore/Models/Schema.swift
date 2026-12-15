@@ -2,18 +2,23 @@ import Foundation
 import SQLite3
 import SwiftData
 
-/// Versioned schema (BackendSchema › Migrations). Add `AzPimSchemaV2` + a migration stage for changes.
-public enum AzPimSchemaV1: VersionedSchema {
+/// Versioned schema (BackendSchema › Migrations). The live models are the latest version; each older version is a
+/// frozen copy of the models it shipped with (`AzPimSchemaV1`). For a change: freeze the current models as the next
+/// `AzPimSchemaV<n>` copy, add the new version over the live models, and a migration stage.
+public enum AzPimSchemaV2: VersionedSchema {
     // Computed, not stored: Schema.Version is not Sendable in the macOS 15 SDK (Swift 6.1 rejects a stored static).
-    public static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) }
+    public static var versionIdentifier: Schema.Version { Schema.Version(2, 0, 0) }
     public static var models: [any PersistentModel.Type] {
         [Account.self, EligibleRole.self, ActiveAssignment.self, Favorite.self, ActivationRecord.self, AppSettings.self]
     }
 }
 
 public enum AzPimMigrationPlan: SchemaMigrationPlan {
-    public static var schemas: [any VersionedSchema.Type] { [AzPimSchemaV1.self] }
-    public static var stages: [MigrationStage] { [] }
+    public static var schemas: [any VersionedSchema.Type] { [AzPimSchemaV1.self, AzPimSchemaV2.self] }
+    /// V1 → V2: `Favorite.modifiedAt` added with a default (existing favorites get the epoch).
+    public static var stages: [MigrationStage] {
+        [.lightweight(fromVersion: AzPimSchemaV1.self, toVersion: AzPimSchemaV2.self)]
+    }
 }
 
 public enum AzPimStore {
@@ -85,7 +90,7 @@ public enum AzPimStore {
     }
 
     public static func makeContainer(inMemory: Bool = false, url: URL = defaultURL) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: AzPimSchemaV1.self)
+        let schema = Schema(versionedSchema: AzPimSchemaV2.self)
         let config: ModelConfiguration
         if inMemory {
             config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)

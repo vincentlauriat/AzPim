@@ -177,6 +177,7 @@ final class RoleStore {
         } while refreshRequested
         if !isOffline { lastOnline = .now }
         lastRefresh = .now
+        reconcileFavorites()
         purgeHistory()
         await notifications.reschedule(activations: activeActivations(), leadMinutes: accounts.settings.notificationLeadMinutes)
         try? context.save()   // after reschedule: it records `notifiedAt`
@@ -328,7 +329,6 @@ final class RoleStore {
             return false
         }
     }
-
 }
 
 // MARK: - Expiry

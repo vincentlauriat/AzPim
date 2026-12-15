@@ -1,0 +1,8 @@
+// swift-tools-version: 6.0
+import PackageDescription
+let package = Package(
+    name: "gen",
+    platforms: [.macOS(.v14)],
+    dependencies: [.package(path: "../v1src/Packages/AzPimCore")],
+    targets: [.executableTarget(name: "gen", dependencies: [.product(name: "AzPimCore", package: "AzPimCore")])]
+)
