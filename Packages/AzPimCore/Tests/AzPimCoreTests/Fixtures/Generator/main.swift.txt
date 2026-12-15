@@ -1,8 +1,9 @@
-// Generator of ../AzPim-v1.store (kept as .txt so the test target does not compile it). To regenerate:
+// Generator of ../AzPim-v1.store and ../AzurePim-v0.9.3.store (kept as .txt so the test target does not compile it). To regenerate:
 //   git archive v1.0 Packages/AzPimCore | tar -x -C <tmp>/v1src
 //   put Package.swift.txt as <tmp>/gen/Package.swift and this file as <tmp>/gen/Sources/gen/main.swift
 //   cd <tmp>/gen && swift run gen <tmp>/out/AzPim.store
 //   sqlite3 <tmp>/out/AzPim.store "VACUUM INTO 'AzPim-v1.store'"   (one self-contained file, no -wal)
+// AzurePim-v0.9.3.store: same steps from tag v0.9.3 (Packages/AzurePimCore; `import AzurePimCore`, `AzurePimStore`).
 // Written on 2026-12-15 with Xcode 27.1 on macOS 27.3. Never edit the committed fixture: it stands for real 1.0 stores.
 import AzPimCore
 import Foundation

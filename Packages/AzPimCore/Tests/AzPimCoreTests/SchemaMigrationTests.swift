@@ -4,20 +4,26 @@ import SwiftData
 import Testing
 @testable import AzPimCore
 
-/// Upgrade of a store written by the released schema (Mac 1.0, iPhone 2.0: `Fixtures/AzPim-v1.store`, written by the
-/// code at tag v1.0, see `Fixtures/Generator`) to the current one. Always on a temporary copy, never the user's store.
+/// Upgrade of stores written by released code to the current schema, always on a temporary copy, never the user's
+/// store. `AzPim-v1.store`: the code at tag v1.0 (Mac 1.0; models unchanged in iPhone 2.0). `AzurePim-v0.9.3.store`:
+/// the code at tag v0.9.3 (AzurePimCore, same stored models), as the AzurePim → AzPim copy hands it over. Both were
+/// written by `Fixtures/Generator` (same rows) against the tagged sources.
 @MainActor
 struct SchemaMigrationTests {
     let root: URL
     let store: URL
 
+    nonisolated static let fixtures = ["AzPim-v1", "AzurePim-v0.9.3"]
+
     init() throws {
         root = FileManager.default.temporaryDirectory.appending(path: "azpim-schema-\(UUID().uuidString)")
         store = root.appending(path: "AzPim/AzPim.store")
         try FileManager.default.createDirectory(at: store.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let fixture = try #require(Bundle.module.url(forResource: "AzPim-v1", withExtension: "store",
-                                                     subdirectory: "Fixtures"))
-        try FileManager.default.copyItem(at: fixture, to: store)
+    }
+
+    private func copy(_ fixture: String) throws {
+        let source = try #require(Bundle.module.url(forResource: fixture, withExtension: "store", subdirectory: "Fixtures"))
+        try FileManager.default.copyItem(at: source, to: store)
     }
 
     private static let accountId = "33333333-CCCC-4000-8000-000000000003"
@@ -27,6 +33,8 @@ struct SchemaMigrationTests {
         var db: OpaquePointer?
         defer { sqlite3_close(db) }
         try #require(sqlite3_open_v2(store.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
+        // A container just released may still be closing the store (checkpoint): wait it out instead of failing.
+        sqlite3_busy_timeout(db, 5000)
         var statement: OpaquePointer?
         defer { sqlite3_finalize(statement) }
         try #require(sqlite3_prepare_v2(db, "SELECT Z_PLIST FROM Z_METADATA", -1, &statement, nil) == SQLITE_OK)
@@ -46,8 +54,9 @@ struct SchemaMigrationTests {
 
     /// The frozen V1 models hash exactly as the released ones: opening the fixture with V1 alone migrates nothing.
     /// Fails if someone edits `AzPimSchemaV1` (the stage could no longer recognize real 1.0 stores).
-    @Test func frozenV1MatchesTheReleasedStore() throws {
+    @Test(arguments: fixtures) func frozenV1MatchesTheReleasedStore(_ fixture: String) throws {
         defer { try? FileManager.default.removeItem(at: root) }
+        try copy(fixture)
         #expect(try versions() == ["1.0.0"])
         let before = try digest()
         do {
@@ -93,8 +102,9 @@ struct SchemaMigrationTests {
         #expect(settings.first?.refreshIntervalMinutes == 7 && settings.first?.onboardingCompleted == true)
     }
 
-    @Test func releasedStoreOpensWithEverythingKept() throws {
+    @Test(arguments: fixtures) func releasedStoreOpensWithEverythingKept(_ fixture: String) throws {
         defer { try? FileManager.default.removeItem(at: root) }
+        try copy(fixture)
         let readerId = "\(Self.accountId)|sched-reader", adminId = "\(Self.accountId)|sched-admin"
         do {
             let container = try AzPimStore.makeContainer(url: store)
