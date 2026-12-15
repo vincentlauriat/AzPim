@@ -91,6 +91,13 @@ public final class EligibleRole {
     public var source: RoleSource { RoleSource(rawValue: sourceRaw) ?? .azureResource }
     public var memberType: MemberType { MemberType(rawValue: memberTypeRaw) ?? .direct }
 
+    /// Portable key of this eligibility (`FavoriteItem.roleKey`); nil without an account, or when its tenant or user id
+    /// is unknown (the key would match another user's role).
+    public var roleKey: String? {
+        guard let account, !account.tenantId.isEmpty, !account.objectId.isEmpty else { return nil }
+        return FavoriteItem.roleKey(tenantId: account.tenantId, objectId: account.objectId, matchKey: remote.matchKey)
+    }
+
     public var remote: RemoteEligibility {
         RemoteEligibility(id: remoteId, source: source, roleDefinitionId: roleDefinitionId, roleName: roleName, scope: scope,
                           scopeName: scopeName, scopeType: scopeType, memberType: memberType)
@@ -153,16 +160,48 @@ public final class ActiveAssignment {
     public func isLive(at now: Date = .now) -> Bool { endAt.map { $0 > now } ?? true }
 }
 
-/// One role inside a Favorite (embedded value, soft reference to EligibleRole.id).
+/// One role inside a Favorite (embedded value, soft reference to EligibleRole.id). Stored as a JSON blob in
+/// `Favorite.items`: every field added after 1.0 is Optional, so the items of older stores still decode.
 public struct FavoriteItem: Codable, Hashable, Sendable {
+    /// Local `EligibleRole.id`: it embeds this device's `Account.id`, so it means nothing on another device.
     public var eligibleRoleId: String
     public var duration: String
     public var justification: String?
+    /// Portable reference to the role (`FavoriteItem.roleKey(tenantId:objectId:matchKey:)`), the same on every device
+    /// signed in as that user. Nil in items written before 2.1 until their role is seen again (`FavoriteResolution`).
+    public var roleKey: String?
+    /// Display fallbacks, from the role when the item was last resolved: they show an item whose role is not on this
+    /// device (account not signed in here) and travel with it when the favorite syncs.
+    public var roleName: String?
+    public var scopeName: String?
+    /// `RoleSource` raw value.
+    public var source: String?
 
     public init(eligibleRoleId: String, duration: String = "PT8H", justification: String? = nil) {
         self.eligibleRoleId = eligibleRoleId
         self.duration = duration
         self.justification = justification
+    }
+
+    /// An item for this role, its portable key and display fallbacks filled.
+    public init(role: EligibleRole, duration: String = "PT8H", justification: String? = nil) {
+        self.init(eligibleRoleId: role.id, duration: duration, justification: justification)
+        describe(role)
+    }
+
+    /// `tenantId|objectId|matchKey`, lowercased. The sign-in mode is left out: an Azure CLI and a Microsoft sign-in
+    /// of the same user hold the same eligibilities.
+    public static func roleKey(tenantId: String, objectId: String, matchKey: String) -> String {
+        "\(tenantId)|\(objectId)|\(matchKey)".lowercased()
+    }
+
+    /// Points the item at `role`: local id, portable key and display fallbacks. Duration and justification are kept.
+    public mutating func describe(_ role: EligibleRole) {
+        eligibleRoleId = role.id
+        roleKey = role.roleKey ?? roleKey
+        roleName = role.roleName
+        scopeName = role.scopeName
+        source = role.sourceRaw
     }
 }
 
@@ -172,12 +211,16 @@ public final class Favorite {
     @Attribute(.unique) public var name: String
     public var sortOrder: Int
     public var items: [FavoriteItem]
+    /// Last local edit (name, order, items), for last-writer-wins when favorites sync. Favorites from before 2.1 get
+    /// the epoch at migration: never edited since. Not bumped by `FavoriteResolution` (a rewrite, not an edit).
+    public var modifiedAt: Date = Date(timeIntervalSince1970: 0)
 
     public init(name: String, items: [FavoriteItem], sortOrder: Int = 0) {
         self.id = UUID()
         self.name = name
         self.items = items
         self.sortOrder = sortOrder
+        self.modifiedAt = .now
     }
 }
 

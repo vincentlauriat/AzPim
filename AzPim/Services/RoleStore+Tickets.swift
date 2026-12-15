@@ -85,8 +85,8 @@ extension RoleStore {
     func favoriteRolesToSend(_ favorite: Favorite) async -> [(item: FavoriteItem, role: EligibleRole)] {
         let active = Set(activeActivations().compactMap { $0.eligibleRole?.id })
         var roles: [(item: FavoriteItem, role: EligibleRole)] = []
-        for item in favorite.items {
-            guard let role = favoriteRole(for: item), !active.contains(role.id), waitingRequest(for: role) == nil else { continue }
+        for case let (item, role?) in resolvedFavoriteItems(favorite.items) {
+            guard !active.contains(role.id), waitingRequest(for: role) == nil else { continue }
             await ensurePolicy(for: role)
             roles.append((item, role))
         }

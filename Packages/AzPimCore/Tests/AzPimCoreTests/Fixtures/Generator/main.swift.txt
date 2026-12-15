@@ -1,0 +1,50 @@
+// Generator of ../AzPim-v1.store and ../AzurePim-v0.9.3.store (kept as .txt so the test target does not compile it). To regenerate:
+//   git archive v1.0 Packages/AzPimCore | tar -x -C <tmp>/v1src
+//   put Package.swift.txt as <tmp>/gen/Package.swift and this file as <tmp>/gen/Sources/gen/main.swift
+//   cd <tmp>/gen && swift run gen <tmp>/out/AzPim.store
+//   sqlite3 <tmp>/out/AzPim.store "VACUUM INTO 'AzPim-v1.store'"   (one self-contained file, no -wal)
+// AzurePim-v0.9.3.store: same steps from tag v0.9.3 (Packages/AzurePimCore; `import AzurePimCore`, `AzurePimStore`).
+// Written on 2026-12-15 with Xcode 27.1 on macOS 27.3. Never edit the committed fixture: it stands for real 1.0 stores.
+import AzPimCore
+import Foundation
+import SwiftData
+
+// Writes a store with the AzPimCore code of tag v1.0 (Mac 1.0; Models/Schema identical in iPhone 2.0).
+let out = URL(fileURLWithPath: CommandLine.arguments[1])
+let container = try AzPimStore.makeContainer(url: out)
+let context = ModelContext(container)
+let account = Account(mode: .msal, upn: "ada@contoso.com", objectId: "11111111-AAAA-4000-8000-000000000001",
+                      tenantId: "22222222-BBBB-4000-8000-000000000002", tenantName: "Contoso",
+                      msalHomeAccountId: "home.1", msalClientId: "client-1", sortOrder: 0)
+account.id = UUID(uuidString: "33333333-CCCC-4000-8000-000000000003")!
+context.insert(account)
+let reader = EligibleRole(id: "sched-reader", account: account, source: .azureResource,
+                          roleDefinitionId: "/providers/Microsoft.Authorization/roleDefinitions/ACDD72A7",
+                          roleName: "Reader", scope: "/subscriptions/SUB-1", scopeName: "Prod", scopeType: "subscription")
+reader.maxDuration = "PT8H"
+reader.lastJustification = "Deploy"
+context.insert(reader)
+let admin = EligibleRole(id: "sched-admin", account: account, source: .entraRole, roleDefinitionId: "62e90394",
+                         roleName: "Global Administrator", scope: "/", scopeName: "Directory", scopeType: "directory")
+context.insert(admin)
+let assignment = ActiveAssignment(id: "inst-1", account: account, source: .azureResource, roleName: "Reader",
+                                  scope: "/subscriptions/SUB-1", scopeName: "Prod", assignmentType: .activated,
+                                  startAt: Date(timeIntervalSince1970: 1_800_000_000),
+                                  endAt: Date(timeIntervalSince1970: 1_800_003_600), eligibleRole: reader)
+context.insert(assignment)
+context.insert(Favorite(name: "Morning deploy", items: [
+    FavoriteItem(eligibleRoleId: reader.id, duration: "PT4H", justification: "Deploy"),
+    FavoriteItem(eligibleRoleId: admin.id, duration: "PT1H")
+], sortOrder: 0))
+context.insert(Favorite(name: "Empty", items: [], sortOrder: 1))
+let record = ActivationRecord(account: account, eligibleRoleId: reader.id, roleName: "Reader", scopeName: "Prod",
+                              source: .azureResource, action: .activate, requestedDuration: "PT4H",
+                              justification: "Deploy", viaFavorite: "Morning deploy")
+record.status = .provisioned
+context.insert(record)
+let settings = AppSettings()
+settings.refreshIntervalMinutes = 7
+settings.onboardingCompleted = true
+context.insert(settings)
+try context.save()
+print("account id", account.id.uuidString)

@@ -79,7 +79,8 @@ Indexes: (`account`), `endAt`.
 | id | UUID | yes | generated | |
 | name | String | yes | — | 1–40 chars, unique |
 | sortOrder | Int | yes | 0 | |
-| items | [FavoriteItem] (embedded Codable) | yes | [] | each: `eligibleRoleId`, `duration` (ISO 8601, default `PT8H` capped by policy), `justification` (String?) |
+| items | [FavoriteItem] (embedded Codable) | yes | [] | each: `eligibleRoleId`, `duration` (ISO 8601, default `PT8H` capped by policy), `justification` (String?); since schema 2: `roleKey`, `roleName`, `scopeName`, `source` (all String?, see below) |
+| modifiedAt | Date | yes | epoch (migrated rows), now (new) | schema 2; bumped by every local edit (name, order, items), for last-writer-wins sync; never by the reconcile pass |
 
 Indexes: unique `name`.
 
@@ -132,6 +133,11 @@ erDiagram
 - Account 1–n EligibleRole, ActiveAssignment, ActivationRecord (cascade delete).
 - EligibleRole 1–n ActiveAssignment (nullify on delete).
 - Favorite n–n EligibleRole through embedded `FavoriteItem.eligibleRoleId` (soft reference: a favorite survives a role that disappears and shows it as "no longer eligible").
+  `eligibleRoleId` embeds the local `Account.id`, so each item also carries a portable `roleKey` =
+  `tenantId|objectId|matchKey` (matchKey = source|roleDefinitionId|scope), lowercased, sign-in mode left out, plus
+  display fallbacks (`roleName`, `scopeName`, `source`). `FavoriteResolution` resolves an item by local id, else by
+  `roleKey` (lowest id among matches, then the account in use after supersession). After each refresh the store
+  backfills keys and fallbacks and rewrites the local id of items found by key; items found nowhere are kept.
 - AppSettings: single row, no relation.
 
 ## Data ownership
@@ -180,6 +186,12 @@ Business rules: deactivation disabled within 5 minutes of activation (Azure rule
 
 - Seed: one `AppSettings` row with defaults on first launch; nothing else.
 - Schema changes via SwiftData `VersionedSchema` + `SchemaMigrationPlan`; caches (EligibleRole, ActiveAssignment) may simply be dropped and re-fetched on migration.
+- Versions: `AzPimSchemaV1` (1.0.0, Mac 1.0 and iPhone 2.0) is a frozen nested copy of the models it shipped with
+  (`Models/SchemaV1.swift`, never edited); `AzPimSchemaV2` (2.0.0) is the live models, adding `Favorite.modifiedAt`.
+  V1 → V2 is a lightweight stage. Two versions may not list the same model classes: SwiftData raises "Duplicate
+  version checksums detected" (an uncatchable exception) at container open. `SchemaMigrationTests` opens
+  `Fixtures/AzPim-v1.store`, written by the code at tag v1.0, and checks every row survives; it also fails if the
+  frozen V1 copy drifts from the released hashes.
 - Rename to AzPim (0.9.4): the store moved from `~/Library/Application Support/AzurePim/AzurePim.store` to
   `~/Library/Application Support/AzPim/AzPim.store`. At launch, before the container opens, and only when the new
   store does not exist yet:

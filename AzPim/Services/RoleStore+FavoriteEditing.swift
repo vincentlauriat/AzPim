@@ -3,7 +3,8 @@ import Foundation
 import SwiftData
 
 /// Favorite edits shared by the Mac (Favorites Window, Add to favorite menus) and the iPhone (Favorites screen, role
-/// detail): each one saves, then posts `favoritesDidChange` so the iPhone's widget snapshot follows.
+/// detail): each one bumps the edited favorites' `modifiedAt`, saves, then posts `favoritesDidChange` so the iPhone's
+/// widget snapshot follows.
 extension RoleStore {
     /// Posted (object: the store) after every favorite edit is saved.
     nonisolated static let favoritesDidChange = Notification.Name("fr.vincentlauriat.azpim.favoritesDidChange")
@@ -30,8 +31,8 @@ extension RoleStore {
     @discardableResult
     func add(_ role: EligibleRole, to favorite: Favorite) -> Bool {
         guard !favorite.items.contains(where: { $0.eligibleRoleId == role.id }) else { return false }
-        favorite.items.append(FavoriteItem(eligibleRoleId: role.id, duration: defaultFavoriteDuration(for: role)))
-        saveFavorites()
+        favorite.items.append(FavoriteItem(role: role, duration: defaultFavoriteDuration(for: role)))
+        saveFavorites([favorite])
         return true
     }
 
@@ -40,7 +41,7 @@ extension RoleStore {
     func newFavorite(with role: EligibleRole, among favorites: [Favorite]) -> Favorite {
         let name = Self.uniqueFavoriteName(String(role.roleName.prefix(34)), existing: favorites.map(\.name), maxIndex: 1000)
         let favorite = Favorite(name: name,
-                                items: [FavoriteItem(eligibleRoleId: role.id, duration: defaultFavoriteDuration(for: role))],
+                                items: [FavoriteItem(role: role, duration: defaultFavoriteDuration(for: role))],
                                 sortOrder: Self.nextFavoriteSortOrder(favorites))
         context.insert(favorite)
         saveFavorites()
@@ -60,8 +61,9 @@ extension RoleStore {
     func moveFavorites(_ favorites: [Favorite], from source: IndexSet, to destination: Int) {
         var list = favorites
         list.move(fromOffsets: source, toOffset: destination)
-        for (index, favorite) in list.enumerated() { favorite.sortOrder = index }
-        saveFavorites()
+        let moved = list.enumerated().filter { $0.element.sortOrder != $0.offset }
+        for (index, favorite) in moved { favorite.sortOrder = index }
+        saveFavorites(moved.map(\.element))
     }
 
     func delete(_ favorite: Favorite) {
@@ -77,14 +79,14 @@ extension RoleStore {
         let result = Validation.favoriteName(raw, existing: others)
         if case .success(let valid) = result, valid != favorite.name {
             favorite.name = valid
-            saveFavorites()
+            saveFavorites([favorite])
         }
         return result
     }
 
     func removeItem(_ eligibleRoleId: String, from favorite: Favorite) {
         favorite.items.removeAll { $0.eligibleRoleId == eligibleRoleId }
-        saveFavorites()
+        saveFavorites([favorite])
     }
 
     /// The item's saved duration in minutes, shown capped by the role's current policy (the run caps it too).
@@ -96,18 +98,25 @@ extension RoleStore {
 
     /// Resolves the item by role id at each call: an index could point to a neighbour after a removal.
     func setDuration(minutes: Int, roleId: String, in favorite: Favorite) {
-        guard let index = favorite.items.firstIndex(where: { $0.eligibleRoleId == roleId }) else { return }
-        favorite.items[index].duration = ActivationDuration.iso(minutes)
-        saveFavorites()
+        let duration = ActivationDuration.iso(minutes)
+        guard let index = favorite.items.firstIndex(where: { $0.eligibleRoleId == roleId }),
+              favorite.items[index].duration != duration else { return }
+        favorite.items[index].duration = duration
+        saveFavorites([favorite])
     }
 
     func setJustification(_ text: String, roleId: String, in favorite: Favorite) {
-        guard let index = favorite.items.firstIndex(where: { $0.eligibleRoleId == roleId }) else { return }
-        favorite.items[index].justification = text.isEmpty ? nil : String(text.prefix(500))
-        saveFavorites()
+        let justification = text.isEmpty ? nil : String(text.prefix(500))
+        guard let index = favorite.items.firstIndex(where: { $0.eligibleRoleId == roleId }),
+              favorite.items[index].justification != justification else { return }
+        favorite.items[index].justification = justification
+        saveFavorites([favorite])
     }
 
-    private func saveFavorites() {
+    /// `edited`: the favorites whose name, order or items changed (a new favorite is dated by its init).
+    private func saveFavorites(_ edited: [Favorite] = []) {
+        let now = Date.now
+        for favorite in edited { favorite.modifiedAt = now }
         try? context.save()
         NotificationCenter.default.post(name: Self.favoritesDidChange, object: self)
     }

@@ -11,6 +11,7 @@ let package = Package(
     targets: [
         // Resources: the core's String Catalog (English source, French).
         .target(name: "AzPimCore", resources: [.process("Resources")]),
-        .testTarget(name: "AzPimCoreTests", dependencies: ["AzPimCore"])
+        // Fixtures: a store written by the released 1.0 schema (migration test) and the generator that wrote it.
+        .testTarget(name: "AzPimCoreTests", dependencies: ["AzPimCore"], resources: [.copy("Fixtures")])
     ]
 )

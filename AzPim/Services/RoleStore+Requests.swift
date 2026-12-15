@@ -166,9 +166,9 @@ extension RoleStore {
         defer { runningFavorites.remove(favoriteId) }
         let active = Set(activeActivations().compactMap { $0.eligibleRole?.id })
         var results: [FavoriteRoleResult] = []
-        for item in items {
+        for (item, resolved) in resolvedFavoriteItems(items) {
             // Roles saved under an Azure CLI account now replaced by a Microsoft sign-in run under the latter.
-            guard let role = favoriteRole(for: item) else {
+            guard let role = resolved else {
                 results.append(.init(roleName: String(localized: "Unknown role"), status: nil,
                                      error: String(localized: "no longer eligible")))
                 continue
