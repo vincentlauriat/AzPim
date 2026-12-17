@@ -1,6 +1,7 @@
 import AzPimCore
 import SwiftData
 import SwiftUI
+import WidgetKit
 
 /// Settings on iPhone: the signed-in accounts (Entra roles access, admin consent, sign-out) and adding another one.
 /// In the demo: Exit demo instead of the accounts and the Live Activity (the demo shows none).
@@ -13,6 +14,7 @@ struct MobileSettingsView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(LiveActivityController.enabledKey) private var liveActivityEnabled = true
     @Query(sort: \Account.sortOrder) private var accountList: [Account]
+    @State private var languageChoice = AppLanguageChoice.stored()
     @State private var busy = false
     @State private var error: String?
     @State private var signingOut: Account?
@@ -28,6 +30,7 @@ struct MobileSettingsView: View {
                     liveActivitySection
                     if let sync = store.favoriteSync { favoriteSyncSection(sync) }
                 }
+                languageSection
                 Section {
                     LabeledContent("Version", value: Self.version)
                 } footer: {
@@ -52,6 +55,22 @@ struct MobileSettingsView: View {
             } message: { _ in
                 Text("AzPim forgets this account on this iPhone. Your roles in Azure do not change.")
             }
+        }
+    }
+
+    /// System (English, or French when the iPhone prefers it), English or Français. Applied by the app's `AppleLanguages` at
+    /// its next launch; an iOS app never quits itself.
+    private var languageSection: some View {
+        Section {
+            Picker("Language", selection: Binding(get: { languageChoice }, set: { languageChoice = $0; $0.apply()
+                WidgetCenter.shared.reloadAllTimelines() })) {
+                Text("System").tag(AppLanguageChoice.system)
+                ForEach([AppLanguageChoice.english, .french]) { Text($0.nativeName ?? "").tag($0) }
+            }
+        } footer: {
+            Text(AppLanguageChoice.needsRelaunch()
+                 ? "The new language applies the next time you open AzPim: close it from the app switcher, then open it again."
+                 : "System follows the language of your iPhone: French if it prefers it, English otherwise. A change applies the next time you open AzPim.")
         }
     }
 

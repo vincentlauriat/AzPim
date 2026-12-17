@@ -100,3 +100,58 @@ struct LocalizationTests {
         #expect(MenuBarBadge(activeCount: 0, pendingCount: 1).spokenPending(locale: german) == "1 request waiting for approval")
     }
 }
+
+struct AppLanguageChoiceTests {
+    private let name = "AppLanguageChoiceTests.\(UUID().uuidString)"
+
+    private func suites() -> (UserDefaults, UserDefaults) {
+        return (UserDefaults(suiteName: name)!, UserDefaults(suiteName: name + ".shared")!)
+    }
+
+    @Test func frenchAndEnglishSetAppleLanguagesAndShareThePick() {
+        let (defaults, shared) = suites()
+        AppLanguageChoice.french.apply(to: defaults, shared: shared)
+        #expect(defaults.stringArray(forKey: "AppleLanguages") == ["fr"])
+        #expect(AppLanguageChoice.stored(in: defaults) == .french)
+        #expect(shared.string(forKey: AppLanguageChoice.sharedKey) == "fr")
+        AppLanguageChoice.english.apply(to: defaults, shared: shared)
+        #expect(defaults.stringArray(forKey: "AppleLanguages") == ["en"])
+        #expect(AppLanguageChoice.stored(in: defaults) == .english)
+        #expect(shared.string(forKey: AppLanguageChoice.sharedKey) == "en")
+    }
+
+    @Test func systemRemovesEverythingAndIsTheDefault() {
+        let (defaults, shared) = suites()
+        #expect(AppLanguageChoice.stored(in: defaults) == .system)
+        AppLanguageChoice.french.apply(to: defaults, shared: shared)
+        AppLanguageChoice.system.apply(to: defaults, shared: shared)
+        #expect(defaults.persistentDomain(forName: name)?["AppleLanguages"] == nil)
+        #expect(defaults.object(forKey: AppLanguageChoice.storageKey) == nil)
+        #expect(shared.object(forKey: AppLanguageChoice.sharedKey) == nil)
+        #expect(AppLanguageChoice.stored(in: defaults) == .system)
+    }
+
+    @Test func unknownStoredValueFallsBackToSystem() {
+        let (defaults, _) = suites()
+        defaults.set("de", forKey: AppLanguageChoice.storageKey)
+        #expect(AppLanguageChoice.stored(in: defaults) == .system)
+    }
+
+    @Test func relaunchIsNeededOnlyWhenWhatTheAppWouldShowDiffersFromWhatItShows() {
+        let (defaults, shared) = suites()
+        #expect(!AppLanguageChoice.needsRelaunch(defaults: defaults, running: .english, systemResolved: .english))
+        #expect(AppLanguageChoice.needsRelaunch(defaults: defaults, running: .english, systemResolved: .french))
+        AppLanguageChoice.french.apply(to: defaults, shared: shared)
+        #expect(AppLanguageChoice.needsRelaunch(defaults: defaults, running: .english, systemResolved: .english))
+        #expect(!AppLanguageChoice.needsRelaunch(defaults: defaults, running: .french, systemResolved: .english))
+        AppLanguageChoice.system.apply(to: defaults, shared: shared)
+        #expect(AppLanguageChoice.needsRelaunch(defaults: defaults, running: .french, systemResolved: .english))
+    }
+
+    @Test func systemPicksFrenchOnlyWhenTheSystemPrefersIt() {
+        #expect(AppLanguageChoice.resolve(systemLanguages: ["fr-FR", "en-FR"]) == .french)
+        #expect(AppLanguageChoice.resolve(systemLanguages: ["de-DE", "fr-FR"]) == .french)
+        #expect(AppLanguageChoice.resolve(systemLanguages: ["en-US", "fr-FR"]) == .english)
+        #expect(AppLanguageChoice.resolve(systemLanguages: ["de-DE"]) == .english)
+    }
+}

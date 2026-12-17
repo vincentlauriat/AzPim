@@ -60,6 +60,9 @@ struct GeneralSettingsView: View {
                     Text(error).foregroundStyle(Theme.danger).textSelection(.enabled)
                 }
             }
+            Section("Language") {
+                LanguageSettingsRow()
+            }
             Section("Keyboard") {
                 QuickActivateShortcutRow()
             }
@@ -175,5 +178,49 @@ extension Bundle {
         let short = infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         let build = infoDictionary?["CFBundleVersion"] as? String ?? "?"
         return "\(short) (\(build))"
+    }
+}
+
+/// Settings › General › Language: System (English, or French when the system prefers it), English or Français. The
+/// pick is the app's own `AppleLanguages`, read at launch: the app offers to relaunch to apply it.
+struct LanguageSettingsRow: View {
+    @State private var choice = AppLanguageChoice.stored()
+    @State private var needsRelaunch = AppLanguageChoice.needsRelaunch()
+
+    var body: some View {
+        Picker(selection: Binding(get: { choice }, set: { choose($0) })) {
+            Text("System").tag(AppLanguageChoice.system)
+            Divider()
+            ForEach([AppLanguageChoice.english, .french]) { Text($0.nativeName ?? "").tag($0) }
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Language")
+                Text("System follows the language of your Mac: French if it prefers it, English otherwise.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        if needsRelaunch {
+            LabeledContent {
+                Button("Relaunch now") { relaunch() }
+            } label: {
+                Text("The new language applies after AzPim relaunches.").foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func choose(_ new: AppLanguageChoice) {
+        choice = new
+        new.apply()
+        needsRelaunch = AppLanguageChoice.needsRelaunch()
+    }
+
+    /// Opens a second instance of this bundle, then quits this one (the login item and the menu bar item come back with it).
+    private func relaunch() {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
+            guard error == nil else { return }
+            DispatchQueue.main.async { NSApp.terminate(nil) }
+        }
     }
 }

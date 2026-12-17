@@ -72,7 +72,7 @@ private struct FamilyView<Content: View>: View {
     @Environment(\.widgetFamily) private var family
     @ViewBuilder let content: (WidgetFamily) -> Content
 
-    var body: some View { content(family) }
+    var body: some View { content(family).appLanguage() }
 }
 
 extension WidgetSnapshot {

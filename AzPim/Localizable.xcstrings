@@ -2835,6 +2835,16 @@
         }
       }
     },
+    "Language" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue"
+          }
+        }
+      }
+    },
     "Launch AzPim at login" : {
       "localizations" : {
         "fr" : {
@@ -3940,6 +3950,16 @@
         }
       }
     },
+    "Relaunch now" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relancer maintenant"
+          }
+        }
+      }
+    },
     "Remove" : {
       "localizations" : {
         "fr" : {
@@ -4456,6 +4476,36 @@
         }
       }
     },
+    "System" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Système"
+          }
+        }
+      }
+    },
+    "System follows the language of your Mac: French if it prefers it, English otherwise." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Système suit la langue de votre Mac : français si elle est préférée, anglais sinon."
+          }
+        }
+      }
+    },
+    "System follows the language of your iPhone: French if it prefers it, English otherwise. A change applies the next time you open AzPim." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Système suit la langue de votre iPhone : français si elle est préférée, anglais sinon. Un changement s’applique à la prochaine ouverture d’AzPim."
+          }
+        }
+      }
+    },
     "Tap a favorite on the panel to activate its roles. Favorites stay on this iPhone." : {
       "localizations" : {
         "fr" : {
@@ -4498,6 +4548,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le compte iCloud a changé : les favoris de cet appareil ont été conservés et ne sont pas envoyés au nouveau compte. Désactivez puis réactivez la synchronisation pour les synchroniser avec lui."
+          }
+        }
+      }
+    },
+    "The new language applies after AzPim relaunches." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nouvelle langue s’applique après le redémarrage d’AzPim."
+          }
+        }
+      }
+    },
+    "The new language applies the next time you open AzPim: close it from the app switcher, then open it again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nouvelle langue s’applique à la prochaine ouverture d’AzPim : fermez-la depuis le sélecteur d’apps, puis rouvrez-la."
           }
         }
       }
