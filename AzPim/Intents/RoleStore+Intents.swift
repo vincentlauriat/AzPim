@@ -245,9 +245,13 @@ extension RoleStore {
         let text = String(localized: "Deactivate these roles?") + "\n" + lines.joined(separator: "\n")
         guard try await confirm(text, targets.compactMap { $0.eligibleRole?.id }) else { throw Self.intentCancelled }
         var results: [IntentSummary.Deactivation] = []
-        for assignment in targets {
-            // Copies: a refresh may delete the row while its request runs.
-            let name = assignment.displayRoleName, rowId = assignment.id
+        // Copies taken before any request: a refresh may delete a row while an earlier one runs; each row is read
+        // again by id before its own request.
+        for (rowId, name) in targets.map({ ($0.id, $0.displayRoleName) }) {
+            guard let assignment = liveAssignment(id: rowId) else {
+                results.append(.init(name: name, error: String(localized: "no longer active")))
+                continue
+            }
             let done = await deactivate(assignment, refreshAfter: false)
             results.append(.init(name: name, error: done ? nil : rowErrors[rowId] ?? String(localized: "failed")))
         }

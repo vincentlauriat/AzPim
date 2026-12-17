@@ -142,7 +142,8 @@ struct RolesScreen: View {
     // MARK: Favorites
 
     private var favoritesSection: some View {
-        Section {
+        let selections = store.favoriteDeactivations(favorites, now: store.now)
+        return Section {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(favorites) { favorite in
@@ -152,14 +153,14 @@ struct RolesScreen: View {
                         }
                         .disabled(favorite.items.isEmpty || runningFavorite != nil || store.isOffline)
                         .contextMenu {
-                            Button(role: .destructive) { navigation.deactivatingFavorite = favorite } label: {
-                                Label("Deactivate group", systemImage: "stop.circle")
+                            Button(role: .destructive) { askToDeactivate(favorite, selections[favorite.id]) } label: {
+                                Label("Deactivate activation group", systemImage: "stop.circle")
                             }
-                            .disabled(!store.canDeactivate(favorite) || runningFavorite != nil)
+                            .disabled(!store.canDeactivate(favorite, selections[favorite.id]) || runningFavorite != nil)
                         }
-                        .accessibilityAction(named: "Deactivate group") {
-                            if store.canDeactivate(favorite) && runningFavorite == nil {
-                                navigation.deactivatingFavorite = favorite
+                        .accessibilityAction(named: "Deactivate activation group") {
+                            if store.canDeactivate(favorite, selections[favorite.id]) && runningFavorite == nil {
+                                askToDeactivate(favorite, selections[favorite.id])
                             } else {
                                 VoiceOverAnnouncer.post(store.isOffline ? ActivationBlock.offline.message
                                                         : String(localized: "No role of this activation group is active."))
@@ -189,6 +190,12 @@ struct RolesScreen: View {
                 .accessibilityLabel("Edit activation groups")
             }
         }
+    }
+
+    /// Deactivate activation group's question, with the selection shown (run exactly as confirmed).
+    private func askToDeactivate(_ favorite: Favorite, _ selection: RoleStore.FavoriteDeactivation?) {
+        guard let selection else { return }
+        navigation.deactivatingFavorite = FavoriteDeactivationQuestion(favorite: favorite, selection: selection)
     }
 
     /// Runs the favorite at once, or opens the grouped sheet when a role needs a justification or a ticket.

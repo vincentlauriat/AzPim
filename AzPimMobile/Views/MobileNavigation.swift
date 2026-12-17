@@ -15,8 +15,8 @@ final class MobileNavigation {
     /// The favorite chooser, opened by the Control Center control « Run Favorite » (`OpenFavoritesIntent`).
     var choosingFavorite = false
     var deactivating: ActiveAssignment?
-    /// Deactivate group's question, from a chip of the panel.
-    var deactivatingFavorite: Favorite?
+    /// Deactivate activation group's question, from a chip of the panel.
+    var deactivatingFavorite: FavoriteDeactivationQuestion?
     var showSettings = false
     var showHistory = false
     /// The Favorites screen, and the favorite pushed in it (its detail).

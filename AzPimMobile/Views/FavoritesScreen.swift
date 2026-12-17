@@ -110,13 +110,13 @@ struct FavoriteDetailScreen: View {
     @Environment(MobileNavigation.self) private var navigation
     @Query(sort: Favorite.displayOrder) private var favorites: [Favorite]
     @Query(sort: \EligibleRole.roleName) private var roles: [EligibleRole]
-    /// Read so the screen follows activations and deactivations (Deactivate group's state).
+    /// Read so the screen follows activations and deactivations (Deactivate activation group's state).
     @Query private var assignments: [ActiveAssignment]
     let favoriteId: UUID
     @State private var name = ""
     @State private var nameError: String?
     @State private var confirmingDelete = false
-    @State private var deactivating: Favorite?
+    @State private var deactivating: FavoriteDeactivationQuestion?
     @FocusState private var nameFocused: Bool
 
     var body: some View {
@@ -179,16 +179,20 @@ struct FavoriteDetailScreen: View {
         }
     }
 
-    /// Deactivate group: enabled while a role of the group is active; the last run or deactivation result below.
+    /// Deactivate activation group: enabled while a role of the group is active; the last run or deactivation result
+    /// below.
     private func deactivateSection(_ favorite: Favorite) -> some View {
-        Section {
-            Button("Deactivate group", role: .destructive) { deactivating = favorite }
-            .disabled(!store.canDeactivate(favorite))
+        let selection = store.favoriteDeactivation(favorite, now: store.now)
+        return Section {
+            Button("Deactivate activation group", role: .destructive) {
+                deactivating = FavoriteDeactivationQuestion(favorite: favorite, selection: selection)
+            }
+            .disabled(!store.canDeactivate(favorite, selection))
             if let toast = store.favoriteToast, toast.favoriteId == favorite.id {
                 Text(toast.text).font(.footnote).foregroundStyle(.secondary)
             }
         } footer: {
-            if store.favoriteDeactivation(favorite, now: store.now).isEmpty {
+            if selection.isEmpty {
                 Text("No role of this activation group is active.")
             }
         }

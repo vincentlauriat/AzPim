@@ -10,11 +10,12 @@ struct FavoriteChips: View {
     let ask: (FavoriteRunRequest) -> Void
     /// Favorites whose roles and policies are being read before the run or the grouped sheet.
     @State private var checking: Set<UUID> = []
-    /// Deactivate group's question (from the chip's context menu): the group and the activations it lists.
+    /// Deactivate activation group's question (chip's context menu): the group and the activations it lists, as shown.
     @State private var deactivating: (favoriteId: UUID, selection: RoleStore.FavoriteDeactivation)?
 
     var body: some View {
         if !favorites.isEmpty {
+            let selections = store.favoriteDeactivations(favorites, now: store.now)
             VStack(alignment: .leading, spacing: 6) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
@@ -38,10 +39,14 @@ struct FavoriteChips: View {
                                       || checking.contains(favorite.id) || store.isOffline)
                             .help("Activate \(favorite.items.count) roles")
                             .contextMenu {
-                                Button("Deactivate group", role: .destructive) { askToDeactivate(favorite) }
-                                    .disabled(!canDeactivate(favorite))
+                                Button("Deactivate activation group", role: .destructive) {
+                                    askToDeactivate(favorite, selections[favorite.id])
+                                }
+                                .disabled(!canDeactivate(favorite, selections[favorite.id]))
                             }
-                            .accessibilityAction(named: "Deactivate group") { askToDeactivate(favorite) }
+                            .accessibilityAction(named: "Deactivate activation group") {
+                                askToDeactivate(favorite, selections[favorite.id])
+                            }
                             .popover(isPresented: Binding(get: { deactivating?.favoriteId == favorite.id },
                                                           set: { if !$0 { deactivating = nil } })) {
                                 deactivateQuestion(favorite)
@@ -76,18 +81,18 @@ extension FavoriteChips {
     }
 
     /// A role of the group is active (one activated less than 5 minutes ago too: the question says why it is skipped).
-    private func canDeactivate(_ favorite: Favorite) -> Bool {
+    private func canDeactivate(_ favorite: Favorite, _ selection: RoleStore.FavoriteDeactivation?) -> Bool {
         !store.isOffline && !store.runningFavorites.contains(favorite.id) && !checking.contains(favorite.id)
-            && !store.favoriteDeactivation(favorite, now: store.now).isEmpty
+            && selection?.isEmpty == false
     }
 
-    private func askToDeactivate(_ favorite: Favorite) {
-        guard canDeactivate(favorite) else {
+    private func askToDeactivate(_ favorite: Favorite, _ selection: RoleStore.FavoriteDeactivation?) {
+        guard let selection, canDeactivate(favorite, selection) else {
             VoiceOverAnnouncer.post(store.isOffline ? ActivationBlock.offline.message
                                     : String(localized: "No role of this activation group is active."))
             return
         }
-        deactivating = (favorite.id, store.favoriteDeactivation(favorite, now: store.now))
+        deactivating = (favorite.id, selection)
     }
 
     /// As a row's Deactivate: a popover with the list, Cancel and Deactivate.
@@ -101,9 +106,9 @@ extension FavoriteChips {
                 Button("Cancel") { deactivating = nil }
                     .keyboardShortcut(.cancelAction)
                 Button("Deactivate", role: .destructive) {
-                    let ids = deactivating?.selection.roleIds ?? []
+                    guard let confirmed = deactivating?.selection else { return }
                     deactivating = nil
-                    Task { VoiceOverAnnouncer.post(await store.deactivateFavorite(favorite, only: ids)) }
+                    Task { VoiceOverAnnouncer.post(await store.deactivateFavorite(favorite, confirmed: confirmed)) }
                 }
                 .keyboardShortcut(.defaultAction)
             }

@@ -84,7 +84,7 @@ struct FavoritesView: View {
 private struct FavoriteEditor: View {
     @Environment(RoleStore.self) private var store
     @Query(sort: \EligibleRole.roleName) private var roles: [EligibleRole]
-    /// Read so the editor follows activations and deactivations (Deactivate group's state).
+    /// Read so the editor follows activations and deactivations (Deactivate activation group's state).
     @Query private var assignments: [ActiveAssignment]
     @Bindable var favorite: Favorite
     let others: [String]
@@ -94,7 +94,7 @@ private struct FavoriteEditor: View {
     @State private var asking: FavoriteRunRequest?
     /// The roles and policies are being read before the run or the grouped sheet.
     @State private var checking = false
-    /// Deactivate group's question: the activations it lists.
+    /// Deactivate activation group's question: the activations it lists, run exactly as shown.
     @State private var deactivating: RoleStore.FavoriteDeactivation?
 
     var body: some View {
@@ -160,15 +160,14 @@ private struct FavoriteEditor: View {
     /// it is skipped).
     private var deactivateButton: some View {
         let selection = store.favoriteDeactivation(favorite, now: store.now)
-        return Button("Deactivate group", role: .destructive) { deactivating = selection }
+        return Button("Deactivate activation group", role: .destructive) { deactivating = selection }
             .disabled(selection.isEmpty || store.runningFavorites.contains(favorite.id) || checking || store.isOffline)
-            .help(selection.isEmpty ? "No role of this activation group is active." : "Deactivate group")
+            .help(selection.isEmpty ? "No role of this activation group is active." : "Deactivate activation group")
     }
 
     /// Deactivates what the question listed; the summary goes to the group's toast and to VoiceOver.
     private func deactivate(_ selection: RoleStore.FavoriteDeactivation) {
-        let ids = selection.roleIds
-        Task { VoiceOverAnnouncer.post(await store.deactivateFavorite(favorite, only: ids)) }
+        Task { VoiceOverAnnouncer.post(await store.deactivateFavorite(favorite, confirmed: selection)) }
     }
 
     @ViewBuilder private func itemRow(item: FavoriteItem) -> some View {

@@ -2085,22 +2085,22 @@
         }
       }
     },
+    "Deactivate activation group" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver le groupe d’activation"
+          }
+        }
+      }
+    },
     "Deactivate after 5 min" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désactivation après 5 min"
-          }
-        }
-      }
-    },
-    "Deactivate group" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Désactiver le groupe"
           }
         }
       }
@@ -2781,6 +2781,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En cours"
+          }
+        }
+      }
+    },
+    "In progress:" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours :"
           }
         }
       }
@@ -5158,6 +5168,16 @@
         }
       }
     },
+    "in progress" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en cours"
+          }
+        }
+      }
+    },
     "list eligible Entra roles" : {
       "localizations" : {
         "fr" : {
@@ -5174,6 +5194,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "lister les groupes PIM éligibles"
+          }
+        }
+      }
+    },
+    "no longer active" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plus actif"
           }
         }
       }
