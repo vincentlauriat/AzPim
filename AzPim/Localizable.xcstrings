@@ -3720,6 +3720,16 @@
         }
       }
     },
+    "Permanent roles" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rôles permanents"
+          }
+        }
+      }
+    },
     "Policy" : {
       "localizations" : {
         "fr" : {
