@@ -102,9 +102,13 @@ struct LocalizationTests {
 }
 
 struct AppLanguageChoiceTests {
-    /// A throwaway defaults domain (removed at the end of each test: no plist is left in ~/Library/Preferences).
+    /// A throwaway defaults domain: an absolute-path suite name keeps its plist in a temporary directory instead of
+    /// ~/Library/Preferences, and the directory goes at the end of the test.
     private func withDefaults(_ body: (UserDefaults, String) -> Void) {
-        let name = "AppLanguageChoiceTests.\(UUID().uuidString)"
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("AppLanguageChoiceTests-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let name = directory.appendingPathComponent("defaults").path
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
         body(defaults, name)
