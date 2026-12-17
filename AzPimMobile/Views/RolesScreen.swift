@@ -4,6 +4,7 @@ import SwiftUI
 
 /// The iPhone panel (compact width: iPhone, iPhone Duo folded), "Dials" design: the activation that ends first as a hero
 /// card with a large dial, the other active roles as small cards, favorites as chips, eligible roles grouped by type.
+/// With no activation, the favorites come first, then the eligible roles, and the permanent assignments last.
 /// Same rules as the Mac panel (`PanelModel`: one account per identity, one row per role, held roles left out of the
 /// eligible list). Tap any role → its detail (`navigation.selection`); Activate / Deactivate on the row or card; swipe
 /// an activation to extend it; Extend and Details also in context menus and VoiceOver actions; pull to refresh.
@@ -37,18 +38,18 @@ struct RolesScreen: View {
             ScrollViewReader { proxy in
                 List {
                     StatusSection(accounts: activeAccounts)
-                    activeSection(model)
-                    if !favorites.isEmpty { favoritesSection }
-                    ForEach(PanelRoleType.allCases, id: \.self) { type in
-                        let roles = model.eligible.filter { $0.source == type.source }
-                        if !roles.isEmpty {
-                            Section(type.title) {
-                                ForEach(roles) { role in
-                                    EligibleRoleRow(role: role, waiting: model.waiting(role, in: pendingRecords, now: store.now))
-                                }
-                            }
-                            .id(type.title)
+                    if model.activations.isEmpty {
+                        // Nothing requested: what can be started first, the permanent assignments last.
+                        if !favorites.isEmpty { favoritesSection }
+                        eligibleSections(model)
+                        if !model.permanents.isEmpty { permanentSection(model) }
+                        if favorites.isEmpty && model.eligible.isEmpty && model.permanents.isEmpty {
+                            Section { EmptyDialCard().cardRow() }
                         }
+                    } else {
+                        activeSection(model)
+                        if !favorites.isEmpty { favoritesSection }
+                        eligibleSections(model)
                     }
                 }
                 #if DEBUG
@@ -65,33 +66,55 @@ struct RolesScreen: View {
         }
     }
 
+    // MARK: Eligible roles
+
+    @ViewBuilder private func eligibleSections(_ model: PanelModel) -> some View {
+        ForEach(PanelRoleType.allCases, id: \.self) { type in
+            let roles = model.eligible.filter { $0.source == type.source }
+            if !roles.isEmpty {
+                Section(type.title) {
+                    ForEach(roles) { role in
+                        EligibleRoleRow(role: role, waiting: model.waiting(role, in: pendingRecords, now: store.now))
+                    }
+                }
+                .id(type.title)
+            }
+        }
+    }
+
     // MARK: Active roles
 
-    /// The hero, then the other activations and the permanent assignments: a 2-column grid, or one card per row at
-    /// accessibility sizes (where each activation gets its swipe back). No active role: the empty dial.
+    /// With at least one activation: the hero, then the other activations and the permanent assignments.
     @ViewBuilder private func activeSection(_ model: PanelModel) -> some View {
-        let others = Array(model.activations.dropFirst()) + model.permanents
         Section {
             if let hero = model.activations.first {
                 HeroCard(assignment: hero.assignment, alsoPermanent: hero.alsoPermanent)
                     .id(hero.assignment.id)
                     .cardRow()
                     .swipeActions(edge: .leading) { extendSwipe(hero.assignment) }
-            } else if model.permanents.isEmpty {
-                EmptyDialCard().cardRow()
             }
-            if typeSize.isAccessibilitySize {
-                ForEach(others) { row in
-                    ActiveRoleCard(assignment: row.assignment, alsoPermanent: row.alsoPermanent)
-                        .cardRow()
-                        .swipeActions(edge: .leading) { extendSwipe(row.assignment) }
-                }
-            } else if !others.isEmpty {
-                grid(others).cardRow()
-            }
+            cards(Array(model.activations.dropFirst()) + model.permanents)
         } header: {
             // A heading for the VoiceOver rotor; the hero speaks for itself on screen.
             Text("Active roles")
+        }
+    }
+
+    /// No activation: the permanent assignments, below the favorites and the eligible roles.
+    private func permanentSection(_ model: PanelModel) -> some View {
+        Section("Permanent roles") { cards(model.permanents) }
+    }
+
+    /// A 2-column grid, or one card per row at accessibility sizes (where each activation gets its swipe back).
+    @ViewBuilder private func cards(_ rows: [PanelAssignment]) -> some View {
+        if typeSize.isAccessibilitySize {
+            ForEach(rows) { row in
+                ActiveRoleCard(assignment: row.assignment, alsoPermanent: row.alsoPermanent)
+                    .cardRow()
+                    .swipeActions(edge: .leading) { extendSwipe(row.assignment) }
+            }
+        } else if !rows.isEmpty {
+            grid(rows).cardRow()
         }
     }
 
