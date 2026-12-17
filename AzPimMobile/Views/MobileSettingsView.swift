@@ -66,9 +66,13 @@ struct MobileSettingsView: View {
                 ForEach([AppLanguageChoice.english, .french]) { Text($0.nativeName ?? "").tag($0) }
             }
         } footer: {
-            Text(AppLanguageChoice.needsRelaunch()
-                 ? "The new language applies the next time you open AzPim: close it from the app switcher, then open it again."
-                 : "System follows the language of your iPhone: French if it prefers it, English otherwise. A change applies the next time you open AzPim.")
+            let pending: LocalizedStringKey =
+                "The new language applies the next time you open AzPim: close it from the app switcher, then open it again."
+            let system: LocalizedStringKey = """
+                System follows the language of your iPhone: French if it prefers it, English otherwise. \
+                A change applies the next time you open AzPim.
+                """
+            Text(AppLanguageChoice.needsRelaunch() ? pending : system)
         }
     }
 
