@@ -77,7 +77,7 @@ about to end in the middle of a deployment. AzPim keeps all of it one click away
 | **Quick-activate palette** | ⌃⌥P from any app: type a few letters, Return activates with the default duration, ⌘Return opens the sheet. |
 | **Deactivate** | End a role as soon as you are done (Azure refuses it in the first 5 minutes; the button says so). |
 | **Expiry notifications** | A reminder before the end, with an **Extend** button. |
-| **Activation groups** | Activate several roles in one click, from the panel or `azpim://activate?favorite=<name>` (always confirmed). *Deactivate group* (a chip's context menu, the Activation groups window) ends, after a confirmation, every role of the group active now. |
+| **Activation groups** | Activate several roles in one click, from the panel or `azpim://activate?favorite=<name>` (always confirmed). *Deactivate activation group* (a chip's context menu, the Activation groups window) ends, after a confirmation, every role of the group active now. |
 | **Activation groups in iCloud** | Activation groups (name, order, roles, durations, justifications) sync with AzPim for iPhone through your own iCloud account; on by default, *Settings › General › Sync activation groups with iCloud*. |
 | **Shortcuts** | *Activate Role*, *Run Activation Group*, *Deactivate Activation Group*, *List Active Roles* and *Deactivate All Roles* actions for Shortcuts, Siri and Spotlight (and Raycast or Alfred through `shortcuts run`). Every request is confirmed, missing justifications and tickets are asked, and the same setting as links turns activation off (*Deactivate All Roles* and *Deactivate Activation Group* are not gated by it: it only removes access, after its own confirmation). A shortcut started by `shortcuts run` or Raycast still shows the confirmation; with no UI to show it, it fails without sending anything (to be verified live). |
 | **History** | Every request, pending approvals (including ones sent from the portal) with **Cancel**, CSV export, median time to activate. |
@@ -114,7 +114,7 @@ Your iPhone keeps the time. Free on the [App Store](https://apps.apple.com/app/i
 | **Live Activity** | The role that ends first stays on the Lock Screen and in the Dynamic Island, with its countdown and an Extend button that opens the app on the role. |
 | **Widgets** | *Active roles* (Home Screen small and medium; Lock Screen rectangular, circular, inline) and *Activation groups* (Home Screen). A widget never activates anything: it opens the sheet, which waits for Activate. |
 | **Expiry notification** | A reminder before a role ends, with **Extend** (runs in the foreground, on the role's detail). |
-| **Activation groups** | Several roles at once, each with its own duration; *Deactivate group* (touch and hold a chip, or the group's detail) ends the ones active now; built and edited on the iPhone, synced with the Mac through your own iCloud (*Settings › Sync activation groups with iCloud*, on by default). |
+| **Activation groups** | Several roles at once, each with its own duration; *Deactivate activation group* (touch and hold a chip, or the group's detail) ends the ones active now; built and edited on the iPhone, synced with the Mac through your own iCloud (*Settings › Sync activation groups with iCloud*, on by default). |
 | **Control Center (iOS 18)** | The *Run Activation Group* control opens an activation group chooser; nothing is activated until Activate is tapped. |
 | **Try the demo** | « Try the demo » on the welcome screen runs the app on fictional data, entirely on the device (no widgets, Live Activity or notifications from demo data). |
 | **Accessibility and layout** | VoiceOver and Dynamic Type; one column on a phone, two panes from 600 pt (iPhone Duo unfolded, landscape). |
@@ -643,17 +643,20 @@ All keys are declared in `PreferenceKeys` (`Packages/AzPimCore/Sources/AzPimCore
 
 Sparkle keeps its own `SU*` keys in the same domain.
 
-### Deactivate group
+### Deactivate activation group
 
 `RoleStore+FavoriteDeactivation.swift` (both apps). `favoriteDeactivation(_:)` picks, among `activeActivations()` (timed
 PIM activations of the accounts in use: permanent assignments never), those of the group's roles as
-`resolvedFavoriteItems` resolves them; a row with a request in flight (`isBusy`) is left out, and an activation less than
-5 minutes old (Azure refuses its deactivation) is listed apart, never sent. `deactivateFavorite(_:only:)` refuses offline
-and while the group runs (`runningFavorites`), deactivates one role after the other (`deactivate(_:refreshAfter: false)`),
-refreshes once, and puts the summary (`IntentSummary.deactivated`: « 2 of 3 deactivated — Owner: … ») in the group's
+`resolvedFavoriteItems` resolves them (`favoriteDeactivations` reads accounts, activations and roles once for every
+group shown). An activation less than 5 minutes old (Azure refuses its deactivation) and one with a request in flight
+(`isBusy`, e.g. an extension) are listed apart, never sent. The selection holds value copies (`DeactivationTarget`), and
+`deactivateFavorite(_:confirmed:)` runs exactly the confirmed selection: it refuses offline and while the group runs
+(`runningFavorites`), reads each row again by id before its request (`liveAssignment(id:)`: a refresh may have deleted
+it), deactivates one role after the other (`deactivate(_:refreshAfter: false)`), counts the skipped and in-progress
+roles as not deactivated, refreshes once, and puts the summary (`IntentSummary.deactivated`: « 2 of 3 deactivated — Owner: … ») in the group's
 toast and VoiceOver. Every caller confirms first with the same list (`favoriteDeactivationTitle` / `Message`): Mac
 popover on the panel chip and dialog in the Activation groups window, iPhone dialog from the chip's context menu and the
-group's detail, `DeactivateFavoriteIntent` through `requestConfirmation`. The model keeps its 1.0 name (`Favorite`):
+group's detail, `DeactivateFavoriteIntent` through `requestConfirmation` (refused before asking while the group runs). The model keeps its 1.0 name (`Favorite`):
 only the display strings were renamed, so the store, iCloud keys, intents, widgets and links are unchanged.
 
 ### Activation groups sync (iCloud)

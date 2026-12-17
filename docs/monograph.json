@@ -345,9 +345,9 @@
     "zh": "啟用群組，與 Mac 同步"
    },
    "p": {
-    "en": "Several roles in one activation group, each with its own duration; run one from a widget or, on iOS 18, from the Control Center control <i>Run Activation Group</i>. Activation groups sync with AzPim for Mac through your own iCloud (on by default, in Settings). <i>Deactivate group</i> ends, after a confirmation, every role of the group active now.",
-    "fr": "Plusieurs rôles dans un groupe d'activation, chacun avec sa durée ; lancez-en un depuis un widget ou, sous iOS 18, depuis la commande du Centre de contrôle <i>Lancer un groupe d'activation</i>. Les groupes d'activation se synchronisent avec AzPim pour Mac via votre propre iCloud (actif par défaut, dans les Réglages). <i>Désactiver le groupe</i> met fin, après confirmation, à tous les rôles du groupe actifs.",
-    "zh": "一個啟用群組可含多個角色，各有自己的時長；可從小工具執行，或在 iOS 18 從控制中心的「執行啟用群組」執行。啟用群組會透過你自己的 iCloud 與 Mac 版 AzPim 同步（預設開啟，可在設定中關閉）。「停用群組」會在確認後停用該群組目前已啟用的所有角色。"
+    "en": "Several roles in one activation group, each with its own duration; run one from a widget or, on iOS 18, from the Control Center control <i>Run Activation Group</i>. Activation groups sync with AzPim for Mac through your own iCloud (on by default, in Settings). <i>Deactivate activation group</i> ends, after a confirmation, every role of the group active now.",
+    "fr": "Plusieurs rôles dans un groupe d'activation, chacun avec sa durée ; lancez-en un depuis un widget ou, sous iOS 18, depuis la commande du Centre de contrôle <i>Lancer un groupe d'activation</i>. Les groupes d'activation se synchronisent avec AzPim pour Mac via votre propre iCloud (actif par défaut, dans les Réglages). <i>Désactiver le groupe d'activation</i> met fin, après confirmation, à tous les rôles du groupe actifs.",
+    "zh": "一個啟用群組可含多個角色，各有自己的時長；可從小工具執行，或在 iOS 18 從控制中心的「執行啟用群組」執行。啟用群組會透過你自己的 iCloud 與 Mac 版 AzPim 同步（預設開啟，可在設定中關閉）。「停用啟用群組」會在確認後停用該群組目前已啟用的所有角色。"
    }
   },
   {
