@@ -113,7 +113,7 @@ private struct RoleTimer: View {
 
     var body: some View {
         if isStale || state.endAt <= .now {
-            Text("Expired")
+            Text("Expired").appLanguage()
         } else {
             Text(timerInterval: Date.now...max(Date.now, state.endAt), countsDown: true)
                 .multilineTextAlignment(.trailing)
@@ -127,6 +127,7 @@ private struct OthersLabel: View {
     var body: some View {
         if count > 0 {
             Text("+\(count) other active roles").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                .appLanguage()
         }
     }
 }
@@ -146,6 +147,7 @@ private struct ExtendButton: View {
             .accessibilityHint(Text("Opens the role in AzPim, where Extend runs."))
             .buttonStyle(.borderedProminent)
             .tint(ActivityTone.accent(dark: false))
+            .appLanguage()
         }
     }
 }

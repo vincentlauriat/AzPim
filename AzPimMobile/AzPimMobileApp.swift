@@ -2,6 +2,7 @@ import AzPimCore
 import MSAL
 import SwiftData
 import SwiftUI
+import WidgetKit
 
 /// AzPim for iPhone (2.0): the Mac app's store and services (`AzPim/Services`) under a compact SwiftUI UI.
 /// Microsoft sign-in only (MSAL with the Microsoft Authenticator broker); no Azure CLI, no Sparkle.
@@ -13,6 +14,8 @@ struct AzPimMobileApp: App {
     @State private var session: MobileSession
 
     init() {
+        // The widgets speak the language the app runs in (a pick made in the app or in iOS Settings applies at launch).
+        if AppLanguageChoice.shareRunningLanguage() { WidgetCenter.shared.reloadAllTimelines() }
         #if DEBUG
         // Debug screens (`AZPIM_DEMO`): fixture data in memory, nothing sent to Microsoft.
         if let screen = MobileDemo.screen, let demo = MobileDemo.makeEnvironment() {

@@ -100,3 +100,81 @@ struct LocalizationTests {
         #expect(MenuBarBadge(activeCount: 0, pendingCount: 1).spokenPending(locale: german) == "1 request waiting for approval")
     }
 }
+
+struct AppLanguageChoiceTests {
+    /// A throwaway defaults domain: an absolute-path suite name keeps its plist in a temporary directory instead of
+    /// ~/Library/Preferences, and the directory goes at the end of the test.
+    private func withDefaults(_ body: (UserDefaults, String) -> Void) {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("AppLanguageChoiceTests-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let name = directory.appendingPathComponent("defaults").path
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removePersistentDomain(forName: name) }
+        body(defaults, name)
+    }
+
+    @Test func frenchAndEnglishSetAppleLanguagesInTheAppDomain() {
+        withDefaults { defaults, name in
+            AppLanguageChoice.french.apply(to: defaults)
+            #expect(defaults.stringArray(forKey: "AppleLanguages") == ["fr"])
+            #expect(AppLanguageChoice.stored(in: defaults, domain: name) == .french)
+            AppLanguageChoice.english.apply(to: defaults)
+            #expect(defaults.stringArray(forKey: "AppleLanguages") == ["en"])
+            #expect(AppLanguageChoice.stored(in: defaults, domain: name) == .english)
+        }
+    }
+
+    @Test func systemRemovesTheKeyAndIsTheDefault() {
+        withDefaults { defaults, name in
+            #expect(AppLanguageChoice.stored(in: defaults, domain: name) == .system)
+            AppLanguageChoice.system.apply(to: defaults)   // System when already System: nothing to remove, still fine
+            #expect(AppLanguageChoice.stored(in: defaults, domain: name) == .system)
+            AppLanguageChoice.french.apply(to: defaults)
+            AppLanguageChoice.system.apply(to: defaults)
+            #expect(defaults.persistentDomain(forName: name)?["AppleLanguages"] == nil)
+            #expect(AppLanguageChoice.stored(in: defaults, domain: name) == .system)
+        }
+    }
+
+    @Test func theOSPerAppSettingIsRead() {
+        withDefaults { defaults, name in
+            defaults.set(["fr-FR"], forKey: "AppleLanguages")
+            #expect(AppLanguageChoice.stored(in: defaults, domain: name) == .french)
+            defaults.set(["en-GB", "fr-FR"], forKey: "AppleLanguages")
+            #expect(AppLanguageChoice.stored(in: defaults, domain: name) == .english)
+            defaults.set(["de-DE"], forKey: "AppleLanguages")
+            #expect(AppLanguageChoice.stored(in: defaults, domain: name) == .system)
+        }
+    }
+
+    @Test func relaunchIsNeededOnlyWhenWhatTheAppWouldShowDiffersFromWhatItShows() {
+        withDefaults { defaults, name in
+            func needs(_ running: AppLanguageChoice, _ system: AppLanguageChoice) -> Bool {
+                AppLanguageChoice.needsRelaunch(defaults: defaults, domain: name, running: running, systemResolved: system)
+            }
+            #expect(!needs(.english, .english))
+            #expect(needs(.english, .french))
+            AppLanguageChoice.french.apply(to: defaults)
+            #expect(needs(.english, .english))
+            #expect(!needs(.french, .english))
+            AppLanguageChoice.system.apply(to: defaults)
+            #expect(needs(.french, .english))
+        }
+    }
+
+    @Test func systemPicksFrenchOnlyWhenTheSystemPrefersIt() {
+        #expect(AppLanguageChoice.resolve(systemLanguages: ["fr-FR", "en-FR"]) == .french)
+        #expect(AppLanguageChoice.resolve(systemLanguages: ["de-DE", "fr-FR"]) == .french)
+        #expect(AppLanguageChoice.resolve(systemLanguages: ["en-US", "fr-FR"]) == .english)
+        #expect(AppLanguageChoice.resolve(systemLanguages: ["de-DE"]) == .english)
+    }
+
+    @Test func sharingTheRunningLanguageReportsAChangeOnce() {
+        withDefaults { shared, _ in
+            #expect(AppLanguageChoice.shareRunningLanguage(to: shared))
+            #expect(shared.string(forKey: AppLanguageChoice.sharedKey) == AppLanguageChoice.running.rawValue)
+            #expect(!AppLanguageChoice.shareRunningLanguage(to: shared))
+        }
+    }
+}
