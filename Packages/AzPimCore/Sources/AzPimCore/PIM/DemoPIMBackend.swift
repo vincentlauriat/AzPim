@@ -132,6 +132,11 @@ public struct DemoPIMSource: PIMSource {
         try await backend.deactivate(eligibility)
     }
 
+    /// Microsoft's description of the demo's built-in roles, from the app (no request); none for its groups.
+    public func roleDescription(roleDefinitionId: String, roleName: String, scope: String) async throws -> String? {
+        BuiltInRoles.find(source: source, roleDefinitionId: roleDefinitionId, roleName: roleName)?.english
+    }
+
     /// The demo tenant has no approval role: nothing ever waits.
     public func pendingRequests() async throws -> [RemoteRequest] { [] }
     public func status(ofRequest id: String) async throws -> RequestStatus { .provisioned }

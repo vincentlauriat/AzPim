@@ -50,5 +50,6 @@ extension RoleStore {
         for stale in current.values where !failedSources.contains(stale.source) {
             context.delete(stale)
         }
+        recordDescriptions(snapshot, account: account)
     }
 }

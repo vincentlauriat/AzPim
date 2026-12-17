@@ -83,3 +83,5 @@
 "request in progress" = "demande en cours";
 "request sent, not confirmed yet" = "demande envoyée, pas encore confirmée";
 "via group" = "via un groupe";
+"Members of this group get the access granted to it: its Azure and Entra role assignments and the apps and resources shared with it." = "Les membres de ce groupe reçoivent l’accès qui lui est accordé : ses attributions de rôles Azure et Entra, et les applications et ressources partagées avec lui.";
+"Owners manage this group: they can add or remove its members and owners and change its settings. Being an owner does not give the access granted to members." = "Les propriétaires gèrent ce groupe : ils peuvent ajouter ou retirer des membres et des propriétaires et modifier ses paramètres. Être propriétaire ne donne pas l’accès accordé aux membres.";

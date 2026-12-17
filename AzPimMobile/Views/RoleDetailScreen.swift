@@ -28,6 +28,7 @@ struct RoleDetailScreen: View {
                 actions(row)
                 if let role = row.role { favorites(role) }
                 details(row)
+                if let explanation = store.explanation(for: row) { about(explanation) }
                 if let role = row.role {
                     policy(role)
                     history(role, supersession: supersession)
@@ -39,6 +40,7 @@ struct RoleDetailScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .task(id: row.id) {
                 if let role = row.role { await store.ensurePolicy(for: role) }
+                await store.ensureDescription(for: row)
             }
         } else {
             // The row is gone (account signed out, eligibility removed): drop the selection, which pops this page in
@@ -155,6 +157,19 @@ struct RoleDetailScreen: View {
             if let end = row.assignment?.endAt {
                 DetailRow(label: "Ends", value: end.appFormatted(date: .abbreviated, time: .shortened))
             }
+        }
+    }
+
+    /// What the role does: curated, Microsoft's (captioned when in English in another language), or the group's.
+    private func about(_ explanation: RoleExplanation) -> some View {
+        Section("About this role") {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(explanation.text).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                if explanation.origin == .microsoftEnglish {
+                    Text("Microsoft's description (in English)").font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 

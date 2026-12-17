@@ -85,6 +85,21 @@ public struct ARMClient: PIMSource {
                                      "requestType": "SelfDeactivate"])
     }
 
+    /// The role definition's `properties.description` (api-version 2022-04-01). The id is scoped to where the role was
+    /// read (`/subscriptions/…/roleDefinitions/<guid>`); an eligible user who cannot read there gets an error, so a
+    /// built-in role is then read at the tenant root (`/providers/Microsoft.Authorization/roleDefinitions/<guid>`).
+    public func roleDescription(roleDefinitionId: String, roleName: String, scope: String) async throws -> String? {
+        let root = "/providers/Microsoft.Authorization/roleDefinitions/\(BuiltInRoles.definitionId(roleDefinitionId))"
+        do {
+            return try await RoleDescriptionParser.arm(client.json("GET", Self.url(roleDefinitionId,
+                                                                                   apiVersion: Self.roleDefinitionsAPIVersion)))
+        } catch where roleDefinitionId.lowercased() != root.lowercased() {
+            return try await RoleDescriptionParser.arm(client.json("GET", Self.url(root, apiVersion: Self.roleDefinitionsAPIVersion)))
+        }
+    }
+
+    static let roleDefinitionsAPIVersion = "2022-04-01"
+
     private func send(_ eligibility: RemoteEligibility, _ properties: [String: Any]) async throws -> RequestOutcome {
         let name = UUID().uuidString.lowercased()
         let url = Self.url("\(eligibility.scope)/providers/Microsoft.Authorization/roleAssignmentScheduleRequests/\(name)")
@@ -96,7 +111,7 @@ public struct ARMClient: PIMSource {
                               status: RequestOutcome.status(from: props?["status"] as? String))
     }
 
-    static func url(_ path: String, filter: String? = nil) -> URL {
+    static func url(_ path: String, filter: String? = nil, apiVersion: String = apiVersion) -> URL {
         var components = URLComponents(string: base)!
         components.percentEncodedPath = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? path
         var query = [URLQueryItem(name: "api-version", value: apiVersion)]

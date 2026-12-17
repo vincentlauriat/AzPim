@@ -66,6 +66,13 @@ final class RoleStore {
     /// source by source, once it has loaded it (stored rows count too, see `Account.facts`).
     var loadedSources: [UUID: Set<RoleSource>] = [:]
     var favoriteSync: FavoriteSyncEngine?   // iCloud (`RoleStore+FavoriteSync`); nil: demo, snapshots, test host
+    /// What each role does, read from Microsoft (`RoleStore+Descriptions`), loaded from `descriptionsURL` on first use.
+    var roleDescriptions = RoleDescriptionCache()
+    /// Where `roleDescriptions` is kept; nil keeps it in memory (demo mode).
+    @ObservationIgnored var descriptionsURL: URL? = RoleDescriptionCache.defaultURL
+    @ObservationIgnored var descriptionsLoaded = false
+    /// Description reads that failed in this launch: not retried until the next one.
+    @ObservationIgnored var descriptionFailures: Set<String> = []
     #if DEBUG
     /// Snapshot fixtures: never refreshed (no `az`, no Keychain).
     @ObservationIgnored var snapshotFrozen = false
