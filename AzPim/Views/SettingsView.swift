@@ -186,6 +186,7 @@ extension Bundle {
 struct LanguageSettingsRow: View {
     @State private var choice = AppLanguageChoice.stored()
     @State private var needsRelaunch = AppLanguageChoice.needsRelaunch()
+    @State private var relaunchError: String?
 
     var body: some View {
         Picker(selection: Binding(get: { choice }, set: { choose($0) })) {
@@ -206,6 +207,9 @@ struct LanguageSettingsRow: View {
                 Text("The new language applies after AzPim relaunches.").foregroundStyle(.secondary)
             }
         }
+        if let relaunchError {
+            Text(relaunchError).foregroundStyle(Theme.danger).textSelection(.enabled)
+        }
     }
 
     private func choose(_ new: AppLanguageChoice) {
@@ -214,13 +218,19 @@ struct LanguageSettingsRow: View {
         needsRelaunch = AppLanguageChoice.needsRelaunch()
     }
 
-    /// Opens a second instance of this bundle, then quits this one (the login item and the menu bar item come back with it).
+    /// Quits, then opens the app again a second later: the new instance starts once this one has released the global
+    /// shortcut (a second instance started first would fail to register ⌃⌥P). The path is passed as an argument, never
+    /// interpolated into the script.
     private func relaunch() {
-        let configuration = NSWorkspace.OpenConfiguration()
-        configuration.createsNewApplicationInstance = true
-        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
-            guard error == nil else { return }
-            DispatchQueue.main.async { NSApp.terminate(nil) }
+        relaunchError = nil
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        process.arguments = ["-c", "sleep 1; /usr/bin/open -n \"$1\"", "sh", Bundle.main.bundleURL.path]
+        do {
+            try process.run()
+            NSApp.terminate(nil)
+        } catch {
+            relaunchError = String(localized: "Could not relaunch AzPim: \(error.localizedDescription). Quit and open it again.")
         }
     }
 }

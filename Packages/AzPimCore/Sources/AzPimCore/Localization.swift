@@ -32,10 +32,11 @@ enum L10n {
     }
 }
 
-/// The language the user picked in Settings: the system's (default), English or French. The choice is applied the way
-/// Apple's per-app language setting is: the app's own `AppleLanguages` default, which `Bundle.main.preferredLocalizations`
-/// honours at the next launch. The widget extension and the Live Activity run in another process: they read the choice
-/// from the App Group defaults.
+/// The language the user picked: the system's (default), English or French. The pick is the app's own `AppleLanguages`
+/// default in its domain, Apple's per-app language setting: the in-app picker writes it, and so do iOS Settings › AzPim ›
+/// Language and macOS System Settings › Language & Region › Applications, so all three always agree.
+/// `Bundle.main.preferredLocalizations` honours it at the next launch. The widget extension and the Live Activity run in
+/// another process: the iPhone app shares the language it runs in through the App Group defaults.
 public enum AppLanguageChoice: String, CaseIterable, Identifiable, Sendable {
     case system
     case english = "en"
@@ -43,9 +44,7 @@ public enum AppLanguageChoice: String, CaseIterable, Identifiable, Sendable {
 
     public var id: String { rawValue }
 
-    /// The picker's own key (the user's pick, not the system's `AppleLanguages`, which also holds the system's list).
-    public static let storageKey = "appLanguageChoice"
-    /// The same pick, written for the widget extension to the App Group defaults (value `en` or `fr`; absent for System).
+    /// The App Group defaults key read by the widget extension (value `en` or `fr`).
     public static let sharedKey = "appLanguage"
     public static let appGroup = "group.fr.vincentlauriat.azpim"
     private static let appleLanguagesKey = "AppleLanguages"
@@ -59,25 +58,35 @@ public enum AppLanguageChoice: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// The pick stored in `defaults`; System when none.
-    public static func stored(in defaults: UserDefaults = .standard) -> AppLanguageChoice {
-        defaults.string(forKey: storageKey).flatMap(AppLanguageChoice.init(rawValue:)) ?? .system
+    /// The pick in the app's own domain: its first `AppleLanguages` entry (`fr`, `fr-FR`, `en-GB`…); System when none or
+    /// another language. Read from the persistent domain: the global `AppleLanguages` (the system's list) is not a pick.
+    public static func stored(in defaults: UserDefaults = .standard, domain: String? = Bundle.main.bundleIdentifier) -> AppLanguageChoice {
+        guard let domain, let languages = defaults.persistentDomain(forName: domain)?[appleLanguagesKey] as? [String],
+              let first = languages.first else { return .system }
+        switch first.prefix(2) {
+        case "en": return .english
+        case "fr": return .french
+        default: return .system
+        }
     }
 
-    /// Stores the pick and applies it: it takes effect at the next launch. `shared` (the App Group defaults) lets the
-    /// widgets follow; nil where the App Group is not available (unsigned build).
-    public func apply(to defaults: UserDefaults = .standard,
-                      shared: UserDefaults? = UserDefaults(suiteName: AppLanguageChoice.appGroup)) {
+    /// Applies the pick: it takes effect at the next launch.
+    public func apply(to defaults: UserDefaults = .standard) {
         switch self {
-        case .system:
-            defaults.removeObject(forKey: Self.storageKey)
-            defaults.removeObject(forKey: Self.appleLanguagesKey)
-            shared?.removeObject(forKey: Self.sharedKey)
-        case .english, .french:
-            defaults.set(rawValue, forKey: Self.storageKey)
-            defaults.set([rawValue], forKey: Self.appleLanguagesKey)
-            shared?.set(rawValue, forKey: Self.sharedKey)
+        case .system: defaults.removeObject(forKey: Self.appleLanguagesKey)
+        case .english, .french: defaults.set([rawValue], forKey: Self.appleLanguagesKey)
         }
+    }
+
+    /// iPhone: shares the language the app runs in with the widgets (not the pick: they switch when the app relaunches,
+    /// as it does). True when the value changed, so the caller reloads the widget timelines.
+    @discardableResult
+    public static func shareRunningLanguage(to shared: UserDefaults? = UserDefaults(suiteName: appGroup)) -> Bool {
+        guard let shared else { return false }
+        let running = running.rawValue
+        guard shared.string(forKey: sharedKey) != running else { return false }
+        shared.set(running, forKey: sharedKey)
+        return true
     }
 
     /// The language the running app shows (what `Bundle.main` picked at launch: en or fr).
@@ -99,9 +108,10 @@ public enum AppLanguageChoice: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// True when the stored pick is not what the running app shows: a relaunch is needed.
-    public static func needsRelaunch(defaults: UserDefaults = .standard, running: AppLanguageChoice = .running,
+    public static func needsRelaunch(defaults: UserDefaults = .standard, domain: String? = Bundle.main.bundleIdentifier,
+                                     running: AppLanguageChoice = .running,
                                      systemResolved: AppLanguageChoice = .systemResolved) -> Bool {
-        let stored = stored(in: defaults)
+        let stored = stored(in: defaults, domain: domain)
         return (stored == .system ? systemResolved : stored) != running
     }
 }

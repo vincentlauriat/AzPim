@@ -1849,6 +1849,16 @@
     "Core" : {
       "shouldTranslate" : false
     },
+    "Could not relaunch AzPim: %@. Quit and open it again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de relancer AzPim : %@. Quittez-le puis rouvrez-le."
+          }
+        }
+      }
+    },
     "Could not remove the Microsoft session from the Keychain: %@" : {
       "localizations" : {
         "fr" : {
@@ -4491,7 +4501,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Système suit la langue de votre Mac : français si elle est préférée, anglais sinon."
+            "value" : "Système suit la langue de votre Mac : le français s’il le préfère, l’anglais sinon."
           }
         }
       }
@@ -4501,7 +4511,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Système suit la langue de votre iPhone : français si elle est préférée, anglais sinon. Un changement s’applique à la prochaine ouverture d’AzPim."
+            "value" : "Système suit la langue de votre iPhone : le français s’il le préfère, l’anglais sinon. Un changement s’applique à la prochaine ouverture d’AzPim."
           }
         }
       }

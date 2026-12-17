@@ -1,7 +1,6 @@
 import AzPimCore
 import SwiftData
 import SwiftUI
-import WidgetKit
 
 /// Settings on iPhone: the signed-in accounts (Entra roles access, admin consent, sign-out) and adding another one.
 /// In the demo: Exit demo instead of the accounts and the Live Activity (the demo shows none).
@@ -62,8 +61,7 @@ struct MobileSettingsView: View {
     /// its next launch; an iOS app never quits itself.
     private var languageSection: some View {
         Section {
-            Picker("Language", selection: Binding(get: { languageChoice }, set: { languageChoice = $0; $0.apply()
-                WidgetCenter.shared.reloadAllTimelines() })) {
+            Picker("Language", selection: Binding(get: { languageChoice }, set: { languageChoice = $0; $0.apply() })) {
                 Text("System").tag(AppLanguageChoice.system)
                 ForEach([AppLanguageChoice.english, .french]) { Text($0.nativeName ?? "").tag($0) }
             }
