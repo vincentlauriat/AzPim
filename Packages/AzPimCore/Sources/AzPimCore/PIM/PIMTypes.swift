@@ -12,9 +12,11 @@ public struct RemoteEligibility: Sendable, Equatable, Identifiable {
     public let scopeName: String
     public let scopeType: String
     public let memberType: MemberType
+    /// What the role does, when the answer carried the expanded role definition or group (Graph); nil otherwise.
+    public let roleDescription: RoleDescriptionInfo?
 
     public init(id: String, source: RoleSource, roleDefinitionId: String, roleName: String, scope: String,
-                scopeName: String, scopeType: String, memberType: MemberType) {
+                scopeName: String, scopeType: String, memberType: MemberType, roleDescription: RoleDescriptionInfo? = nil) {
         self.id = id
         self.source = source
         self.roleDefinitionId = roleDefinitionId
@@ -23,6 +25,7 @@ public struct RemoteEligibility: Sendable, Equatable, Identifiable {
         self.scopeName = scopeName
         self.scopeType = scopeType
         self.memberType = memberType
+        self.roleDescription = roleDescription
     }
 
     /// Key used to match an active assignment to its eligibility when no link id is returned.
@@ -41,9 +44,12 @@ public struct RemoteAssignment: Sendable, Equatable, Identifiable {
     public let startAt: Date
     public let endAt: Date?
     public let linkedEligibilityId: String?
+    /// See `RemoteEligibility.roleDescription`.
+    public let roleDescription: RoleDescriptionInfo?
 
     public init(id: String, source: RoleSource, roleDefinitionId: String, roleName: String, scope: String,
-                scopeName: String, type: AssignmentType, startAt: Date, endAt: Date?, linkedEligibilityId: String?) {
+                scopeName: String, type: AssignmentType, startAt: Date, endAt: Date?, linkedEligibilityId: String?,
+                roleDescription: RoleDescriptionInfo? = nil) {
         self.id = id
         self.source = source
         self.roleDefinitionId = roleDefinitionId
@@ -54,6 +60,7 @@ public struct RemoteAssignment: Sendable, Equatable, Identifiable {
         self.startAt = startAt
         self.endAt = endAt
         self.linkedEligibilityId = linkedEligibilityId
+        self.roleDescription = roleDescription
     }
 
     public var matchKey: String { "\(source.rawValue)|\(roleDefinitionId.lowercased())|\(scope.lowercased())" }
@@ -187,6 +194,13 @@ public protocol PIMSource: Sendable {
     func status(ofRequest id: String) async throws -> RequestStatus
     /// Cancels a pending request.
     func cancel(request id: String) async throws
+    /// Microsoft's description of a role (a PIM group's own description: `scope` is the group id). Nil: this source
+    /// cannot tell.
+    func roleDescription(roleDefinitionId: String, scope: String) async throws -> RoleDescriptionInfo?
+}
+
+public extension PIMSource {
+    func roleDescription(roleDefinitionId: String, scope: String) async throws -> RoleDescriptionInfo? { nil }
 }
 
 enum PIMDates {

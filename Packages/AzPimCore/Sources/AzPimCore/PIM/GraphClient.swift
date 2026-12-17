@@ -20,11 +20,13 @@ public struct EntraRoleClient: PIMSource {
                   seen.insert(scheduleId).inserted,
                   let roleDefinitionId = item["roleDefinitionId"] as? String else { return nil }
             let scope = item["directoryScopeId"] as? String ?? "/"
-            let name = (item["roleDefinition"] as? [String: Any])?["displayName"] as? String
+            let definition = item["roleDefinition"] as? [String: Any]
+            let name = definition?["displayName"] as? String
             return RemoteEligibility(id: scheduleId, source: .entraRole, roleDefinitionId: roleDefinitionId,
                                      roleName: name ?? RoleMerge.fallbackEntraName,
                                      scope: scope, scopeName: scope == "/" ? "Directory" : scope, scopeType: "directory",
-                                     memberType: ARMClient.memberType(item["memberType"]))
+                                     memberType: ARMClient.memberType(item["memberType"]),
+                                     roleDescription: definition.flatMap(RoleDescriptionParser.graph))
         }
     }
 
@@ -35,13 +37,15 @@ public struct EntraRoleClient: PIMSource {
         return items.compactMap { item -> RemoteAssignment? in
             guard let id = item["id"] as? String, let roleDefinitionId = item["roleDefinitionId"] as? String else { return nil }
             let scope = item["directoryScopeId"] as? String ?? "/"
-            let name = (item["roleDefinition"] as? [String: Any])?["displayName"] as? String
+            let definition = item["roleDefinition"] as? [String: Any]
+            let name = definition?["displayName"] as? String
             return RemoteAssignment(id: id, source: .entraRole, roleDefinitionId: roleDefinitionId,
                                     roleName: name ?? RoleMerge.fallbackEntraName,
                                     scope: scope, scopeName: scope == "/" ? "Directory" : scope,
                                     type: (item["assignmentType"] as? String) == "Activated" ? .activated : .assigned,
                                     startAt: PIMDates.parse(item["startDateTime"]) ?? .now,
-                                    endAt: PIMDates.parse(item["endDateTime"]), linkedEligibilityId: nil)
+                                    endAt: PIMDates.parse(item["endDateTime"]), linkedEligibilityId: nil,
+                                    roleDescription: definition.flatMap(RoleDescriptionParser.graph))
         }
     }
 
@@ -62,6 +66,12 @@ public struct EntraRoleClient: PIMSource {
     public func deactivate(_ eligibility: RemoteEligibility, principalId: String) async throws -> RequestOutcome {
         try await GraphURL.outcome(client.json("POST", GraphURL.make("/roleManagement/directory/roleAssignmentScheduleRequests"),
                                                body: request(eligibility, principalId: principalId, action: "selfDeactivate")))
+    }
+
+    /// The role definition's description (the eligibility answer usually carries it already, see `eligibilities()`).
+    public func roleDescription(roleDefinitionId: String, scope: String) async throws -> RoleDescriptionInfo? {
+        let path = "/roleManagement/directory/roleDefinitions/\(BuiltInRoles.definitionId(roleDefinitionId))"
+        return try await RoleDescriptionParser.graph(client.json("GET", GraphURL.make(path, select: "description")))
     }
 
     private func request(_ eligibility: RemoteEligibility, principalId: String, action: String) -> [String: Any] {
@@ -89,10 +99,12 @@ public struct PIMGroupClient: PIMSource {
                   seen.insert(scheduleId).inserted,
                   let groupId = item["groupId"] as? String else { return nil }
             let access = item["accessId"] as? String ?? "member"
-            let groupName = (item["group"] as? [String: Any])?["displayName"] as? String ?? groupId
+            let group = item["group"] as? [String: Any]
+            let groupName = group?["displayName"] as? String ?? groupId
             return RemoteEligibility(id: scheduleId, source: .pimGroup, roleDefinitionId: access,
                                      roleName: access == "owner" ? "Owner" : "Member", scope: groupId,
-                                     scopeName: groupName, scopeType: "group", memberType: ARMClient.memberType(item["memberType"]))
+                                     scopeName: groupName, scopeType: "group", memberType: ARMClient.memberType(item["memberType"]),
+                                     roleDescription: group.flatMap(RoleDescriptionParser.graph))
         }
     }
 
@@ -108,7 +120,8 @@ public struct PIMGroupClient: PIMSource {
                                     scopeName: (item["group"] as? [String: Any])?["displayName"] as? String ?? groupId,
                                     type: (item["assignmentType"] as? String) == "Activated" ? .activated : .assigned,
                                     startAt: PIMDates.parse(item["startDateTime"]) ?? .now,
-                                    endAt: PIMDates.parse(item["endDateTime"]), linkedEligibilityId: nil)
+                                    endAt: PIMDates.parse(item["endDateTime"]), linkedEligibilityId: nil,
+                                    roleDescription: (item["group"] as? [String: Any]).flatMap(RoleDescriptionParser.graph))
         }
     }
 
@@ -133,15 +146,22 @@ public struct PIMGroupClient: PIMSource {
             body: request(eligibility, principalId: principalId, action: "selfDeactivate")))
     }
 
+    /// The group's description (`scope`: the group id). Reading a group may need a scope the app was not granted: the
+    /// caller treats an error as no description.
+    public func roleDescription(roleDefinitionId: String, scope: String) async throws -> RoleDescriptionInfo? {
+        try await RoleDescriptionParser.graph(client.json("GET", GraphURL.make("/groups/\(scope)", select: "description")))
+    }
+
     private func request(_ eligibility: RemoteEligibility, principalId: String, action: String) -> [String: Any] {
         ["action": action, "principalId": principalId, "groupId": eligibility.scope, "accessId": eligibility.roleDefinitionId]
     }
 }
 
 enum GraphURL {
-    static func make(_ path: String, expand: String? = nil, filter: String? = nil) -> URL {
+    static func make(_ path: String, expand: String? = nil, filter: String? = nil, select: String? = nil) -> URL {
         var components = URLComponents(string: EntraRoleClient.base + path)!
         var query: [URLQueryItem] = []
+        if let select { query.append(URLQueryItem(name: "$select", value: select)) }
         if let expand { query.append(URLQueryItem(name: "$expand", value: expand)) }
         if let filter { query.append(URLQueryItem(name: "$filter", value: filter)) }
         if !query.isEmpty { components.queryItems = query }

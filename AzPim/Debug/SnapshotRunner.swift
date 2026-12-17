@@ -36,6 +36,7 @@ enum SnapshotRunner {
         store.snapshotFrozen = true   // a window becoming key must not refresh the fixtures
         store.durationMemory = .inMemory()   // never the user's preferences
         store.ticketMemory = .inMemory()
+        store.descriptions = RoleDescriptions(url: nil)   // never the user's description cache
         store.snapshotRefreshed(at: frozenRefresh)   // "Updated 09:41" in every render
         return Env(container: demo, accounts: accounts, store: store)
     }
@@ -61,6 +62,7 @@ enum SnapshotRunner {
         store.snapshotFrozen = true
         store.durationMemory = .inMemory()   // never the user's preferences
         store.ticketMemory = .inMemory()
+        store.descriptions = RoleDescriptions(url: nil)   // never the user's description cache
         return Env(container: memory, accounts: accounts, store: store)
     }
 

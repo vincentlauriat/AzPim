@@ -208,6 +208,7 @@ private struct RoleDetail: View {
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .card()
+                if let explanation = store.explanation(for: row) { about(explanation) }
                 if let role = row.role {
                     policy(role)
                     actions(role)
@@ -228,12 +229,28 @@ private struct RoleDetail: View {
         }
         .task(id: row.id) {
             if let role = row.role { await store.ensurePolicy(for: role) }
+            await store.ensureDescription(for: row)
         }
         .sheet(isPresented: $activating) {
             if let role = row.role {
                 ActivationSheet(role: role, fromPanel: false) { activating = false }.frame(width: 360)
             }
         }
+    }
+
+    /// What the role does: curated, Microsoft's (captioned when in English in another language), or the group's.
+    private func about(_ explanation: RoleExplanation) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            SectionLabel(text: String(localized: "About this role"))
+            Text(explanation.text).font(.callout).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+            if explanation.origin == .microsoftEnglish {
+                Text("Microsoft's description (in English)").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
     }
 
     @ViewBuilder private func policy(_ role: EligibleRole) -> some View {
