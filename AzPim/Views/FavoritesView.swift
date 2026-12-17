@@ -32,14 +32,15 @@ struct FavoritesView: View {
             .onDeleteCommand { confirmingDelete = favorites.first { $0.id == selection } }
             .safeAreaInset(edge: .bottom) {
                 HStack(spacing: 0) {
-                    Button(action: add) { Label("New favorite", systemImage: "plus").labelStyle(.iconOnly) }.help("New favorite")
+                    Button(action: add) { Label("New activation group", systemImage: "plus").labelStyle(.iconOnly) }
+                        .help("New activation group")
                     Button {
                         confirmingDelete = favorites.first { $0.id == selection }
                     } label: {
-                        Label("Delete favorite", systemImage: "minus").labelStyle(.iconOnly)
+                        Label("Delete activation group", systemImage: "minus").labelStyle(.iconOnly)
                     }
                     .disabled(selection == nil)
-                    .help("Delete favorite")
+                    .help("Delete activation group")
                     Spacer()
                 }
                 .buttonStyle(.borderless)
@@ -51,8 +52,8 @@ struct FavoritesView: View {
                     FavoriteEditor(favorite: favorite, others: favorites.filter { $0.id != favorite.id }.map(\.name))
                         .id(favorite.id)
                 } else {
-                    ContentUnavailableView("No favorite selected", systemImage: "star",
-                                           description: Text("A favorite activates several roles in one click."))
+                    ContentUnavailableView("No activation group selected", systemImage: "star",
+                                           description: Text("An activation group activates several roles in one click."))
                 }
             }
             .frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
@@ -67,7 +68,7 @@ struct FavoritesView: View {
                 confirmingDelete = nil
             }
         }
-        .navigationTitle("Favorites")
+        .navigationTitle("Activation groups")
         .onAppear { if selection == nil { selection = initialSelection } }
     }
 
@@ -83,6 +84,8 @@ struct FavoritesView: View {
 private struct FavoriteEditor: View {
     @Environment(RoleStore.self) private var store
     @Query(sort: \EligibleRole.roleName) private var roles: [EligibleRole]
+    /// Read so the editor follows activations and deactivations (Deactivate activation group's state).
+    @Query private var assignments: [ActiveAssignment]
     @Bindable var favorite: Favorite
     let others: [String]
     @State private var name = ""
@@ -91,6 +94,8 @@ private struct FavoriteEditor: View {
     @State private var asking: FavoriteRunRequest?
     /// The roles and policies are being read before the run or the grouped sheet.
     @State private var checking = false
+    /// Deactivate activation group's question: the activations it lists, run exactly as shown.
+    @State private var deactivating: RoleStore.FavoriteDeactivation?
 
     var body: some View {
         Form {
@@ -128,6 +133,7 @@ private struct FavoriteEditor: View {
                     Button("Run now") { Task { await runNow() } }
                         .disabled(favorite.items.isEmpty || store.runningFavorites.contains(favorite.id) || checking
                                   || store.isOffline)
+                    deactivateButton
                     if store.runningFavorites.contains(favorite.id) || checking { ProgressView().controlSize(.small) }
                     if let toast = store.favoriteToast, toast.favoriteId == favorite.id {
                         Text(toast.text).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
@@ -139,8 +145,29 @@ private struct FavoriteEditor: View {
         .sheet(item: $asking) { request in
             FavoriteActivationSheet(request: request, fromPanel: false) { asking = nil }.frame(width: 380)
         }
+        .confirmationDialog(RoleStore.favoriteDeactivationTitle(favorite),
+                            isPresented: Binding(get: { deactivating != nil }, set: { if !$0 { deactivating = nil } }),
+                            presenting: deactivating) { selection in
+            Button("Deactivate", role: .destructive) { deactivate(selection) }
+        } message: { selection in
+            Text(RoleStore.favoriteDeactivationMessage(selection))
+        }
         .onAppear { name = favorite.name }
         .onDisappear(perform: rename)
+    }
+
+    /// Enabled while a role of the group is active (one activated less than 5 minutes ago too: the question says why
+    /// it is skipped).
+    private var deactivateButton: some View {
+        let selection = store.favoriteDeactivation(favorite, now: store.now)
+        return Button("Deactivate activation group", role: .destructive) { deactivating = selection }
+            .disabled(selection.isEmpty || store.runningFavorites.contains(favorite.id) || checking || store.isOffline)
+            .help(selection.isEmpty ? "No role of this activation group is active." : "Deactivate activation group")
+    }
+
+    /// Deactivates what the question listed; the summary goes to the group's toast and to VoiceOver.
+    private func deactivate(_ selection: RoleStore.FavoriteDeactivation) {
+        Task { VoiceOverAnnouncer.post(await store.deactivateFavorite(favorite, confirmed: selection)) }
     }
 
     @ViewBuilder private func itemRow(item: FavoriteItem) -> some View {
@@ -157,10 +184,10 @@ private struct FavoriteEditor: View {
                 Button {
                     store.removeItem(item.eligibleRoleId, from: favorite)
                 } label: {
-                    Label("Remove from favorite", systemImage: "minus.circle").labelStyle(.iconOnly)
+                    Label("Remove from activation group", systemImage: "minus.circle").labelStyle(.iconOnly)
                 }
                 .buttonStyle(.borderless)
-                .help("Remove from favorite")
+                .help("Remove from activation group")
             }
             DurationPicker(minutes: durationBinding(item.eligibleRoleId, policyMax: role?.maxDuration),
                            policyMax: role?.maxDuration)
@@ -168,7 +195,7 @@ private struct FavoriteEditor: View {
                       prompt: Text(role?.lastJustification ?? String(localized: "Uses the last justification of this role")))
                 .font(.callout)
             if role?.requiresTicket == true {
-                Text("Asks for the ticket when the favorite runs.").font(.caption).foregroundStyle(Theme.warning)
+                Text("Asks for the ticket when the activation group runs.").font(.caption).foregroundStyle(Theme.warning)
             }
         }
         .padding(.vertical, 2)

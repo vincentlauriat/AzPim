@@ -61,8 +61,8 @@ struct FavoritesWidget: Widget {
             }
             .containerBackground(for: .widget) { Color(uiColor: .systemBackground) }
         }
-        .configurationDisplayName("Favorites")
-        .description("Open a favorite's confirmation in AzPim.")
+        .configurationDisplayName("Activation groups")
+        .description("Open an activation group's confirmation in AzPim.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

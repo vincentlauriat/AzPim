@@ -18,7 +18,7 @@ struct AddToFavoriteMenu: View {
             .disabled(favorite.items.contains { $0.eligibleRoleId == role.id })
         }
         if !favorites.isEmpty { Divider() }
-        Button("New favorite with this role") {
+        Button("New activation group with this role") {
             let favorite = store.newFavorite(with: role, among: favorites)
             onAdded?(favorite)
         }

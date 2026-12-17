@@ -12,7 +12,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         switch self {
         case .roles: String(localized: "Roles")
         case .history: String(localized: "History")
-        case .favorites: String(localized: "Favorites")
+        case .favorites: String(localized: "Activation groups")
         }
     }
 

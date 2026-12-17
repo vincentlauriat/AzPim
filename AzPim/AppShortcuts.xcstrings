@@ -26,6 +26,18 @@
         }
       }
     },
+    "Deactivate an activation group with ${applicationName}" : {
+      "localizations" : {
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Désactiver un groupe d’activation avec ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
     "List active roles in ${applicationName}" : {
       "localizations" : {
         "fr" : {
@@ -39,12 +51,13 @@
         }
       }
     },
-    "Run a favorite with ${applicationName}" : {
+    "Run an activation group with ${applicationName}" : {
       "localizations" : {
         "fr" : {
           "stringSet" : {
             "state" : "translated",
             "values" : [
+              "Lancer un groupe d’activation avec ${applicationName}",
               "Lancer un favori avec ${applicationName}",
               "Lancer un favori ${applicationName}"
             ]

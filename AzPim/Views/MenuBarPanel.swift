@@ -218,7 +218,7 @@ struct MenuBarPanel: View {
     // MARK: Cards
 
     private var favoritesCard: some View {
-        DisclosureCard(title: String(localized: "Favorites"), icon: "star.fill", iconColor: Theme.violet,
+        DisclosureCard(title: String(localized: "Activation groups"), icon: "star.fill", iconColor: Theme.violet,
                        count: favorites.count, expanded: $showFavorites) {
             FavoriteChips(favorites: favorites) { askingFavorite = $0 }
         }

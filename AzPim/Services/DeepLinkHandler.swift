@@ -60,7 +60,8 @@ enum DeepLinkHandler {
             // The name comes from the link: shown short and quoted, never as instructions. A dialog, not a
             // notification: any local process can open links, and must not post notifications through AzPim.
             let shown = name.count > 40 ? String(name.prefix(40)) + "…" : name
-            alert(String(localized: "No favorite named “\(shown)”."), info: String(localized: "Create it in AzPim › Favorites."))
+            alert(String(localized: "No activation group named “\(shown)”."),
+                  info: String(localized: "Create it in AzPim › Activation groups."))
             return
         }
         // Everything the request will send: account, tenant, duration and justification of each role; the run sends

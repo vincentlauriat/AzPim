@@ -32,21 +32,21 @@ Activate from your phone, work on your PC: the activation happens in Microsoft's
 ONE PLACE FOR ALL YOUR ELIGIBLE ROLES
 • Microsoft Entra roles, Azure resource roles and PIM for Groups, side by side
 • Each role's policy is respected: maximum duration, justification, ticket, MFA, approval
-• Favorites activate several roles at once, each with its own duration
-• Favorites sync with AzPim for Mac through your own iCloud
+• Activation groups activate several roles at once, each with its own duration, and deactivate them in one action
+• Activation groups sync with AzPim for Mac through your own iCloud
 
 YOUR IPHONE IS THE TIMER
 • A countdown dial for every active role
 • Live Activity on the Lock Screen and in the Dynamic Island
 • Home Screen and Lock Screen widgets
 • A notification before a role expires, with Extend
-• Control Center control to run a favorite (iOS 18)
+• Control Center control to run an activation group (iOS 18)
 
 PRIVATE BY DESIGN
 • No server, no account to create, no analytics, no tracking
 • You sign in with your own Microsoft work or school account, through Microsoft Authenticator when it is installed
 • Tokens stay in this iPhone's Keychain and only go to Microsoft
-• Favorites sync through your own iCloud account, never through our servers (there are none); turn it off in Settings
+• Activation groups sync through your own iCloud account, never through our servers (there are none); turn it off in Settings
 • AzPim only does what your own PIM rights allow; Microsoft enforces every policy
 
 TRY IT WITHOUT A TENANT
@@ -78,21 +78,21 @@ Activez sur votre téléphone, travaillez sur votre PC : l’activation a lieu d
 TOUS VOS RÔLES ACTIVABLES AU MÊME ENDROIT
 • Rôles Microsoft Entra, rôles de ressources Azure et PIM pour les groupes, côte à côte
 • La politique de chaque rôle est respectée : durée maximale, justification, ticket, MFA, approbation
-• Les favoris activent plusieurs rôles d’un coup, chacun avec sa durée
-• Les favoris se synchronisent avec AzPim pour Mac via votre propre iCloud
+• Les groupes d’activation activent plusieurs rôles d’un coup, chacun avec sa durée, et les désactivent en une seule action
+• Les groupes d’activation se synchronisent avec AzPim pour Mac via votre propre iCloud
 
 VOTRE IPHONE TIENT LE TEMPS
 • Un cadran à rebours pour chaque rôle actif
 • Activité en direct sur l’écran verrouillé et dans la Dynamic Island
 • Widgets pour l’écran d’accueil et l’écran verrouillé
 • Une notification avant l’expiration d’un rôle, avec Prolonger
-• Commande du Centre de contrôle pour lancer un favori (iOS 18)
+• Commande du Centre de contrôle pour lancer un groupe d’activation (iOS 18)
 
 CONFIDENTIEL PAR CONCEPTION
 • Aucun serveur, aucun compte à créer, aucune statistique, aucun pistage
 • Vous vous connectez avec votre propre compte Microsoft professionnel ou scolaire, via Microsoft Authenticator s’il est installé
 • Les jetons restent dans le trousseau de cet iPhone et ne partent que vers Microsoft
-• Les favoris se synchronisent via votre propre compte iCloud, jamais via nos serveurs (il n’y en a pas) ; désactivable dans les Réglages
+• Les groupes d’activation se synchronisent via votre propre compte iCloud, jamais via nos serveurs (il n’y en a pas) ; désactivable dans les Réglages
 • AzPim ne fait que ce que vos droits PIM permettent ; Microsoft applique chaque politique
 
 ESSAYEZ SANS TENANT
@@ -112,7 +112,7 @@ AzPim activates Microsoft Entra Privileged Identity Management (PIM) roles. Usin
 To review the full app without an account, tap "Try the demo" on the welcome screen. The demo runs entirely on the device on fictional data (Contoso): nothing is sent to Microsoft and nothing is kept. A "Demo · fictional data" strip stays at the bottom of every screen. You can:
 1. Activate an eligible role (e.g. Global Reader): choose a duration, enter a justification, tap Activate; after about 2 seconds the role is active with a countdown.
 2. Extend or Deactivate any role that was already active when the demo started (Reader, Contributor, License Administrator, the SQL admins group).
-3. Open History, Favorites (star) and Settings.
+3. Open History, Activation groups (star) and Settings.
 4. Leave with Settings › Exit demo.
 
 Note: like Microsoft Azure itself, AzPim refuses to deactivate or extend a role within 5 minutes of its activation (the card says so). This is Azure's rule, reproduced faithfully in the demo; use the roles that were already active to try Extend and Deactivate right away.
@@ -128,6 +128,6 @@ The developer collects nothing: no server, no analytics, no tracking. But Micros
 - Option A (conservative, matches MSAL's manifest): declare "Data Linked to You" — Contact Info: Name, Email Address; Identifiers: User ID, Device ID; Diagnostics: Other Diagnostic Data — purpose App Functionality; Tracking: No.
 - Option B: "Data Not Collected", arguing the data only goes to the user's organization's identity provider in real time to sign in, and neither the developer nor a partner can access it.
 
-Favorites sync (2.1): favorites, with their justifications, are stored in the user's own iCloud key-value storage. Data the user keeps in their private iCloud is not collected by the developer (Apple's App Privacy definition: collected = transmitted off the device in a way the developer or its partners can access): the labels do not change. The privacy policy says where favorites go.
+Activation groups sync (2.1): activation groups, with their justifications, are stored in the user's own iCloud key-value storage. Data the user keeps in their private iCloud is not collected by the developer (Apple's App Privacy definition: collected = transmitted off the device in a way the developer or its partners can access): the labels do not change. The privacy policy says where activation groups go.
 
 Recommendation: Option A. It matches the bundled SDK's own manifest, which Apple's review tooling compares against, and states in the privacy policy that the developer itself receives nothing.

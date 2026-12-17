@@ -259,13 +259,13 @@ struct FavoritesWidgetView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Image(systemName: "star").font(.title2).foregroundStyle(Theme.violet).accessibilityHidden(true)
                 Spacer(minLength: 0)
-                Text("No favorites").font(.headline)
-                Text("Create favorites in AzPim.").font(.caption).foregroundStyle(.secondary)
+                Text("No activation groups").font(.headline)
+                Text("Create activation groups in AzPim.").font(.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         } else if family == .systemMedium {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Favorites").font(.caption.weight(.semibold)).foregroundStyle(Theme.slate)
+                Text("Activation groups").font(.caption.weight(.semibold)).foregroundStyle(Theme.slate)
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                     ForEach(favorites.prefix(Self.shownInMedium)) { favorite in
                         Link(destination: WidgetSnapshot.favoriteURL(favorite.id) ?? Self.appURL) {
@@ -283,7 +283,7 @@ struct FavoritesWidgetView: View {
                 Text(first.name).font(.headline).lineLimit(2).minimumScaleFactor(0.8)
                 Text("\(first.roleCount) roles").font(.caption).foregroundStyle(.secondary)
                 if favorites.count > 1 {
-                    Text("+\(favorites.count - 1) favorites").font(.caption).foregroundStyle(Theme.slate)
+                    Text("+\(favorites.count - 1) activation groups").font(.caption).foregroundStyle(Theme.slate)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

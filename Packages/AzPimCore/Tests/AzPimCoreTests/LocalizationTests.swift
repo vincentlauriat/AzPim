@@ -23,6 +23,14 @@ struct LocalizationTests {
                 == "1 active · next expiry in 42m · 1 pending")
     }
 
+    /// A synced activation group received without a name gets this one, in the app's language.
+    @MainActor @Test func unnamedActivationGroup() {
+        #expect(L10n.string("Activation group", locale: french) == "Groupe d’activation")
+        #expect(L10n.string("Activation group", locale: english) == "Activation group")
+        let name = FavoriteSyncEngine.name("  ", taken: [])
+        #expect(name == L10n.string("Activation group", locale: nil))
+    }
+
     @Test func spokenPendingPlurals() {
         #expect(MenuBarBadge(activeCount: 0, pendingCount: 1).spokenPending(locale: french) == "1 demande en attente d’approbation")
         #expect(MenuBarBadge(activeCount: 0, pendingCount: 3).spokenPending(locale: french) == "3 demandes en attente d’approbation")

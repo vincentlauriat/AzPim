@@ -18,15 +18,15 @@ struct FavoritesScreen: View {
             Group {
                 if favorites.isEmpty {
                     ContentUnavailableView {
-                        Label("No Favorites", systemImage: "star")
+                        Label("No Activation Groups", systemImage: "star")
                     } description: {
-                        Text("Open a role, then tap Add to favorite. A favorite activates several roles in one tap.")
+                        Text("Open a role, then tap Add to activation group. An activation group activates several roles in one tap.")
                     }
                 } else {
                     list
                 }
             }
-            .navigationTitle("Favorites")
+            .navigationTitle("Activation groups")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: UUID.self) { id in FavoriteDetailScreen(favoriteId: id) }
             .toolbar {
@@ -64,7 +64,7 @@ struct FavoritesScreen: View {
                     if let index = offsets.first { delete(favorites[index]) }
                 }
             } footer: {
-                Text("Tap a favorite on the panel to activate its roles. Favorites stay on this iPhone.")
+                Text("Tap an activation group on the panel to activate its roles. Touch and hold it to deactivate them.")
             }
         }
         .listStyle(.insetGrouped)
@@ -110,10 +110,13 @@ struct FavoriteDetailScreen: View {
     @Environment(MobileNavigation.self) private var navigation
     @Query(sort: Favorite.displayOrder) private var favorites: [Favorite]
     @Query(sort: \EligibleRole.roleName) private var roles: [EligibleRole]
+    /// Read so the screen follows activations and deactivations (Deactivate activation group's state).
+    @Query private var assignments: [ActiveAssignment]
     let favoriteId: UUID
     @State private var name = ""
     @State private var nameError: String?
     @State private var confirmingDelete = false
+    @State private var deactivating: FavoriteDeactivationQuestion?
     @FocusState private var nameFocused: Bool
 
     var body: some View {
@@ -121,8 +124,9 @@ struct FavoriteDetailScreen: View {
             List {
                 nameSection(favorite)
                 rolesSection(favorite)
+                deactivateSection(favorite)
                 Section {
-                    Button("Delete favorite", role: .destructive) {
+                    Button("Delete activation group", role: .destructive) {
                         if favorite.items.isEmpty { delete(favorite) } else { confirmingDelete = true }
                     }
                 }
@@ -132,6 +136,7 @@ struct FavoriteDetailScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { name = favorite.name }
             .onDisappear { rename(favorite) }
+            .favoriteDeactivationDialog($deactivating)
             .confirmationDialog(String(localized: "Delete “\(favorite.name)”?"), isPresented: $confirmingDelete,
                                 titleVisibility: .visible) {
                 Button("Delete", role: .destructive) { delete(favorite) }
@@ -139,7 +144,7 @@ struct FavoriteDetailScreen: View {
                 Text("\(favorite.items.count) roles")
             }
         } else {
-            ContentUnavailableView("No favorite selected", systemImage: "star")
+            ContentUnavailableView("No activation group selected", systemImage: "star")
         }
     }
 
@@ -169,7 +174,26 @@ struct FavoriteDetailScreen: View {
             if favorite.items.isEmpty {
                 Text("Add at least one role.")
             } else {
-                Text("Add roles from a role's detail. Each duration is capped by the role's policy when the favorite runs.")
+                Text("Add roles from a role's detail. Each duration is capped by the role's policy when the activation group runs.")
+            }
+        }
+    }
+
+    /// Deactivate activation group: enabled while a role of the group is active; the last run or deactivation result
+    /// below.
+    private func deactivateSection(_ favorite: Favorite) -> some View {
+        let selection = store.favoriteDeactivation(favorite, now: store.now)
+        return Section {
+            Button("Deactivate activation group", role: .destructive) {
+                deactivating = FavoriteDeactivationQuestion(favorite: favorite, selection: selection)
+            }
+            .disabled(!store.canDeactivate(favorite, selection))
+            if let toast = store.favoriteToast, toast.favoriteId == favorite.id {
+                Text(toast.text).font(.footnote).foregroundStyle(.secondary)
+            }
+        } footer: {
+            if selection.isEmpty {
+                Text("No role of this activation group is active.")
             }
         }
     }
@@ -218,18 +242,18 @@ private struct FavoriteItemRow: View {
                                             set: { store.setDuration(minutes: $0, roleId: item.eligibleRoleId, in: favorite) }),
                            policyMax: role?.maxDuration)
             if role?.requiresTicket == true {
-                Text("Asks for the ticket when the favorite runs.").font(.footnote).foregroundStyle(Theme.warning)
+                Text("Asks for the ticket when the activation group runs.").font(.footnote).foregroundStyle(Theme.warning)
             }
         }
         .padding(.vertical, 4)
         .swipeActions {
-            Button(role: .destructive) { remove() } label: { Label("Remove from favorite", systemImage: "minus.circle") }
+            Button(role: .destructive) { remove() } label: { Label("Remove from activation group", systemImage: "minus.circle") }
         }
-        .accessibilityAction(named: Text("Remove from favorite")) { remove() }
+        .accessibilityAction(named: Text("Remove from activation group")) { remove() }
     }
 
     private func remove() {
         store.removeItem(item.eligibleRoleId, from: favorite)
-        VoiceOverAnnouncer.post(String(localized: "Removed from favorite"))
+        VoiceOverAnnouncer.post(String(localized: "Removed from activation group"))
     }
 }

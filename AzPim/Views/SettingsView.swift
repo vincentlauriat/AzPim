@@ -107,11 +107,11 @@ struct FavoriteSyncSettings: View {
     var body: some View {
         Section("iCloud") {
             VStack(alignment: .leading, spacing: 2) {
-                Toggle("Sync favorites with iCloud", isOn: Binding(get: { sync.status != .off && sync.status != .unavailable },
+                Toggle("Sync activation groups with iCloud", isOn: Binding(get: { sync.status != .off && sync.status != .unavailable },
                                                                    set: { sync.setEnabled($0) }))
                     .disabled(sync.status == .unavailable)
                 Text("""
-                    Your favorites, with their roles, durations and justifications, are kept in your own iCloud account \
+                    Your activation groups, with their roles, durations and justifications, are kept in your own iCloud account \
                     and shared with AzPim on your other devices. A change may take a minute or two to arrive.
                     """)
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

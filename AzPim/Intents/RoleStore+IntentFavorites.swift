@@ -22,7 +22,7 @@ extension RoleStore {
         try await intentReady()
         let favorites = (try? context.fetch(FetchDescriptor<Favorite>())) ?? []
         guard let favorite = favorites.first(where: { $0.id == request.id }) else {
-            throw IntentFailure(message: String(localized: "This favorite no longer exists."))
+            throw IntentFailure(message: String(localized: "This activation group no longer exists."))
         }
         if isOffline { throw IntentFailure(message: ActivationBlock.offline.message) }
         // Background policy reads: no sign-in window opens before the confirmation (such a role shows « unreadable policy »).

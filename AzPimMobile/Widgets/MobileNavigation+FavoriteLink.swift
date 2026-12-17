@@ -23,7 +23,7 @@ extension MobileNavigation {
     }
 
     private var isPresentingSheet: Bool {
-        activating != nil || askingFavorite != nil || choosingFavorite || deactivating != nil || showSettings || showHistory
-            || showFavorites
+        activating != nil || askingFavorite != nil || choosingFavorite || deactivating != nil || deactivatingFavorite != nil || showSettings
+            || showHistory || showFavorites
     }
 }

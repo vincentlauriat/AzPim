@@ -14,6 +14,7 @@
 ", %lld pending approval" = ", %lld en attente d’approbation";
 "A request for this role is already in progress." = "Une demande pour ce rôle est déjà en cours.";
 "A request for this role is already waiting for approval or confirmation. Cancel it in History to send another." = "Une demande pour ce rôle attend déjà une approbation ou une confirmation. Annulez-la dans Historique pour en envoyer une autre.";
+"Activation group" = "Groupe d’activation";
 "Admin consent required in this tenant." = "Consentement administrateur requis dans ce locataire.";
 "Already active · ⇧↩ Extend · ⌫ Deactivate" = "Déjà actif · ⇧↩ Prolonger · ⌫ Désactiver";
 "Already used: %@" = "Déjà utilisé : %@";

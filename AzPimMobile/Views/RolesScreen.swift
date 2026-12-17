@@ -142,7 +142,8 @@ struct RolesScreen: View {
     // MARK: Favorites
 
     private var favoritesSection: some View {
-        Section {
+        let selections = store.favoriteDeactivations(favorites, now: store.now)
+        return Section {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(favorites) { favorite in
@@ -151,6 +152,20 @@ struct RolesScreen: View {
                             Task { await start(favorite) }
                         }
                         .disabled(favorite.items.isEmpty || runningFavorite != nil || store.isOffline)
+                        .contextMenu {
+                            Button(role: .destructive) { askToDeactivate(favorite, selections[favorite.id]) } label: {
+                                Label("Deactivate activation group", systemImage: "stop.circle")
+                            }
+                            .disabled(!store.canDeactivate(favorite, selections[favorite.id]) || runningFavorite != nil)
+                        }
+                        .accessibilityAction(named: "Deactivate activation group") {
+                            if store.canDeactivate(favorite, selections[favorite.id]) && runningFavorite == nil {
+                                askToDeactivate(favorite, selections[favorite.id])
+                            } else {
+                                VoiceOverAnnouncer.post(store.isOffline ? ActivationBlock.offline.message
+                                                        : String(localized: "No role of this activation group is active."))
+                            }
+                        }
                     }
                 }
                 .padding(.vertical, 2)
@@ -160,21 +175,27 @@ struct RolesScreen: View {
             .listRowSeparator(.hidden)
             .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
             if let toast = store.favoriteToast {
-                let name = favorites.first { $0.id == toast.favoriteId }?.name ?? String(localized: "Favorite")
+                let name = favorites.first { $0.id == toast.favoriteId }?.name ?? String(localized: "Activation group")
                 Text("\(name): \(toast.text)").font(.footnote).foregroundStyle(.secondary)
             }
         } header: {
             HStack {
-                Text("Favorites")
+                Text("Activation groups")
                 Spacer()
                 Button { navigation.showFavorites = true } label: {
                     Text("Edit").frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .font(.subheadline)
                 .textCase(nil)
-                .accessibilityLabel("Edit Favorites")
+                .accessibilityLabel("Edit activation groups")
             }
         }
+    }
+
+    /// Deactivate activation group's question, with the selection shown (run exactly as confirmed).
+    private func askToDeactivate(_ favorite: Favorite, _ selection: RoleStore.FavoriteDeactivation?) {
+        guard let selection else { return }
+        navigation.deactivatingFavorite = FavoriteDeactivationQuestion(favorite: favorite, selection: selection)
     }
 
     /// Runs the favorite at once, or opens the grouped sheet when a role needs a justification or a ticket.
@@ -233,7 +254,7 @@ struct MobileToolbar: ToolbarContent {
                 Label("History", systemImage: waiting.isEmpty ? "clock.arrow.circlepath" : "clock.badge.exclamationmark")
             }
             .accessibilityValue(waiting.isEmpty ? "" : String(localized: "\(waiting.count) pending approval"))
-            Button { navigation.showFavorites = true } label: { Label("Favorites", systemImage: "star") }
+            Button { navigation.showFavorites = true } label: { Label("Activation groups", systemImage: "star") }
             Button { navigation.showSettings = true } label: { Label("Settings", systemImage: "gearshape") }
         }
         ToolbarItem(placement: .topBarLeading) {

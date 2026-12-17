@@ -123,7 +123,7 @@ struct MobileSettingsView: View {
     /// Favorites sync with iCloud (on by default); hidden in the demo, which never syncs.
     private func favoriteSyncSection(_ sync: FavoriteSyncEngine) -> some View {
         Section {
-            Toggle("Sync favorites with iCloud", isOn: Binding(get: { sync.status != .off && sync.status != .unavailable },
+            Toggle("Sync activation groups with iCloud", isOn: Binding(get: { sync.status != .off && sync.status != .unavailable },
                                                                set: { sync.setEnabled($0) }))
                 .disabled(sync.status == .unavailable)
             if let message = RoleStore.favoriteSyncMessage(sync.status) {
@@ -131,7 +131,7 @@ struct MobileSettingsView: View {
             }
         } footer: {
             Text("""
-                Your favorites, with their roles, durations and justifications, are kept in your own iCloud account \
+                Your activation groups, with their roles, durations and justifications, are kept in your own iCloud account \
                 and shared with AzPim on your other devices. A change may take a minute or two to arrive.
                 """)
         }

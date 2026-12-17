@@ -55,13 +55,13 @@ struct ActivateRoleIntent: AppIntent {
 }
 
 struct RunFavoriteIntent: AppIntent {
-    static let title: LocalizedStringResource = "Run Favorite"
+    static let title: LocalizedStringResource = "Run Activation Group"
     static let description = IntentDescription("""
-        Activates every role of an AzPim favorite after you confirm what each one will send. \
+        Activates every role of an AzPim activation group after you confirm what each one will send. \
         Asks for a justification or a ticket when a role's policy requires one.
         """)
 
-    @Parameter(title: "Favorite")
+    @Parameter(title: "Activation group")
     var favorite: FavoriteEntity
 
     @Parameter(title: "Justification", description: "Replaces the justification of every role.")
@@ -94,6 +94,32 @@ struct RunFavoriteIntent: AppIntent {
             request, allowed: RoleStore.intentActivationAllowed,
             ask: { try await IntentSupport.ask($0, justification: $justification, system: $ticketSystem, ticket: $ticket) },
             confirm: { try await IntentSupport.confirm(self, $0, on: $favorite, showing: favorite) })
+    }
+}
+
+struct DeactivateFavoriteIntent: AppIntent {
+    static let title: LocalizedStringResource = "Deactivate Activation Group"
+    static let description = IntentDescription("""
+        Deactivates the roles of an AzPim activation group that are active now, after you confirm the list. \
+        Permanent assignments are not changed.
+        """)
+
+    @Parameter(title: "Activation group")
+    var favorite: FavoriteEntity
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Deactivate \(\.$favorite)")
+    }
+
+    func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        let text = try await run()
+        return .result(value: text, dialog: IntentSupport.dialog(text))
+    }
+
+    @MainActor
+    private func run() async throws -> String {
+        try await IntentSupport.store().intentDeactivateFavorite(
+            id: favorite.id, confirm: { try await IntentSupport.confirm(self, $0, on: $favorite, showing: favorite) })
     }
 }
 
@@ -151,9 +177,14 @@ struct AzPimShortcuts: AppShortcutsProvider {
         AppShortcut(intent: ActivateRoleIntent(), phrases: ["Activate a role with \(.applicationName)",
                                                             "Activate an Azure role with \(.applicationName)"],
                     shortTitle: "Activate Role", systemImageName: "bolt.shield")
-        AppShortcut(intent: RunFavoriteIntent(), phrases: ["Run a favorite with \(.applicationName)",
+        // The phrases of 2.1 and earlier (« favorite ») stay, so the Siri phrases users know keep working.
+        AppShortcut(intent: RunFavoriteIntent(), phrases: ["Run an activation group with \(.applicationName)",
+                                                           "Run a favorite with \(.applicationName)",
                                                            "Run an \(.applicationName) favorite"],
-                    shortTitle: "Run Favorite", systemImageName: "star")
+                    shortTitle: "Run Activation Group", systemImageName: "star")
+        AppShortcut(intent: DeactivateFavoriteIntent(),
+                    phrases: ["Deactivate an activation group with \(.applicationName)"],
+                    shortTitle: "Deactivate Activation Group", systemImageName: "star.slash")
         AppShortcut(intent: ListActiveRolesIntent(), phrases: ["List active roles in \(.applicationName)",
                                                                "Show my active roles in \(.applicationName)"],
                     shortTitle: "Active Roles", systemImageName: "list.bullet")

@@ -6,7 +6,7 @@ enum AzPimScreen: String, AppEnum {
     case favorites
 
     static var typeDisplayRepresentation: TypeDisplayRepresentation { "AzPim Screen" }
-    static var caseDisplayRepresentations: [AzPimScreen: DisplayRepresentation] { [.favorites: "Favorites"] }
+    static var caseDisplayRepresentations: [AzPimScreen: DisplayRepresentation] { [.favorites: "Activation groups"] }
 }
 
 /// Action of the Control Center control « Run Favorite » (iPhone, iOS 18, 2.0 step 4c). An `OpenIntent` opens the app,
@@ -17,8 +17,8 @@ enum AzPimScreen: String, AppEnum {
 /// Not configurable with a favorite: the system resolves a control's configuration in the widget extension, which has
 /// no access to the favorites (they live in the app's store).
 struct OpenFavoritesIntent: OpenIntent {
-    static let title: LocalizedStringResource = "Run Favorite"
-    static let description = IntentDescription("Opens AzPim on your favorites. Nothing is activated until you confirm.")
+    static let title: LocalizedStringResource = "Run Activation Group"
+    static let description = IntentDescription("Opens AzPim on your activation groups. Nothing is activated until you confirm.")
     static let isDiscoverable = false
 
     /// Opens the favorite chooser.

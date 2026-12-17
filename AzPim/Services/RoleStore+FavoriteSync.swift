@@ -32,10 +32,10 @@ extension RoleStore {
         case .syncing, .off:
             nil
         case .quotaExceeded:
-            String(localized: "iCloud storage for AzPim is full: some favorites are not synced.")
+            String(localized: "iCloud storage for AzPim is full: some activation groups are not synced.")
         case .accountChanged:
             String(localized: """
-                The iCloud account changed: favorites on this device were kept and are not sent to the new account. \
+                The iCloud account changed: activation groups on this device were kept and are not sent to the new account. \
                 Turn sync off and on to sync them with it.
                 """)
         case .unavailable:

@@ -99,7 +99,8 @@ extension FavoriteSyncEngine {
 
     static func name(_ raw: String, taken: [String]) -> String {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        let base = trimmed.isEmpty ? "Favorite" : String(trimmed.prefix(40))
+        // The fallback name of a group received without one, in the app's language (2.1 and earlier: « Favorite »).
+        let base = trimmed.isEmpty ? L10n.string("Activation group", locale: nil) : String(trimmed.prefix(40))
         if case .success(let valid) = Validation.favoriteName(base, existing: taken) { return valid }
         return Validation.uniqueFavoriteName(String(base.prefix(34)), existing: taken, maxIndex: 1000)
     }
