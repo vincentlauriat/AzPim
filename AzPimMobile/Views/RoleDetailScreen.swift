@@ -137,7 +137,7 @@ struct RoleDetailScreen: View {
                 // Not a `Label`: a menu's label in a list row cuts its wrapped title at accessibility sizes.
                 HStack(alignment: .firstTextBaseline) {
                     Image(systemName: "star").accessibilityHidden(true)
-                    Text("Add to favorite").multilineTextAlignment(.leading).wrapsLines()
+                    Text("Add to activation group").multilineTextAlignment(.leading).wrapsLines()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

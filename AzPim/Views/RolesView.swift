@@ -293,7 +293,7 @@ private struct RoleDetail: View {
                 Button("Activate…") { activating = true }.buttonStyle(.borderedProminent).tint(Theme.accentFill)
                     .disabled(block != nil)
             }
-            Menu("Add to favorite") { AddToFavoriteMenu(role: role) }.fixedSize()
+            Menu("Add to activation group") { AddToFavoriteMenu(role: role) }.fixedSize()
         }
         // Why Activate… cannot be pressed (the form itself is checked in the sheet).
         if !store.busy.contains(role.id), let block {

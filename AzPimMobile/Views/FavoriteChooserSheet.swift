@@ -21,15 +21,15 @@ struct FavoriteChooserSheet: View {
                 if let request {
                     ScrollView { FavoriteActivationSheet(request: request, fromPanel: false, close: close).padding(.top, 8) }
                 } else if let favorites, favorites.isEmpty {
-                    ContentUnavailableView("No Favorites", systemImage: "star",
-                                           description: Text("This iPhone has no favorite with roles yet."))
+                    ContentUnavailableView("No Activation Groups", systemImage: "star",
+                                           description: Text("This iPhone has no activation group with roles yet."))
                 } else if let favorites {
                     list(favorites)
                 } else {
                     ProgressView()
                 }
             }
-            .navigationTitle("Run Favorite")
+            .navigationTitle("Run Activation Group")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if request == nil {

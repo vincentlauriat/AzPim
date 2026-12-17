@@ -56,7 +56,7 @@ struct EligibleRoleRow: View {
                     VoiceOverAnnouncer.post(String(localized: "Added to “\(favorite.name)”"))
                 }
             } label: {
-                Label("Add to favorite", systemImage: "star")
+                Label("Add to activation group", systemImage: "star")
             }
         }
         .sensoryFeedback(.success, trigger: addedCount)
@@ -138,7 +138,7 @@ struct FavoriteChip: View {
         .buttonStyle(.borderless)
         .accessibilityLabel(name)
         .accessibilityValue(running ? Text("In progress") : Text(verbatim: ""))
-        .accessibilityHint("Activates the roles of this favorite")
+        .accessibilityHint("Activates the roles of this activation group")
     }
 }
 

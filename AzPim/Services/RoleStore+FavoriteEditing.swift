@@ -44,7 +44,7 @@ extension RoleStore {
 
     /// A new favorite without roles, « New favorite » (Favorites Window › +).
     func newEmptyFavorite(among favorites: [Favorite]) -> Favorite {
-        let name = Self.uniqueFavoriteName(String(localized: "New favorite"), existing: favorites.map(\.name))
+        let name = Self.uniqueFavoriteName(String(localized: "New activation group"), existing: favorites.map(\.name))
         let favorite = Favorite(name: name, items: [], sortOrder: Self.nextFavoriteSortOrder(favorites))
         context.insert(favorite)
         saveFavorites()

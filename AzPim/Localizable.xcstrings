@@ -474,7 +474,7 @@
         }
       }
     },
-    "+%lld favorites" : {
+    "+%lld activation groups" : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -482,13 +482,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "+%lld favorite"
+                  "value" : "+%lld activation group"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "+%lld favorites"
+                  "value" : "+%lld activation groups"
                 }
               }
             }
@@ -500,13 +500,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "+%lld favori"
+                  "value" : "+%lld groupe d’activation"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "+%lld favoris"
+                  "value" : "+%lld groupes d’activation"
                 }
               }
             }
@@ -590,16 +590,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Par pas de 15 minutes, jusqu’au maximum de la stratégie (%@)"
-          }
-        }
-      }
-    },
-    "A favorite activates several roles in one click." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un favori active plusieurs rôles en un clic."
           }
         }
       }
@@ -700,12 +690,12 @@
         }
       }
     },
-    "Accounts, cached roles and history stay on this Mac only; favorites also go to your iCloud while they sync." : {
+    "Accounts, cached roles and history stay on this Mac only; activation groups also go to your iCloud while they sync." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les comptes, les rôles en cache et l’historique restent sur ce Mac uniquement ; les favoris vont aussi dans votre iCloud tant qu’ils sont synchronisés."
+            "value" : "Les comptes, les rôles en cache et l’historique restent sur ce Mac uniquement ; les groupes d’activation vont aussi dans votre iCloud tant qu’ils sont synchronisés."
           }
         }
       }
@@ -938,22 +928,22 @@
         }
       }
     },
-    "Activates every role of an AzPim favorite after you confirm what each one will send. Asks for a justification or a ticket when a role's policy requires one." : {
+    "Activates every role of an AzPim activation group after you confirm what each one will send. Asks for a justification or a ticket when a role's policy requires one." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Active tous les rôles d’un favori AzPim après confirmation de ce que chacun enverra. Demande une justification ou un ticket quand la stratégie d’un rôle l’exige."
+            "value" : "Active tous les rôles d’un groupe d’activation AzPim après confirmation de ce que chacun enverra. Demande une justification ou un ticket quand la stratégie d’un rôle l’exige."
           }
         }
       }
     },
-    "Activates the roles of this favorite" : {
+    "Activates the roles of this activation group" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Active les rôles de ce favori"
+            "value" : "Active les rôles de ce groupe d’activation"
           }
         }
       }
@@ -1004,6 +994,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’activation depuis les liens et Raccourcis est désactivée dans AzPim › Réglages › Comptes."
+          }
+        }
+      }
+    },
+    "Activation group" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groupe d’activation"
+          }
+        }
+      }
+    },
+    "Activation groups" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groupes d’activation"
           }
         }
       }
@@ -1158,22 +1168,22 @@
         }
       }
     },
-    "Add roles from a role's detail. Each duration is capped by the role's policy when the favorite runs." : {
+    "Add roles from a role's detail. Each duration is capped by the role's policy when the activation group runs." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoutez des rôles depuis le détail d’un rôle. Chaque durée est plafonnée par la stratégie du rôle au lancement du favori."
+            "value" : "Ajoutez des rôles depuis le détail d’un rôle. Chaque durée est plafonnée par la stratégie du rôle au lancement du groupe d’activation."
           }
         }
       }
     },
-    "Add to favorite" : {
+    "Add to activation group" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter à un favori"
+            "value" : "Ajouter à un groupe d’activation"
           }
         }
       }
@@ -1308,6 +1318,16 @@
         }
       }
     },
+    "An activation group activates several roles in one click." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un groupe d’activation active plusieurs rôles en un clic."
+          }
+        }
+      }
+    },
     "An extension is already running for this role." : {
       "localizations" : {
         "fr" : {
@@ -1338,12 +1358,12 @@
         }
       }
     },
-    "Asks for the ticket when the favorite runs." : {
+    "Asks for the ticket when the activation group runs." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le ticket est demandé au lancement du favori."
+            "value" : "Le ticket est demandé au lancement du groupe d’activation."
           }
         }
       }
@@ -1381,6 +1401,16 @@
         }
       }
     },
+    "AzPim activation group" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groupe d’activation AzPim"
+          }
+        }
+      }
+    },
     "AzPim app registration" : {
       "localizations" : {
         "fr" : {
@@ -1391,12 +1421,12 @@
         }
       }
     },
-    "AzPim copies AzurePim's favorites and history once, on its first launch, and cannot do it while AzurePim is running." : {
+    "AzPim copies AzurePim's activation groups and history once, on its first launch, and cannot do it while AzurePim is running." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AzPim copie une seule fois les favoris et l’historique d’AzurePim, à son premier lancement, et ne peut pas le faire pendant qu’AzurePim est ouvert."
+            "value" : "AzPim copie une seule fois les groupes d’activation et l’historique d’AzurePim, à son premier lancement, et ne peut pas le faire pendant qu’AzurePim est ouvert."
           }
         }
       }
@@ -1417,16 +1447,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AzPim n’a pas pu ouvrir les données copiées depuis AzurePim."
-          }
-        }
-      }
-    },
-    "AzPim favorite" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Favori AzPim"
           }
         }
       }
@@ -1939,22 +1959,22 @@
         }
       }
     },
-    "Create favorites in AzPim." : {
+    "Create activation groups in AzPim." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créez des favoris dans AzPim."
+            "value" : "Créez des groupes d’activation dans AzPim."
           }
         }
       }
     },
-    "Create it in AzPim › Favorites." : {
+    "Create it in AzPim › Activation groups." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créez-le dans AzPim › Favoris."
+            "value" : "Créez-le dans AzPim › Groupes d’activation."
           }
         }
       }
@@ -1975,6 +1995,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désactiver"
+          }
+        }
+      }
+    },
+    "Deactivate ${favorite}" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver ${favorite}"
           }
         }
       }
@@ -2025,6 +2055,16 @@
         }
       }
     },
+    "Deactivate Activation Group" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver un groupe d’activation"
+          }
+        }
+      }
+    },
     "Deactivate All" : {
       "localizations" : {
         "fr" : {
@@ -2055,6 +2095,26 @@
         }
       }
     },
+    "Deactivate group" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver le groupe"
+          }
+        }
+      }
+    },
+    "Deactivate the roles of “%@”?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver les rôles de « %@ » ?"
+          }
+        }
+      }
+    },
     "Deactivate these roles?" : {
       "localizations" : {
         "fr" : {
@@ -2071,6 +2131,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désactive tous les rôles Azure actifs, ou seulement les rôles indiqués, après confirmation de la liste."
+          }
+        }
+      }
+    },
+    "Deactivates the roles of an AzPim activation group that are active now, after you confirm the list. Permanent assignments are not changed." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactive les rôles actifs d’un groupe d’activation AzPim, après confirmation de la liste. Les attributions permanentes ne changent pas."
           }
         }
       }
@@ -2165,22 +2235,22 @@
         }
       }
     },
+    "Delete activation group" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer le groupe d’activation"
+          }
+        }
+      }
+    },
     "Delete all AzPim data on this Mac?" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer toutes les données d’AzPim sur ce Mac ?"
-          }
-        }
-      }
-    },
-    "Delete favorite" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer le favori"
           }
         }
       }
@@ -2325,12 +2395,12 @@
         }
       }
     },
-    "Edit Favorites" : {
+    "Edit activation groups" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modifier les favoris"
+            "value" : "Modifier les groupes d’activation"
           }
         }
       }
@@ -2592,26 +2662,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Échec"
-          }
-        }
-      }
-    },
-    "Favorite" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Favori"
-          }
-        }
-      }
-    },
-    "Favorites" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Favoris"
           }
         }
       }
@@ -3174,22 +3224,22 @@
         }
       }
     },
-    "New favorite" : {
+    "New activation group" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nouveau favori"
+            "value" : "Nouveau groupe d’activation"
           }
         }
       }
     },
-    "New favorite with this role" : {
+    "New activation group with this role" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nouveau favori avec ce rôle"
+            "value" : "Nouveau groupe d’activation avec ce rôle"
           }
         }
       }
@@ -3224,12 +3274,12 @@
         }
       }
     },
-    "No Favorites" : {
+    "No Activation Groups" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun favori"
+            "value" : "Aucun groupe d’activation"
           }
         }
       }
@@ -3270,6 +3320,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune activation"
+          }
+        }
+      }
+    },
+    "No activation group named “%@”." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun groupe d’activation nommé « %@ »."
+          }
+        }
+      }
+    },
+    "No activation group selected" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun groupe d’activation sélectionné"
+          }
+        }
+      }
+    },
+    "No activation groups" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun groupe d’activation"
           }
         }
       }
@@ -3334,36 +3414,6 @@
         }
       }
     },
-    "No favorite named “%@”." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun favori nommé « %@ »."
-          }
-        }
-      }
-    },
-    "No favorite selected" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun favori sélectionné"
-          }
-        }
-      }
-    },
-    "No favorites" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun favori"
-          }
-        }
-      }
-    },
     "No longer eligible" : {
       "localizations" : {
         "fr" : {
@@ -3400,6 +3450,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun rôle ne correspond"
+          }
+        }
+      }
+    },
+    "No role of this activation group is active." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun rôle de ce groupe d’activation n’est actif."
           }
         }
       }
@@ -3584,32 +3644,32 @@
         }
       }
     },
-    "Open a favorite's confirmation in AzPim." : {
+    "Open a role, then tap Add to activation group. An activation group activates several roles in one tap." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrez la confirmation d’un favori dans AzPim."
+            "value" : "Ouvrez un rôle, puis touchez Ajouter à un groupe d’activation. Un groupe d’activation active plusieurs rôles d’un seul geste."
           }
         }
       }
     },
-    "Open a role, then tap Add to favorite. A favorite activates several roles in one tap." : {
+    "Open an activation group's confirmation in AzPim." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrez un rôle, puis touchez Ajouter à un favori. Un favori active plusieurs rôles d’un seul geste."
+            "value" : "Ouvrez la confirmation d’un groupe d’activation dans AzPim."
           }
         }
       }
     },
-    "Opens AzPim on your favorites. Nothing is activated until you confirm." : {
+    "Opens AzPim on your activation groups. Nothing is activated until you confirm." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvre AzPim sur vos favoris. Rien n’est activé avant votre confirmation."
+            "value" : "Ouvre AzPim sur vos groupes d’activation. Rien n’est activé avant votre confirmation."
           }
         }
       }
@@ -4000,22 +4060,22 @@
         }
       }
     },
-    "Remove from favorite" : {
+    "Remove from activation group" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer du favori"
+            "value" : "Retirer du groupe d’activation"
           }
         }
       }
     },
-    "Removed from favorite" : {
+    "Removed from activation group" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retiré du favori"
+            "value" : "Retiré du groupe d’activation"
           }
         }
       }
@@ -4170,12 +4230,12 @@
         }
       }
     },
-    "Roles, history and favorites" : {
+    "Roles, history and activation groups" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rôles, historique et favoris"
+            "value" : "Rôles, historique et groupes d’activation"
           }
         }
       }
@@ -4190,12 +4250,12 @@
         }
       }
     },
-    "Run Favorite" : {
+    "Run Activation Group" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lancer un favori"
+            "value" : "Lancer un groupe d’activation"
           }
         }
       }
@@ -4333,12 +4393,12 @@
         }
       }
     },
-    "Shortcuts can activate roles and favorites; links (azpim://activate) can run favorites." : {
+    "Shortcuts can activate roles and activation groups; links (azpim://activate) can run activation groups." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les Raccourcis peuvent activer des rôles et des favoris ; les liens (azpim://activate) peuvent lancer des favoris."
+            "value" : "Les Raccourcis peuvent activer des rôles et des groupes d’activation ; les liens (azpim://activate) peuvent lancer des groupes d’activation."
           }
         }
       }
@@ -4423,12 +4483,12 @@
         }
       }
     },
-    "Signs out every account and deletes cached roles, favorites, history and preferences, and turns off favorites sync. The favorites in your iCloud stay for your other devices. Your roles in Azure are not changed." : {
+    "Signs out every account and deletes cached roles, activation groups, history and preferences, and turns off activation group sync. The activation groups in your iCloud stay for your other devices. Your roles in Azure are not changed." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déconnecte tous les comptes, supprime les rôles en cache, les favoris, l’historique et les préférences, et désactive la synchronisation des favoris. Les favoris de votre iCloud restent pour vos autres appareils. Vos rôles dans Azure ne changent pas."
+            "value" : "Déconnecte tous les comptes, supprime les rôles en cache, les groupes d’activation, l’historique et les préférences, et désactive la synchronisation des groupes d’activation. Les groupes d’activation de votre iCloud restent pour vos autres appareils. Vos rôles dans Azure ne changent pas."
           }
         }
       }
@@ -4439,6 +4499,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passer"
+          }
+        }
+      }
+    },
+    "Skipped: deactivation is possible 5 minutes after activation." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorés : la désactivation est possible 5 minutes après l’activation."
           }
         }
       }
@@ -4476,12 +4546,12 @@
         }
       }
     },
-    "Sync favorites with iCloud" : {
+    "Sync activation groups with iCloud" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synchroniser les favoris avec iCloud"
+            "value" : "Synchroniser les groupes d’activation avec iCloud"
           }
         }
       }
@@ -4516,12 +4586,12 @@
         }
       }
     },
-    "Tap a favorite on the panel to activate its roles. Favorites stay on this iPhone." : {
+    "Tap an activation group on the panel to activate its roles. Touch and hold it to deactivate them." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez un favori sur le panneau pour activer ses rôles. Les favoris restent sur cet iPhone."
+            "value" : "Touchez un groupe d’activation sur le panneau pour activer ses rôles. Maintenez-le appuyé pour les désactiver."
           }
         }
       }
@@ -4552,12 +4622,12 @@
         }
       }
     },
-    "The iCloud account changed: favorites on this device were kept and are not sent to the new account. Turn sync off and on to sync them with it." : {
+    "The iCloud account changed: activation groups on this device were kept and are not sent to the new account. Turn sync off and on to sync them with it." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le compte iCloud a changé : les favoris de cet appareil ont été conservés et ne sont pas envoyés au nouveau compte. Désactivez puis réactivez la synchronisation pour les synchroniser avec lui."
+            "value" : "Le compte iCloud a changé : les groupes d’activation de cet appareil ont été conservés et ne sont pas envoyés au nouveau compte. Désactivez puis réactivez la synchronisation pour les synchroniser avec lui."
           }
         }
       }
@@ -4632,6 +4702,16 @@
         }
       }
     },
+    "This activation group no longer exists." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce groupe d’activation n’existe plus."
+          }
+        }
+      }
+    },
     "This activation has no eligibility to extend." : {
       "localizations" : {
         "fr" : {
@@ -4662,22 +4742,12 @@
         }
       }
     },
-    "This favorite no longer exists." : {
+    "This iPhone has no activation group with roles yet." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce favori n’existe plus."
-          }
-        }
-      }
-    },
-    "This iPhone has no favorite with roles yet." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cet iPhone n’a encore aucun favori avec des rôles."
+            "value" : "Cet iPhone n’a encore aucun groupe d’activation avec des rôles."
           }
         }
       }
@@ -4928,22 +4998,22 @@
         }
       }
     },
+    "Your activation groups, with their roles, durations and justifications, are kept in your own iCloud account and shared with AzPim on your other devices. A change may take a minute or two to arrive." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos groupes d’activation, avec leurs rôles, durées et justifications, sont conservés dans votre propre compte iCloud et partagés avec AzPim sur vos autres appareils. Une modification peut mettre une minute ou deux à arriver."
+          }
+        }
+      }
+    },
     "Your active roles and the time left on each." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos rôles actifs et le temps restant pour chacun."
-          }
-        }
-      }
-    },
-    "Your favorites, with their roles, durations and justifications, are kept in your own iCloud account and shared with AzPim on your other devices. A change may take a minute or two to arrive." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos favoris, avec leurs rôles, durées et justifications, sont conservés dans votre propre compte iCloud et partagés avec AzPim sur vos autres appareils. Une modification peut mettre une minute ou deux à arriver."
           }
         }
       }
@@ -5058,12 +5128,12 @@
         }
       }
     },
-    "iCloud storage for AzPim is full: some favorites are not synced." : {
+    "iCloud storage for AzPim is full: some activation groups are not synced." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le stockage iCloud d’AzPim est plein : certains favoris ne sont pas synchronisés."
+            "value" : "Le stockage iCloud d’AzPim est plein : certains groupes d’activation ne sont pas synchronisés."
           }
         }
       }

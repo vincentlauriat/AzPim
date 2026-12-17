@@ -42,7 +42,10 @@ struct AccountsSettingsView: View {
             PreferencesSection(settings: service.settings)
             Section("Privacy") {
                 HStack {
-                    Text("Accounts, cached roles and history stay on this Mac only; favorites also go to your iCloud while they sync.")
+                    Text("""
+                        Accounts, cached roles and history stay on this Mac only; activation groups also go to your iCloud \
+                        while they sync.
+                        """)
                         .font(.callout).foregroundStyle(.secondary)
                     Spacer()
                     Button("Delete All Local Data…", role: .destructive) { confirmingWipe = true }
@@ -60,8 +63,9 @@ struct AccountsSettingsView: View {
             }
         } message: {
             Text("""
-                Signs out every account and deletes cached roles, favorites, history and preferences, and turns off \
-                favorites sync. The favorites in your iCloud stay for your other devices. Your roles in Azure are not changed.
+                Signs out every account and deletes cached roles, activation groups, history and preferences, and turns off \
+                activation group sync. The activation groups in your iCloud stay for your other devices. \
+                Your roles in Azure are not changed.
                 """)
         }
         .confirmationDialog("Remove \(pendingRemoval?.upn ?? "")?", isPresented: .constant(pendingRemoval != nil),
@@ -184,7 +188,7 @@ private struct PreferencesSection: View {
             }
             if let azPathError { Text(azPathError).font(.caption).foregroundStyle(Theme.danger) }
             // Shortcuts actions that activate obey it too (RoleStore+Intents).
-            Toggle("Shortcuts can activate roles and favorites; links (azpim://activate) can run favorites.",
+            Toggle("Shortcuts can activate roles and activation groups; links (azpim://activate) can run activation groups.",
                    isOn: $linksMayActivate)
                 .help("Each request is still confirmed. Turn off if you never activate from links, scripts or Shortcuts.")
             TextField("Custom client ID", text: $clientIdText, prompt: Text("AzPim app registration"))

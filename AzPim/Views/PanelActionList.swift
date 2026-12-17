@@ -18,7 +18,7 @@ struct PanelActionList: View {
                 NSApp.activate(ignoringOtherApps: true)
             } label: {
                 ActionRow(icon: "macwindow", iconColor: Theme.accent, title: String(localized: "Open AzPim…"),
-                          subtitle: String(localized: "Roles, history and favorites")) { Chevron() }
+                          subtitle: String(localized: "Roles, history and activation groups")) { Chevron() }
             }
             .buttonStyle(.plain)
             .keyboardShortcut("0")

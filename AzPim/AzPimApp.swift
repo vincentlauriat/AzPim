@@ -69,7 +69,7 @@ struct AzPimApp: App {
         if migrating, !NSRunningApplication.runningApplications(withBundleIdentifier: PreferenceKeys.legacyDomain).isEmpty {
             stop(String(localized: "Quit AzurePim, then open AzPim again."),
                  info: String(localized: """
-                    AzPim copies AzurePim's favorites and history once, on its first launch, \
+                    AzPim copies AzurePim's activation groups and history once, on its first launch, \
                     and cannot do it while AzurePim is running.
                     """), code: 0)
         }

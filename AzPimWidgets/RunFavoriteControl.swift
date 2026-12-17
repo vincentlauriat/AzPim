@@ -12,10 +12,10 @@ struct RunFavoriteControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: Self.kind) {
             ControlWidgetButton(action: OpenFavoritesIntent()) {
-                Label("Run Favorite", systemImage: "star.fill")
+                Label("Run Activation Group", systemImage: "star.fill")
             }
         }
-        .displayName("Run Favorite")
-        .description("Opens AzPim on your favorites. Nothing is activated until you confirm.")
+        .displayName("Run Activation Group")
+        .description("Opens AzPim on your activation groups. Nothing is activated until you confirm.")
     }
 }

@@ -114,7 +114,7 @@ struct RoleEntityQuery: EntityStringQuery {
 // MARK: - Favorite
 
 struct FavoriteEntity: AppEntity {
-    static var typeDisplayRepresentation: TypeDisplayRepresentation { "AzPim favorite" }
+    static var typeDisplayRepresentation: TypeDisplayRepresentation { "AzPim activation group" }
     static var defaultQuery: FavoriteEntityQuery { FavoriteEntityQuery() }
 
     let id: UUID

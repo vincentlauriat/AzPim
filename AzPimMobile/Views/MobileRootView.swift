@@ -72,6 +72,7 @@ struct MobileRootView: View {
         } message: { assignment in
             Text(assignment.displayScopeName)
         }
+        .favoriteDeactivationDialog($navigation.deactivatingFavorite)
         // Favorites widget: the favorite's confirmation; Live Activity's Extend: the role's detail (MSAL's redirect stays
         // with the App's handler).
         .onOpenURL { url in
