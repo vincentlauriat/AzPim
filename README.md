@@ -73,16 +73,16 @@ about to end in the middle of a deployment. AzPim keeps all of it one click away
 | **Menu bar countdown** | `2 · 0:41` next to the key icon, orange at 15 minutes, red at 5. |
 | **One-click activation** | Duration capped by the role policy, last justification pre-filled. From the Activation Sheet, the result arrives as a notification (or inline when notifications are off), not a dialog. |
 | **Least-privilege durations** | The sheet starts on the duration you last used for the role (1 h the first time), in 15-minute steps up to the policy maximum, with a **Max** button. |
-| **Ticket fields** | Ticket system and number side by side when the policy asks for them, remembered per tenant; a favorite asks once per tenant. |
+| **Ticket fields** | Ticket system and number side by side when the policy asks for them, remembered per tenant; an activation group asks once per tenant. |
 | **Quick-activate palette** | ⌃⌥P from any app: type a few letters, Return activates with the default duration, ⌘Return opens the sheet. |
 | **Deactivate** | End a role as soon as you are done (Azure refuses it in the first 5 minutes; the button says so). |
 | **Expiry notifications** | A reminder before the end, with an **Extend** button. |
-| **Favorites** | Activate several roles in one click, from the panel or `azpim://activate?favorite=<name>` (always confirmed). |
-| **Favorites in iCloud** | Favorites (name, order, roles, durations, justifications) sync with AzPim for iPhone through your own iCloud account; on by default, *Settings › General › Sync favorites with iCloud*. |
-| **Shortcuts** | *Activate Role*, *Run Favorite*, *List Active Roles* and *Deactivate All Roles* actions for Shortcuts, Siri and Spotlight (and Raycast or Alfred through `shortcuts run`). Every request is confirmed, missing justifications and tickets are asked, and the same setting as links turns activation off (*Deactivate All Roles* is not gated by it: it only removes access, after its own confirmation). A shortcut started by `shortcuts run` or Raycast still shows the confirmation; with no UI to show it, it fails without sending anything (to be verified live). |
+| **Activation groups** | Activate several roles in one click, from the panel or `azpim://activate?favorite=<name>` (always confirmed). *Deactivate group* (a chip's context menu, the Activation groups window) ends, after a confirmation, every role of the group active now. |
+| **Activation groups in iCloud** | Activation groups (name, order, roles, durations, justifications) sync with AzPim for iPhone through your own iCloud account; on by default, *Settings › General › Sync activation groups with iCloud*. |
+| **Shortcuts** | *Activate Role*, *Run Activation Group*, *Deactivate Activation Group*, *List Active Roles* and *Deactivate All Roles* actions for Shortcuts, Siri and Spotlight (and Raycast or Alfred through `shortcuts run`). Every request is confirmed, missing justifications and tickets are asked, and the same setting as links turns activation off (*Deactivate All Roles* and *Deactivate Activation Group* are not gated by it: it only removes access, after its own confirmation). A shortcut started by `shortcuts run` or Raycast still shows the confirmation; with no UI to show it, it fails without sending anything (to be verified live). |
 | **History** | Every request, pending approvals (including ones sent from the portal) with **Cancel**, CSV export, median time to activate. |
 | **Roles window** | Search and filter every role, see its policy: maximum duration, justification, ticket, MFA, approval. |
-| **Several accounts and tenants** | One panel, filter per account; a favorite spanning tenants shows each role's tenant. |
+| **Several accounts and tenants** | One panel, filter per account; an activation group spanning tenants shows each role's tenant. |
 | **Three PIM sources** | Azure resource roles, Entra roles and PIM for Groups. *Sign in with Microsoft* (recommended at onboarding) brings all three; the Azure CLI covers Azure roles only. |
 | **French and English** | The app follows the macOS language. |
 
@@ -91,7 +91,7 @@ about to end in the middle of a deployment. AzPim keeps all of it one click away
 </p>
 <p align="center">
   <img src="docs/images/activation-sheet-en-light.png" width="360" alt="Activation Sheet with duration, justification and ticket fields">
-  <img src="docs/images/favorite-sheet-en-dark.png" width="360" alt="Grouped favorite sheet with roles in two tenants">
+  <img src="docs/images/favorite-sheet-en-dark.png" width="360" alt="Grouped activation group sheet with roles in two tenants">
 </p>
 <p align="center">
   <img src="docs/images/roles-en-dark.png" width="760" alt="Roles window">
@@ -112,18 +112,18 @@ Your iPhone keeps the time. Free on the [App Store](https://apps.apple.com/app/i
 | **All eligible roles** | Microsoft Entra roles, Azure resource roles and PIM for Groups side by side; each role's policy is respected (maximum duration, justification, ticket, MFA, approval). |
 | **Countdown dials** | A dial for every active role; the one ending first is a hero card with Extend and Deactivate (green, orange under 15 min, red under 5). |
 | **Live Activity** | The role that ends first stays on the Lock Screen and in the Dynamic Island, with its countdown and an Extend button that opens the app on the role. |
-| **Widgets** | *Active roles* (Home Screen small and medium; Lock Screen rectangular, circular, inline) and *Favorites* (Home Screen). A widget never activates anything: it opens the sheet, which waits for Activate. |
+| **Widgets** | *Active roles* (Home Screen small and medium; Lock Screen rectangular, circular, inline) and *Activation groups* (Home Screen). A widget never activates anything: it opens the sheet, which waits for Activate. |
 | **Expiry notification** | A reminder before a role ends, with **Extend** (runs in the foreground, on the role's detail). |
-| **Favorites** | Several roles at once, each with its own duration; built and edited on the iPhone, synced with the Mac through your own iCloud (*Settings › Sync favorites with iCloud*, on by default). |
-| **Control Center (iOS 18)** | The *Run Favorite* control opens a favorite chooser; nothing is activated until Activate is tapped. |
+| **Activation groups** | Several roles at once, each with its own duration; *Deactivate group* (touch and hold a chip, or the group's detail) ends the ones active now; built and edited on the iPhone, synced with the Mac through your own iCloud (*Settings › Sync activation groups with iCloud*, on by default). |
+| **Control Center (iOS 18)** | The *Run Activation Group* control opens an activation group chooser; nothing is activated until Activate is tapped. |
 | **Try the demo** | « Try the demo » on the welcome screen runs the app on fictional data, entirely on the device (no widgets, Live Activity or notifications from demo data). |
 | **Accessibility and layout** | VoiceOver and Dynamic Type; one column on a phone, two panes from 600 pt (iPhone Duo unfolded, landscape). |
 | **Sign-in** | Microsoft only (MSAL), through Microsoft Authenticator when installed; tokens in the iPhone's Keychain. Entra roles and PIM groups need the one-time admin consent, Azure resource roles do not. |
 
 <p align="center">
   <img src="docs/images/iphone-roles-en.webp" width="220" alt="iPhone panel: the role that ends first as a large dial with Extend and Deactivate, other active roles as small cards">
-  <img src="docs/images/iphone-eligible-en.webp" width="220" alt="Favorites as chips and eligible roles grouped by source">
-  <img src="docs/images/iphone-detail-en.webp" width="220" alt="A role's detail with Extend, Deactivate, Add to favorite and its policy">
+  <img src="docs/images/iphone-eligible-en.webp" width="220" alt="Activation groups as chips and eligible roles grouped by source">
+  <img src="docs/images/iphone-detail-en.webp" width="220" alt="A role's detail with Extend, Deactivate, Add to activation group and its policy">
 </p>
 
 Implementation details are in [Build, tests and CI](#12-build-tests-and-ci) under *iPhone app (2.0)*.
@@ -139,7 +139,7 @@ Updates arrive automatically through Sparkle, or from Settings › About › Che
 > **Upgrading from 0.9.x (AzurePim).** Up to 0.9.3 the app was called AzurePim. AzPim has a new bundle id, so
 > AzurePim does not update to it: its update check points to this page instead. Quit AzurePim, download AzPim once
 > by hand and open it (it asks you to quit AzurePim if it is still running). On first launch it copies its local
-> data (the account list, favorites and history) from `~/Library/Application Support/AzurePim/` and its panel and
+> data (the account list, activation groups and history) from `~/Library/Application Support/AzurePim/` and its panel and
 > link preferences, leaving the originals in place, and registers itself at login if AzurePim was. Then remove
 > AzurePim from Applications and its entry from System Settings › General › Login Items; AzPim reminds you once if
 > AzurePim is still installed. Microsoft sign-in accounts may ask you to sign in again. Updates then arrive
@@ -184,20 +184,20 @@ ticket and maximum duration.
 - **No server, no telemetry, no account.** For your roles, AzPim talks only to `management.azure.com`,
   `graph.microsoft.com` and `login.microsoftonline.com`. Release builds also check for updates on
   `raw.githubusercontent.com` (the Sparkle feed) and download updates from GitHub Releases.
-- **Favorites in your own iCloud.** To sync favorites between the Mac and the iPhone, both apps keep them in the
+- **Activation groups in your own iCloud.** To sync activation groups between the Mac and the iPhone, both apps keep them in the
   user's iCloud key-value storage (Apple): names, order, role and scope names, portable role keys (tenant, user and
   role identifiers), durations and justifications. Never on a developer server; tokens, roles, history and preferences
-  are not synced. Off in Settings › Sync favorites with iCloud (local favorites kept, iCloud left as is). See
-  [Favorites sync](#favorites-sync-icloud).
-- **iPhone.** The iPhone app talks only to Microsoft and to the user's iCloud for favorites (no update check: the App Store updates it), keeps MSAL's tokens in
+  are not synced. Off in Settings › Sync activation groups with iCloud (local activation groups kept, iCloud left as is). See
+  [Activation groups sync](#activation-groups-sync-icloud).
+- **iPhone.** The iPhone app talks only to Microsoft and to the user's iCloud for activation groups (no update check: the App Store updates it), keeps MSAL's tokens in
   the iPhone's Keychain, and its widgets read a snapshot with no token, account or tenant. Privacy policy:
   [vincentlauriat.github.io/AzPim/privacy.html](https://vincentlauriat.github.io/AzPim/privacy.html).
 - **AzPim stores no token.** The Azure CLI keeps its own; the Microsoft sign-in uses the Keychain cache of
   Microsoft's MSAL library.
-- **Local data** (roles, policies, history, favorites) sits in `~/Library/Application Support/AzPim/`, a folder
+- **Local data** (roles, policies, history, activation groups) sits in `~/Library/Application Support/AzPim/`, a folder
   only your user can read. *Settings › Accounts › Privacy › Delete All Local Data* removes Microsoft sign-ins from
   MSAL's Keychain cache, forgets Azure CLI accounts (your `az` session is not touched) and deletes every account,
-  role, favorite and history row from the local store (details in [Persistence](#6-persistence)).
+  role, activation group and history row from the local store (details in [Persistence](#6-persistence)).
 - **Small preferences** (remembered durations, ticket system per tenant, recent ticket numbers kept 8 h) are in the
   app's preferences file, `~/Library/Preferences/fr.vincentlauriat.azpim.plist`.
 - **`az` is run safely:** explicit arguments, no shell, a minimal environment; a custom path must be owned by you or
@@ -229,7 +229,7 @@ split in two:
 flowchart LR
   subgraph App["AzPim app target"]
     direction TB
-    UI["Views: MenuBarExtra panel, Roles / History / Favorites windows, Settings, QuickPalette"]
+    UI["Views: MenuBarExtra panel, Roles / History / Activation groups windows, Settings, QuickPalette"]
     INT["App Intents: ActivateRoleIntent, RunFavoriteIntent, ListActiveRolesIntent, DeactivateAllIntent"]
     DL["DeepLinkHandler (azpim://)"]
     HK["GlobalHotKey (Carbon)"]
@@ -278,7 +278,7 @@ flowchart LR
 | Component | File | Role |
 |---|---|---|
 | `AzPimApp` | `AzPim/AzPimApp.swift` | Entry point. Opens the store (after the one-time AzurePim migration), builds `AccountService`, `NotificationScheduler`, `RoleStore` and `QuickPaletteController`, wires notification actions and the hot key, then calls `RoleStore.start()`. Scenes: `MenuBarExtra` (`.window` style), the main `Window`, onboarding, the admin-consent `WindowGroup` and `Settings`. |
-| `RoleStore` | `AzPim/Services/RoleStore*.swift` | The single source of state for every view: refresh loop, countdown clock, cache sync, activate / deactivate / extend, favorites, pending requests, history retention, durations and tickets memory. |
+| `RoleStore` | `AzPim/Services/RoleStore*.swift` | The single source of state for every view: refresh loop, countdown clock, cache sync, activate / deactivate / extend, activation groups, pending requests, history retention, durations and tickets memory. |
 | `AccountService` | `AzPim/Services/AccountService.swift` | Adds, removes and signs in accounts; hands out the `TokenProvider` of each account; *Delete All Local Data*. |
 | `PIMService` | `Packages/AzPimCore/Sources/AzPimCore/PIM/PIMService.swift` | Builds the sources of an account (`PIMService.sources(token:directory:)`) and refreshes them concurrently into an `AccountSnapshot`. |
 | `PIMSource` | `…/PIM/PIMTypes.swift` | The protocol of one source: `eligibilities`, `assignments`, `policy(for:)`, `activate`, `deactivate`, `pendingRequests`, `status(ofRequest:)`, `cancel(request:)`. |
@@ -335,7 +335,7 @@ sequenceDiagram
 What `RoleStore.activate` guarantees (`AzPim/Services/RoleStore.swift`):
 
 - **One request per row.** `inFlight` holds the ids of rows with a request in flight. A second tap, a second sheet,
-  or a favorite during an Extend is refused with `ActivationBlock.inProgress`.
+  or an activation group during an Extend is refused with `ActivationBlock.inProgress`.
 - **Every attempt is recorded.** An `ActivationRecord` is inserted before the request. A `Failed`, `Denied` or
   `Canceled` answer is turned into the `RequestRefused` error: nothing was applied, the row shows the error, and
   the record keeps the status.
@@ -408,7 +408,7 @@ Each `Account` has a `mode` (`SignInMode.azureCLI` or `.msal`). `AccountService.
 - **Silent first, one window at a time.** `acquire` tries `acquireTokenSilent`. Concurrent sources that need the
   user wait for the single open sign-in (`openSignIn`) instead of opening their own.
 - **No window in the background.** Inside `TokenInteraction.$isBackground` (the timer refresh, the panel's stale
-  refresh, the refresh after an expiry, the readiness wait of Shortcuts, and the policy reads a link or a favorite
+  refresh, the refresh after an expiry, the readiness wait of Shortcuts, and the policy reads a link or an activation group
   intent does before its confirmation), MSAL throws `TokenError.interactionRequired` instead of opening a window,
   and the panel shows a Sign in banner. Requests the user confirmed, including from Shortcuts, may open one (for a
   step-up).
@@ -428,11 +428,11 @@ count:
   the CLI rows stay.
 - **Retired accounts.** A CLI account whose every source is superseded is *retired*. It is not refreshed, its
   cached assignments are deleted (they would count, notify and show twice), and its errors are forgotten. Its
-  eligible roles stay hidden, so favorites still resolve. Its undecided requests move to the MSAL account and keep
+  eligible roles stay hidden, so activation groups still resolve. Its undecided requests move to the MSAL account and keep
   being polled.
 - **Stable ids.** `Supersession.resolve(eligibleRoleId:source:)` rewrites a local id `<CLI account id>|<remote id>`
   to `<MSAL account id>|<remote id>`. The remote schedule id belongs to the identity, not to the sign-in, so
-  favorites, notifications, links and Shortcuts made on the CLI account keep working.
+  activation groups, notifications, links and Shortcuts made on the CLI account keep working.
 - **Undo.** Removing the MSAL account brings the CLI account back at the next refresh.
 
 ### Step-up MFA (claims challenges and ACRS)
@@ -601,8 +601,8 @@ from memory.
 | `Account` | mode, UPN, object id, tenant id and name, MSAL home account id and client ID, directory access, sort order, last refresh | Unique `id`. Cascades to its roles, assignments and records. |
 | `EligibleRole` | remote schedule id, source, role definition id, role and scope names, scope type, member type, cached policy fields, `policyFetchedAt`, `lastJustification` | Local `id` = `<account id>\|<remote schedule id>`: the same role under two accounts never collides. |
 | `ActiveAssignment` | source, names, `assignmentType` (`activated` / `assigned`), `startAt`, `endAt`, `notifiedAt`, link to its `EligibleRole` | Updated in place on refresh, so views and in-flight actions keep a live object. |
-| `Favorite` | unique name, sort order, `[FavoriteItem]` (eligible role id, portable `roleKey`, role / scope / source display fallbacks, ISO 8601 duration, optional justification), `modifiedAt` | Soft reference to roles: a favorite survives a role that disappears. Shown in `Favorite.displayOrder` (sort order, then name). |
-| `ActivationRecord` | account, eligible role id and name snapshot, action, duration, justification, ticket number, remote request id, status, error, `panelOpenedAt`, `sentAt`, `completedAt`, favorite name | History, pending-request polling, CSV export (`HistoryCSV`, with formula-injection escaping), median time to activate. |
+| `Favorite` | unique name, sort order, `[FavoriteItem]` (eligible role id, portable `roleKey`, role / scope / source display fallbacks, ISO 8601 duration, optional justification), `modifiedAt` | Soft reference to roles: an activation group survives a role that disappears. Shown in `Favorite.displayOrder` (sort order, then name). |
+| `ActivationRecord` | account, eligible role id and name snapshot, action, duration, justification, ticket number, remote request id, status, error, `panelOpenedAt`, `sentAt`, `completedAt`, activation group name | History, pending-request polling, CSV export (`HistoryCSV`, with formula-injection escaping), median time to activate. |
 | `AppSettings` | refresh interval (default 5 min, 1–30), notification lead (15 min, 5–60), history retention (90 days, 7–365), menu bar style, `az` path, custom client ID, launch at login, onboarding completed | One row, seeded by `AzPimStore.settings(in:)`. |
 
 Enums are stored as raw strings (`modeRaw`, `statusRaw`…), which keeps them stable on disk and usable in
@@ -638,14 +638,27 @@ All keys are declared in `PreferenceKeys` (`Packages/AzPimCore/Sources/AzPimCore
 | `activation.lastTickets` | Last ticket number per role with its date; offered again only within 8 h (`TicketRecall.window`) |
 | `shortcut.quickActivate` | Palette shortcut (unset = ⌃⌥P, `none` = off) |
 | `legacy.adopted` | The AzurePim setup was carried over once |
-| `sync.favorites` | Sync favorites with iCloud (unset = on) |
+| `sync.favorites` | Sync activation groups with iCloud (unset = on) |
 | `favoritesSync.tombstones`, `favoritesSync.accountChanged` | Local deletions waiting for iCloud; pushing held back after an iCloud account change |
 
 Sparkle keeps its own `SU*` keys in the same domain.
 
-### Favorites sync (iCloud)
+### Deactivate group
 
-Favorites sync between the Mac and the iPhone through iCloud key-value storage (`NSUbiquitousKeyValueStore`); the
+`RoleStore+FavoriteDeactivation.swift` (both apps). `favoriteDeactivation(_:)` picks, among `activeActivations()` (timed
+PIM activations of the accounts in use: permanent assignments never), those of the group's roles as
+`resolvedFavoriteItems` resolves them; a row with a request in flight (`isBusy`) is left out, and an activation less than
+5 minutes old (Azure refuses its deactivation) is listed apart, never sent. `deactivateFavorite(_:only:)` refuses offline
+and while the group runs (`runningFavorites`), deactivates one role after the other (`deactivate(_:refreshAfter: false)`),
+refreshes once, and puts the summary (`IntentSummary.deactivated`: « 2 of 3 deactivated — Owner: … ») in the group's
+toast and VoiceOver. Every caller confirms first with the same list (`favoriteDeactivationTitle` / `Message`): Mac
+popover on the panel chip and dialog in the Activation groups window, iPhone dialog from the chip's context menu and the
+group's detail, `DeactivateFavoriteIntent` through `requestConfirmation`. The model keeps its 1.0 name (`Favorite`):
+only the display strings were renamed, so the store, iCloud keys, intents, widgets and links are unchanged.
+
+### Activation groups sync (iCloud)
+
+Activation groups sync between the Mac and the iPhone through iCloud key-value storage (`NSUbiquitousKeyValueStore`); the
 engine is `FavoriteSyncEngine` in the core (`Packages/AzPimCore/Sources/AzPimCore/Sync/`), wired by
 `AzPim/Services/RoleStore+FavoriteSync.swift`.
 
@@ -655,29 +668,29 @@ engine is `FavoriteSyncEngine` in the core (`Packages/AzPimCore/Sources/AzPimCor
   checks that the Developer ID profile allows it. Unsigned Debug builds have no entitlement and never touch iCloud
   (`UbiquitousFavoriteStore.isEntitled`; Settings says sync is unavailable). iPhone Debug builds use iCloud only when
   the scheme sets `AZPIM_SYNC_DEBUG=1`. The demo, the snapshots and the test host create no engine at all.
-- **Wire format.** One key per favorite, `fav.<uuid>` → compact JSON `{v, id, n, o, i: [{k, n, s, t, d, j}], m}`
+- **Wire format.** One key per activation group, `fav.<uuid>` → compact JSON `{v, id, n, o, i: [{k, n, s, t, d, j}], m}`
   (version, id, name, order, items by portable role key with display names, source, duration, justification, and
   `modifiedAt` in integer milliseconds so it round-trips exactly). A deletion writes `tomb.<uuid>` → `{v, d}`, pruned
   after 30 days. A value with a later `v` is neither applied nor overwritten. Writes stop short of the 1,024-key / 1 MB
   limits (Settings shows it, as for an iCloud quota notification).
-- **Merge.** Last writer wins per favorite on `modifiedAt`; ties keep the local copy. A pull updates rows by id, keeps
-  the remote `modifiedAt` (so it is never pushed back), deletes favorites older than a tombstone, renames an incoming
-  favorite whose name another one holds (`Validation.uniqueFavoriteName`, names checked against the final state), and
-  makes the same favorite created on both devices (same name, same roles) converge on the smaller of the two ids,
-  even when both were already pushed, instead of duplicating it (keeping the later edit of either id). A favorite this
+- **Merge.** Last writer wins per activation group on `modifiedAt`; ties keep the local copy. A pull updates rows by id, keeps
+  the remote `modifiedAt` (so it is never pushed back), deletes activation groups older than a tombstone, renames an incoming
+  activation group whose name another one holds (`Validation.uniqueFavoriteName`, names checked against the final state), and
+  makes the same activation group created on both devices (same name, same roles) converge on the smaller of the two ids,
+  even when both were already pushed, instead of duplicating it (keeping the later edit of either id). An activation group this
   device once saw in iCloud that is gone from it with no tombstone (pruned after 30 days) was deleted elsewhere: it is
   deleted here too, not pushed back; an empty store (signed out) deletes nothing. A pull whose save fails is rolled
   back. Then the
   items are reconciled (`reconcileFavorites`: key-only items point at this device's roles) and `favoritesDidChange`
   refreshes the widgets, the control and the Live Activity.
-- **Push.** From the favorite-editing funnel (`saveFavorites`), after each refresh's reconcile and at start: local
-  favorites newer than iCloud's copy, and local deletions (recorded even while sync is off, so they do not come back).
-  A favorite with an item that has no portable key yet (written before 2.1, role not seen again) waits for it.
+- **Push.** From the activation-group editing funnel (`saveFavorites`), after each refresh's reconcile and at start: local
+  activation groups newer than iCloud's copy, and local deletions (recorded even while sync is off, so they do not come back).
+  An activation group with an item that has no portable key yet (written before 2.1, role not seen again) waits for it.
 - **Lifecycle.** The `didChangeExternally` observer is registered before `synchronize()`, on the main queue. Pulls at
   launch, on every external change and (iPhone) on foreground. Toggle off: no observing, no pushing, local and iCloud
   data left as they are; on again: a merge. An iCloud **account change** (a different account identity, compared with
   the one last seen, also across relaunches; the same account signing in again or a first sign-in is not one) keeps
-  the local favorites and merges the new account's, but pushes nothing into the new account until the user turns sync
+  the local activation groups and merges the new account's, but pushes nothing into the new account until the user turns sync
   off and on.
 
 ### Delete All Local Data
@@ -694,8 +707,8 @@ engine is `FavoriteSyncEngine` in the core (`Packages/AzPimCore/Sources/AzPimCor
 
 The store file itself stays, now empty. The panel layout keys, the link setting and the shortcut stay in
 UserDefaults. Nothing in Azure changes.
-It also turns *Sync favorites with iCloud* off and forgets the sync state of this Mac (`FavoriteSyncEngine.reset()`),
-so the next pull cannot bring the favorites back. Their iCloud copy is not deleted: other devices may still use it.
+It also turns *Sync activation groups with iCloud* off and forgets the sync state of this Mac (`FavoriteSyncEngine.reset()`),
+so the next pull cannot bring the activation groups back. Their iCloud copy is not deleted: other devices may still use it.
 Turning sync on again merges them back.
 
 ## 7. Refresh, expiry notifications and the menu bar countdown
@@ -729,7 +742,7 @@ Then, once for all accounts:
 sent less than 24 h ago. A cancel started from the app is never notified as a decision.
 
 **The clock.** `RoleStore.now` ticks every 30 s, and every second once the next expiry is 5 minutes away or less.
-When a cached activation passes its end date, one background refresh runs, so the panel, favorites and Extend stop
+When a cached activation passes its end date, one background refresh runs, so the panel, activation groups and Extend stop
 relying on it.
 
 **Expiry notifications.** `NotificationScheduler.reschedule` plans them:
@@ -800,22 +813,23 @@ steps, 8 h cap when the policy is unknown, 24 h hard ceiling in `Validation.dura
 
 ### App Intents (`AzPim/Intents/`)
 
-The four intents in `AzPimIntents.swift` only bridge parameters and confirmations. Their logic is in
+The five intents in `AzPimIntents.swift` only bridge parameters and confirmations. Their logic is in
 `RoleStore+Intents.swift` and `RoleStore+IntentFavorites.swift`. `AzPimShortcuts` declares the Siri and Spotlight
 phrases (French ones in `AzPim/AppShortcuts.xcstrings`).
 
 | Intent | What it does |
 |---|---|
 | `ActivateRoleIntent` | Role (`RoleEntity`), optional duration (5–1440 min, default the last duration, else 1 h), justification, ticket system (default: last one of the tenant), ticket number |
-| `RunFavoriteIntent` | A favorite (`FavoriteEntity`), with an optional justification and ticket |
+| `RunFavoriteIntent` | An activation group (`FavoriteEntity`), with an optional justification and ticket |
+| `DeactivateFavoriteIntent` | An activation group (`FavoriteEntity`): deactivates its roles active now, after a confirmation listing them |
 | `ListActiveRolesIntent` | Returns the active roles and a one-line-per-role summary |
 | `DeactivateAllIntent` | Every active role, or only the given ones (an empty list deactivates nothing) |
 
 What every intent guarantees:
 
 - **Activation can be turned off.** `ActivateRoleIntent` and `RunFavoriteIntent` refuse to run when
-  `deepLinks.allowActivation` is off (`RoleStore.intentActivationAllowed`). `DeactivateAllIntent` is not gated: it
-  only removes access, after its own confirmation.
+  `deepLinks.allowActivation` is off (`RoleStore.intentActivationAllowed`). `DeactivateAllIntent` and `DeactivateFavoriteIntent` are not
+  gated: they only remove access, after its own confirmation.
 - **No action on unfiltered data.** After a cold launch, `intentReady()` waits for the launch refresh (about a
   minute at most) and fails rather than act before superseded accounts are filtered out. That refresh runs in the
   background, so no sign-in window opens.
@@ -826,7 +840,7 @@ What every intent guarantees:
   tenant), duration, justification and ticket. On macOS 15 it is `requestConfirmation(actionName: .go, dialog:)`.
   On macOS 14 it is asked on one of the action's parameters (`IntentSupport.confirm`). Cancel throws, and nothing is
   sent.
-- **Favorites send only what was confirmed.** A favorite run from an intent or a link uses
+- **Activation groups send only what was confirmed.** An activation group run from an intent or a link uses
   `requireKnownPolicy: true` and `only:` the roles its confirmation listed. A role whose policy was never read is
   not sent.
 
@@ -839,7 +853,7 @@ window (`handlesExternalEvents`), whose `onOpenURL` calls `DeepLinkHandler.handl
 |---|---|
 | `azpim://open` | Brings AzPim to the front |
 | `azpim://role?id=<eligible role id>` | Shows the role in the Roles window (read-only navigation) |
-| `azpim://activate?favorite=<name>` | Runs a favorite after confirmation |
+| `azpim://activate?favorite=<name>` | Runs an activation group after confirmation |
 
 Safety rules for `activate`, since any local process can open a URL:
 
@@ -850,7 +864,7 @@ Safety rules for `activate`, since any local process can open a URL:
   activate privileged roles.
 - **What runs.** Only the roles listed as sent, on the policies the lines were built from. No ticket is ever taken
   from memory, so a role that needs one is not sent. No sign-in window opens before the confirmation.
-- **Unknown names.** An unknown favorite name is shown truncated to 40 characters and quoted, in a dialog, never in
+- **Unknown names.** An unknown activation group name is shown truncated to 40 characters and quoted, in a dialog, never in
   a notification, so other processes cannot post notifications through AzPim.
 - **Results.** A full success is notified; anything else opens a dialog with the details.
 - **Encoding.** Links built by the app (`DeepLink.activate(favorite:)`, `DeepLink.role(id:)`) percent-encode
@@ -1007,7 +1021,7 @@ are behind `#if os(macOS)`; macOS-only files (hot key, deep links, Sparkle, menu
 Sign-in is MSAL only, through Microsoft Authenticator when installed (redirect URI
 `msauth.fr.vincentlauriat.azpim.ios://auth`, keychain group `com.microsoft.adalcache`). A Conditional Access "app
 protection policy" answer is shown as a clear message (no Intune SDK). Both apps share `AzPim/Localizable.xcstrings`.
-The layout adapts to the window: below 600 pt (iPhone, iPhone Duo folded) the panel (active roles, favorites,
+The layout adapts to the window: below 600 pt (iPhone, iPhone Duo folded) the panel (active roles, activation groups,
 eligible roles, role detail pushed on top); from 600 pt, safe areas included, or in a regular size class (iPhone Duo
 unfolded, any iPhone in landscape) two panes, the filtered roles list (`RoleRows`, shared with the Mac Roles Window) next
 to the selected role's detail. The panes are laid out by hand: `NavigationSplitView` overlays its sidebar while the
@@ -1016,7 +1030,7 @@ the layout switch, so a fold, an unfold or a rotation keeps them.
 The panel follows the app icon's countdown dial ("Dials" design): the activation that ends first is a hero card with a
 large progress ring (time left over its window, `Countdown.fraction`; green, orange under 15 min, red under 5; static
 with Reduce Motion), Extend and Deactivate; the other active roles are small cards with a mini ring (or the source and
-« Permanent »), favorites are chips, eligible roles show their source in a tinted square with an Activate button.
+« Permanent »), activation groups are chips, eligible roles show their source in a tinted square with an Activate button.
 Tapping any role opens its detail (also headed by its dial); each card is one VoiceOver element with its actions.
 **Live Activity.** The activated role that ends first stays on the Lock Screen and in the Dynamic Island (compact,
 minimal, expanded) with a countdown (`Text(timerInterval:)`, it ticks without updates; `staleDate` is the end) and an
@@ -1031,26 +1045,26 @@ and iOS could suspend a background launch between the two, leaving the role deac
 itself, since any app can open it: the detail waits for a tap on Extend. Settings › Live Activity turns it off.
 **Widgets.** *Active roles* (home screen small and medium; lock screen rectangular, circular and inline) shows the
 roles the panel shows, the one ending first on top, with a countdown and a dial (`Text(timerInterval:)`,
-`ProgressView(timerInterval:)`: they tick on their own) and « +N »; *Favorites* (small: the first favorite; medium: up
-to four) opens the tapped favorite's grouped sheet in the app (`azpim://favorite?id=<uuid>`), which waits for Activate:
+`ProgressView(timerInterval:)`: they tick on their own) and « +N »; *Activation groups* (small: the first activation group; medium: up
+to four) opens the tapped activation group's grouped sheet in the app (`azpim://favorite?id=<uuid>`), which waits for Activate:
 a widget never activates anything. The app writes a small JSON snapshot (`WidgetSnapshot`: display names, source
-symbol, start and end, favorite names and role counts, as the panel shows them; no token, account or tenant) atomically to the App
+symbol, start and end, activation group names and role counts, as the panel shows them; no token, account or tenant) atomically to the App
 Group `group.fr.vincentlauriat.azpim` after every refresh and when it enters or leaves the foreground, and reloads the
-widgets only when the roles or favorites changed. The extension only reads that file. Its timeline has an entry at
+widgets only when the roles or activation groups changed. The extension only reads that file. Its timeline has an entry at
 each role's end and at the 15 and 5 minute colour thresholds, so an expired role leaves the widget without the app.
-**Control Center (iOS 18).** The control « Run Favorite » (Control Center, Lock Screen, Action button) opens AzPim on
-a favorite chooser; the chosen favorite's grouped sheet lists what each role will send, and nothing is activated until
-Activate is tapped (a single favorite opens its sheet at once). The control is not configurable with a favorite: the
-system resolves a control's configuration in the widget extension, which holds no favorites store. Its
+**Control Center (iOS 18).** The control « Run Activation Group » (Control Center, Lock Screen, Action button) opens AzPim on
+an activation group chooser; the chosen activation group's grouped sheet lists what each role will send, and nothing is activated until
+Activate is tapped (a single activation group opens its sheet at once). The control is not configurable with an activation group: the
+system resolves a control's configuration in the widget extension, which holds no activation groups store. Its
 intent (`OpenFavoritesIntent`, an `OpenIntent`) runs in the app's process; the bundle adds the control under
-`if #available(iOS 18.0, *)`, so the deployment target stays iOS 17. The chooser lists the favorites of the iPhone's
-own store, which holds the Mac's too when favorites sync through iCloud.
-**Favorites.** The iPhone builds and edits favorites like the Mac, and both sync through iCloud ([Favorites sync](#favorites-sync-icloud)). A role's detail, and
-an eligible row's context menu, have « Add to favorite »: the existing favorites (greyed out when they already hold the
-role) and « New favorite with this role »; a line, a haptic and a VoiceOver announcement confirm it. The Favorites
-screen (star in the toolbar, or Edit on the panel's favorites header; an empty state explains how to add one) lists
-them in order with their role count: Edit to reorder, swipe to delete (confirmed when the favorite holds roles), and a
-favorite's detail to rename it (`Validation.favoriteName`), set each role's duration (the Activation Sheet's
+`if #available(iOS 18.0, *)`, so the deployment target stays iOS 17. The chooser lists the activation groups of the iPhone's
+own store, which holds the Mac's too when activation groups sync through iCloud.
+**Activation groups.** The iPhone builds and edits activation groups like the Mac, and both sync through iCloud ([Activation groups sync](#activation-groups-sync-icloud)). A role's detail, and
+an eligible row's context menu, have « Add to activation group »: the existing activation groups (greyed out when they already hold the
+role) and « New activation group with this role »; a line, a haptic and a VoiceOver announcement confirm it. The Activation groups
+screen (star in the toolbar, or Edit on the panel's activation groups header; an empty state explains how to add one) lists
+them in order with their role count: Edit to reorder, swipe to delete (confirmed when the activation group holds roles), and a
+activation group's detail to rename it (`Validation.favoriteName`), set each role's duration (the Activation Sheet's
 `DurationPicker`, capped by the role's policy) and remove a role. Mac and iPhone run the same edits
 (`RoleStore+FavoriteEditing`, unit-tested on the Mac); each one posts `RoleStore.favoritesDidChange`, and the iPhone
 rewrites the widget snapshot right away.
@@ -1079,8 +1093,8 @@ SIMCTL_CHILD_AZPIM_DEMO=roles xcrun simctl launch booted fr.vincentlauriat.azpim
 # screens: roles, eligible, activate, settings, history, detail, onboarding, fold (sheet open, turns to landscape
 # after 4 s), liveactivity (starts the Live Activity; open another app to see it in the Dynamic Island;
 # SIMCTL_CHILD_AZPIM_LIVEACTIVITY_TAP=1 then opens its Extend link, showing the role's detail), favorite
-# (the chooser the Control Center control opens), favorites, favoritedetail, favoritesempty (the Favorites screen,
-# a favorite's detail, its empty state), empty (no active role: the empty dial); widgets (writes the widget snapshot, then shows the widgets drawn
+# (the activation group chooser the Control Center control opens), favorites, favoritedetail, favoritesempty (the Activation groups screen,
+# an activation group's detail, its empty state), empty (no active role: the empty dial); widgets (writes the widget snapshot, then shows the widgets drawn
 # from it at their sizes; needs a signed build for the App Group, i.e. without CODE_SIGNING_ALLOWED=NO);
 # SIMCTL_CHILD_AZPIM_ORIENTATION=landscape starts in landscape. Wait about 10 s before a screenshot.
 ```
@@ -1160,10 +1174,10 @@ fixed by the next build.
 |---|---|
 | `AzPim/` | SwiftUI app: `AzPimApp.swift`, `Services/` (stores, MSAL, notifications, hot key, deep links, updater), `Intents/` (App Intents), `Views/`, `Debug/` (snapshot mode), String Catalogs, entitlements |
 | `AzPimMobile/` | iPhone app (2.0): compact SwiftUI UI, demo mode; shares the store and services of `AzPim/` |
-| `AzPimWidgets/` | iPhone widget extension: Live Activity, *Active roles* and *Favorites* widgets, *Run Favorite* control; draws only, no store, token or network code |
-| `Shared/` | Compiled by both the iPhone app and `AzPimWidgets`: Live Activity attributes (`LiveActivity/`), widget views (`Widgets/`), the *Run Favorite* intent (`Controls/`) |
+| `AzPimWidgets/` | iPhone widget extension: Live Activity, *Active roles* and *Activation groups* widgets, *Run Activation Group* control; draws only, no store, token or network code |
+| `Shared/` | Compiled by both the iPhone app and `AzPimWidgets`: Live Activity attributes (`LiveActivity/`), widget views (`Widgets/`), the *Run Activation Group* intent (`Controls/`) |
 | `AzPimTests/` | Unit tests hosted in the Debug app (`RoleStore` with fakes) |
-| `Packages/AzPimCore/` | UI-free logic: `Auth/` (token providers, `az` runner, JWT claims), `PIM/` (ARM and Graph clients, HTTP client, errors), `Models/` (SwiftData schema, validation, supersession, preferences, deep links), `Activity/` (durations, tickets, quick activation, Extend, favorites, intents), `Resources/` (core strings), tests |
+| `Packages/AzPimCore/` | UI-free logic: `Auth/` (token providers, `az` runner, JWT claims), `PIM/` (ARM and Graph clients, HTTP client, errors), `Models/` (SwiftData schema, validation, supersession, preferences, deep links), `Activity/` (durations, tickets, quick activation, Extend, activation groups, intents), `Resources/` (core strings), tests |
 | `Config/AzPim.xcconfig` | `AZPIM_CLIENT_ID` (optional git-ignored `AzPim.local.xcconfig` override) |
 | `docs/` | Website (GitHub Pages), screenshots (`docs/images/`), admin consent email template |
 | `project.yml` | XcodeGen spec: targets, scheme, Info.plist properties, MSAL and Sparkle pinned to exact revisions |
@@ -1185,11 +1199,11 @@ fixed by the next build.
 - [x] Step 1 — project setup
 - [x] Step 2 — data and sign-in (Azure CLI, Microsoft sign-in)
 - [x] Step 3 — activate, deactivate and track from the menu bar
-- [x] Step 4 — extend, favorites, history, several accounts, Roles window
+- [x] Step 4 — extend, activation groups, history, several accounts, Roles window
 - [ ] Step 5 — quality: error states, accessibility, performance, security reviews (in progress)
 - [x] Step 6 — signed and notarized DMG, automatic updates (Sparkle): 1.0 shipped (build 7); 0.9.4 was the first AzPim build
 - [ ] Later — Mac App Store version
-- [x] 2.0 — AzPim for iPhone: Microsoft sign-in, adaptive layout, Live Activity, widgets, favorites, Control Center,
+- [x] 2.0 — AzPim for iPhone: Microsoft sign-in, adaptive layout, Live Activity, widgets, activation groups, Control Center,
   demo mode, accessibility; on the [App Store](https://apps.apple.com/app/id6846723918)
 
 ## License
