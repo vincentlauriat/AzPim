@@ -247,6 +247,7 @@ private struct RoleDetail: View {
                 Text("Microsoft's description (in English)").font(.caption).foregroundStyle(.secondary)
             }
         }
+        .accessibilityElement(children: .combine)
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .card()

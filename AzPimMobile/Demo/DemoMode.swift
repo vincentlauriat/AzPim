@@ -40,7 +40,7 @@ enum DemoMode {
         let store = RoleStore(context: context, accounts: accounts, notifications: notifications)
         store.durationMemory = .inMemory()
         store.ticketMemory = .inMemory()
-        store.descriptionsURL = nil
+        store.descriptions = RoleDescriptions(url: nil)
         // The demo account's sources never ask for a token; the provider refuses if anything did.
         store.tokenProvider = { _ in DemoTokenProvider() }
         let account = (try? context.fetch(FetchDescriptor<Account>()))?.first

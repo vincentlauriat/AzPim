@@ -66,13 +66,8 @@ final class RoleStore {
     /// source by source, once it has loaded it (stored rows count too, see `Account.facts`).
     var loadedSources: [UUID: Set<RoleSource>] = [:]
     var favoriteSync: FavoriteSyncEngine?   // iCloud (`RoleStore+FavoriteSync`); nil: demo, snapshots, test host
-    /// What each role does, read from Microsoft (`RoleStore+Descriptions`), loaded from `descriptionsURL` on first use.
-    var roleDescriptions = RoleDescriptionCache()
-    /// Where `roleDescriptions` is kept; nil keeps it in memory (demo mode).
-    @ObservationIgnored var descriptionsURL: URL? = RoleDescriptionCache.defaultURL
-    @ObservationIgnored var descriptionsLoaded = false
-    /// Description reads that failed in this launch: not retried until the next one.
-    @ObservationIgnored var descriptionFailures: Set<String> = []
+    /// What each role does (`RoleStore+Descriptions`).
+    var descriptions = RoleDescriptions()
     #if DEBUG
     /// Snapshot fixtures: never refreshed (no `az`, no Keychain).
     @ObservationIgnored var snapshotFrozen = false
@@ -102,6 +97,7 @@ final class RoleStore {
     /// Starts the refresh loop and the countdown clock (once, at launch).
     func start() {
         if autoRefresh == nil { startAutoRefresh() }
+        loadDescriptions()
         guard clock == nil else { return }
         // Rows that expired before launch are handled by the launch refresh, not by a second one.
         refreshedForExpiry = expiredActivationEnd()
@@ -116,7 +112,7 @@ final class RoleStore {
         }
     }
 
-    private func startAutoRefresh(after delay: TimeInterval = 0) {
+    func startAutoRefresh(after delay: TimeInterval = 0) {
         autoRefreshGeneration += 1
         let generation = autoRefreshGeneration
         // The replaced loop is not cancelled: a cancellation would abort its refresh mid-request.
@@ -130,20 +126,6 @@ final class RoleStore {
                 try? await sleep(.seconds(minutes * 60))
             }
         }
-    }
-
-    /// Settings › Refresh interval: the new interval applies at once, counted from the last refresh.
-    func restartAutoRefresh() {
-        let interval = Double(accounts.settings.refreshIntervalMinutes * 60)
-        let elapsed = lastRefresh.map { Date.now.timeIntervalSince($0) } ?? interval   // never refreshed: now
-        startAutoRefresh(after: max(0, interval - elapsed))
-    }
-
-    /// Refresh when the panel opens and the data is older than 60 s (PRD open question 10).
-    func refreshIfStale() async {
-        if let lastRefresh, Date.now.timeIntervalSince(lastRefresh) < 60 { return }
-        // Opening the panel must not pop a Microsoft sign-in window: the banner offers it.
-        await TokenInteraction.$isBackground.withValue(true) { await refresh() }
     }
 
     /// A refresh asked while one runs is not dropped: it runs once more right after (an action's result must show).
@@ -370,6 +352,7 @@ extension RoleStore {
         for id in pendingErrors.keys where !ids.contains(id) { pendingErrors[id] = nil }
         for id in loadedSources.keys where !ids.contains(id) { loadedSources[id] = nil }
         if let filter = accountFilter, !ids.contains(filter) { accountFilter = nil }
+        forgetDescriptions(ofAccountsOtherThan: ids)
     }
 
     /// A superseded account is not refreshed: its cached assignments go (they would count, notify and show twice) and

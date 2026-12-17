@@ -69,7 +69,7 @@ public struct EntraRoleClient: PIMSource {
     }
 
     /// The role definition's description (the eligibility answer usually carries it already, see `eligibilities()`).
-    public func roleDescription(roleDefinitionId: String, roleName: String, scope: String) async throws -> String? {
+    public func roleDescription(roleDefinitionId: String, scope: String) async throws -> RoleDescriptionInfo? {
         let path = "/roleManagement/directory/roleDefinitions/\(BuiltInRoles.definitionId(roleDefinitionId))"
         return try await RoleDescriptionParser.graph(client.json("GET", GraphURL.make(path, select: "description")))
     }
@@ -148,7 +148,7 @@ public struct PIMGroupClient: PIMSource {
 
     /// The group's description (`scope`: the group id). Reading a group may need a scope the app was not granted: the
     /// caller treats an error as no description.
-    public func roleDescription(roleDefinitionId: String, roleName: String, scope: String) async throws -> String? {
+    public func roleDescription(roleDefinitionId: String, scope: String) async throws -> RoleDescriptionInfo? {
         try await RoleDescriptionParser.graph(client.json("GET", GraphURL.make("/groups/\(scope)", select: "description")))
     }
 

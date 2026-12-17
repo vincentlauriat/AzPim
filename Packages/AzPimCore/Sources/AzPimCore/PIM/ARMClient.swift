@@ -88,7 +88,7 @@ public struct ARMClient: PIMSource {
     /// The role definition's `properties.description` (api-version 2022-04-01). The id is scoped to where the role was
     /// read (`/subscriptions/…/roleDefinitions/<guid>`); an eligible user who cannot read there gets an error, so a
     /// built-in role is then read at the tenant root (`/providers/Microsoft.Authorization/roleDefinitions/<guid>`).
-    public func roleDescription(roleDefinitionId: String, roleName: String, scope: String) async throws -> String? {
+    public func roleDescription(roleDefinitionId: String, scope: String) async throws -> RoleDescriptionInfo? {
         let root = "/providers/Microsoft.Authorization/roleDefinitions/\(BuiltInRoles.definitionId(roleDefinitionId))"
         do {
             return try await RoleDescriptionParser.arm(client.json("GET", Self.url(roleDefinitionId,

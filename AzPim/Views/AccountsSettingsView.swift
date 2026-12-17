@@ -54,6 +54,7 @@ struct AccountsSettingsView: View {
             Button("Delete All", role: .destructive) {
                 // Sync off first: the next pull would bring the favorites back (iCloud keeps them for other devices).
                 store.favoriteSync?.reset()
+                store.forgetDescriptions()
                 do { try service.deleteAllLocalData() } catch { self.error = AccountService.message(for: error) }
                 store.pruneDurations()   // no role left: the remembered durations go too
             }

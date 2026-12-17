@@ -278,7 +278,7 @@ final class Harness {
                           notifications: NotificationScheduler(center: center))
         store.durationMemory = .inMemory()   // never the user's preferences
         store.ticketMemory = .inMemory()
-        store.descriptionsURL = nil   // never the user's description cache
+        store.descriptions = RoleDescriptions(url: nil)   // never the user's description cache
         store.tokenProvider = { FakeTokenProvider(mode: $0.mode, objectId: $0.objectId, tenantId: $0.tenantId) }
         store.makeSources = { [unowned self] account, _, _ in self.sources[account.id] ?? [] }
         store.sleep = { [weak self] duration in await self?.slept(duration) }

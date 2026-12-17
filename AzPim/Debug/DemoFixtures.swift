@@ -73,7 +73,9 @@ enum DemoFixtures {
 
         func eligible(_ id: String, _ source: RoleSource, _ name: String, _ scope: String,
                       _ scopeName: String) -> EligibleRole {
-            let role = EligibleRole(id: id, account: account, source: source, roleDefinitionId: "def-\(name)", roleName: name,
+            // Built-in roles carry Microsoft's GUID, as in a real tenant (their description is found by it).
+            let definition = BuiltInRoles.named(name, source: source)?.id ?? "def-\(name)"
+            let role = EligibleRole(id: id, account: account, source: source, roleDefinitionId: definition, roleName: name,
                                     scope: scope, scopeName: scopeName, scopeType: source == .entraRole ? "directory" : "scope")
             context.insert(role)
             return role

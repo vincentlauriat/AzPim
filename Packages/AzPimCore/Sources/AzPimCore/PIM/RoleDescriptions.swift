@@ -7,12 +7,12 @@ public struct RoleExplanation: Sendable, Equatable {
     public enum Origin: Sendable, Equatable {
         /// Written for this app (`BuiltInRoles`), in the app's language.
         case curated
-        /// Microsoft's description, in the app's language (English).
+        /// Microsoft's description of a built-in role, in the app's language (English).
         case microsoft
-        /// Microsoft's description in English while the app is in another language: shown with a caption.
+        /// Microsoft's description of a built-in role in English while the app is in another language: captioned.
         case microsoftEnglish
-        /// The PIM group's own description (written by the tenant's administrators).
-        case group
+        /// Written by the tenant's administrators: a custom role's or a PIM group's description (no caption).
+        case tenant
         /// No description known: a generic sentence about PIM group access.
         case generic
     }
@@ -25,41 +25,72 @@ public struct RoleExplanation: Sendable, Equatable {
         self.origin = origin
     }
 
-    /// Picks the text to show. `microsoft`: the cached description (the group's for a PIM group), nil when unknown.
-    /// French: the curated text when the role is known, else Microsoft's English one (captioned). English: Microsoft's,
-    /// else the curated English text (demo, offline). A PIM group without description gets the generic sentence.
-    public static func resolve(source: RoleSource, roleDefinitionId: String?, roleName: String, microsoft: String?,
-                               locale: Locale? = nil) -> RoleExplanation? {
+    /// Picks the text to show. `described`: the cached description (the group's for a PIM group), nil when unknown.
+    /// French: the curated text when the role is known, else the description (Microsoft's English one captioned).
+    /// English: the description, else the curated English text (demo). A PIM group without description gets the
+    /// generic sentence.
+    public static func resolve(source: RoleSource, roleDefinitionId: String?, roleName: String,
+                               described: RoleDescriptionInfo?, locale: Locale? = nil) -> RoleExplanation? {
         let locale = locale ?? AppLanguage.locale
-        let microsoft = microsoft.flatMap(RoleDescriptionParser.clean)
+        let text = described?.text.flatMap(RoleDescriptionParser.clean)
+        let builtIn = described?.isBuiltIn ?? false
         if source == .pimGroup {
-            if let microsoft { return RoleExplanation(text: microsoft, origin: .group) }
-            let owner = (roleDefinitionId ?? roleName).lowercased() == "owner"
-            let text = owner
-                ? L10n.string("Owners manage this group: they can add or remove its members and owners and change its settings. Being an owner does not give the access granted to members.", locale: locale)
-                : L10n.string("Members of this group get the access granted to it: its Azure and Entra role assignments and the apps and resources shared with it.", locale: locale)
-            return RoleExplanation(text: text, origin: .generic)
+            if let text { return RoleExplanation(text: text, origin: .tenant) }
+            return RoleExplanation(text: genericSentence(owner: (roleDefinitionId ?? roleName).lowercased() == "owner",
+                                                         locale: locale), origin: .generic)
         }
-        let curated = BuiltInRoles.find(source: source, roleDefinitionId: roleDefinitionId, roleName: roleName)
-        if locale.language.languageCode?.identifier == "fr" {
+        let curated = BuiltInRoles.find(source: source, roleDefinitionId: roleDefinitionId)
+        if isFrench(locale) {
             if let curated { return RoleExplanation(text: curated.french, origin: .curated) }
-            return microsoft.map { RoleExplanation(text: $0, origin: .microsoftEnglish) }
+            return text.map { RoleExplanation(text: $0, origin: builtIn ? .microsoftEnglish : .tenant) }
         }
-        if let microsoft { return RoleExplanation(text: microsoft, origin: .microsoft) }
+        if let text { return RoleExplanation(text: text, origin: builtIn ? .microsoft : .tenant) }
         return curated?.english.map { RoleExplanation(text: $0, origin: .curated) }
+    }
+
+    /// True when the curated text is what `resolve` shows: Microsoft's description need not be read.
+    public static func isCurated(source: RoleSource, roleDefinitionId: String?, locale: Locale? = nil) -> Bool {
+        isFrench(locale ?? AppLanguage.locale) && BuiltInRoles.find(source: source, roleDefinitionId: roleDefinitionId) != nil
+    }
+
+    private static func genericSentence(owner: Bool, locale: Locale) -> String {
+        owner ? L10n.string("""
+            Owners manage this group: they can add or remove its members and owners and change its settings. Being an \
+            owner does not give the access granted to members.
+            """, locale: locale)
+            : L10n.string("""
+            Members of this group get the access granted to it: its Azure and Entra role assignments and the apps and \
+            resources shared with it.
+            """, locale: locale)
+    }
+
+    private static func isFrench(_ locale: Locale) -> Bool { locale.language.languageCode?.identifier == "fr" }
+}
+
+/// A role's description as Microsoft returns it. `text` nil: the role has none.
+public struct RoleDescriptionInfo: Codable, Sendable, Equatable {
+    public var text: String?
+    /// A built-in role (Microsoft's text, in English). False for custom roles and groups (the tenant's text).
+    public var isBuiltIn: Bool
+
+    public init(text: String?, isBuiltIn: Bool) {
+        self.text = text.flatMap(RoleDescriptionParser.clean)
+        self.isBuiltIn = isBuiltIn
     }
 }
 
 /// Reads the description out of Microsoft's answers.
 public enum RoleDescriptionParser {
-    /// Graph `unifiedRoleDefinition` or `group`: `description` at the top level.
-    public static func graph(_ object: [String: Any]) -> String? {
-        (object["description"] as? String).flatMap(clean)
+    /// Graph `unifiedRoleDefinition` (`isBuiltIn`) or `group`: `description` at the top level.
+    public static func graph(_ object: [String: Any]) -> RoleDescriptionInfo {
+        RoleDescriptionInfo(text: object["description"] as? String, isBuiltIn: (object["isBuiltIn"] as? Bool) ?? false)
     }
 
-    /// ARM role definition: `properties.description`.
-    public static func arm(_ object: [String: Any]) -> String? {
-        ((object["properties"] as? [String: Any])?["description"] as? String).flatMap(clean)
+    /// ARM role definition: `properties.description`, built-in when `properties.type` is `BuiltInRole`.
+    public static func arm(_ object: [String: Any]) -> RoleDescriptionInfo {
+        let properties = object["properties"] as? [String: Any]
+        return RoleDescriptionInfo(text: properties?["description"] as? String,
+                                   isBuiltIn: (properties?["type"] as? String) == "BuiltInRole")
     }
 
     /// Trimmed; nil when empty.
@@ -75,17 +106,18 @@ public enum RoleDescriptionParser {
 /// permanent assignment (no eligible role) still finds its description.
 public struct RoleDescriptionCache: Codable, Sendable, Equatable {
     public struct Entry: Codable, Sendable, Equatable {
-        /// Nil: Microsoft has no description for this role (not asked again before `maxAge`).
-        public var text: String?
+        public var description: RoleDescriptionInfo
         public var fetchedAt: Date
 
-        public init(text: String?, fetchedAt: Date) {
-            self.text = text
+        public init(description: RoleDescriptionInfo, fetchedAt: Date) {
+            self.description = description
             self.fetchedAt = fetchedAt
         }
     }
 
     public static let maxAge: TimeInterval = 30 * 86_400
+    /// A refresh writes an unchanged description again only after this long (the file is not rewritten every time).
+    public static let refreshAge: TimeInterval = 86_400
 
     public var entries: [String: Entry] = [:]
     /// Local `ActiveAssignment.id` → role definition id.
@@ -103,16 +135,32 @@ public struct RoleDescriptionCache: Codable, Sendable, Equatable {
         return "\(source.rawValue)|\(id)"
     }
 
-    public func text(for key: String) -> String? { entries[key]?.text }
+    public func description(for key: String) -> RoleDescriptionInfo? { entries[key]?.description }
 
-    /// True when never fetched, or fetched more than `maxAge` ago.
+    /// True when never read, or read more than `maxAge` ago.
     public func needsFetch(_ key: String, now: Date = .now) -> Bool {
         guard let entry = entries[key] else { return true }
         return now.timeIntervalSince(entry.fetchedAt) > Self.maxAge
     }
 
-    public mutating func record(_ text: String?, for key: String, at date: Date = .now) {
-        entries[key] = Entry(text: text.flatMap(RoleDescriptionParser.clean), fetchedAt: date)
+    public mutating func record(_ description: RoleDescriptionInfo, for key: String, at date: Date = .now) {
+        entries[key] = Entry(description: description, fetchedAt: date)
+    }
+
+    /// A refresh's answer: recorded when new, different, or older than `refreshAge`. False when nothing changed.
+    @discardableResult
+    public mutating func refresh(_ description: RoleDescriptionInfo, for key: String, at date: Date = .now) -> Bool {
+        if let entry = entries[key], entry.description == description,
+           date.timeIntervalSince(entry.fetchedAt) < Self.refreshAge { return false }
+        record(description, for: key, at: date)
+        return true
+    }
+
+    /// Forgets the assignments of the accounts not in `accountIds` (local ids start with the account id).
+    public mutating func keepDefinitions(ofAccounts accountIds: Set<UUID>) {
+        definitions = definitions.filter { key, _ in
+            UUID(uuidString: String(key.prefix { $0 != "|" })).map(accountIds.contains) ?? false
+        }
     }
 
     /// Empty when the file is missing or unreadable.
@@ -157,7 +205,7 @@ private extension JSONDecoder {
 public struct BuiltInRole: Sendable, Equatable {
     public let source: RoleSource
     public let id: String
-    /// Microsoft's English display name (permanent assignments and the demo tenant, which carry no GUID).
+    /// Microsoft's English display name (`named(_:source:)`: the demo tenant's fixtures).
     public let name: String
     public let french: String
     /// Microsoft's description, kept only for the demo tenant's roles (shown in English without network).
@@ -170,15 +218,16 @@ public enum BuiltInRoles {
         (roleDefinitionId.split(separator: "/").last.map(String.init) ?? roleDefinitionId).lowercased()
     }
 
-    /// By GUID; by English name only when the id is not a GUID (permanent assignment, demo tenant): a custom role keeps
-    /// its own description even if it borrowed a built-in name.
-    public static func find(source: RoleSource, roleDefinitionId: String?, roleName: String) -> BuiltInRole? {
-        if let raw = roleDefinitionId {
-            let id = definitionId(raw)
-            if UUID(uuidString: id) != nil { return all.first { $0.source == source && $0.id == id } }
-        }
-        let name = roleName.lowercased()
-        return all.first { $0.source == source && $0.name.lowercased() == name }
+    /// By GUID only: a custom role keeps its own description even if it borrowed a built-in name.
+    public static func find(source: RoleSource, roleDefinitionId: String?) -> BuiltInRole? {
+        guard let raw = roleDefinitionId else { return nil }
+        let id = definitionId(raw)
+        return all.first { $0.source == source && $0.id == id }
+    }
+
+    /// By Microsoft's English name: only for fixtures that carry no GUID (the demo tenant).
+    public static func named(_ name: String, source: RoleSource) -> BuiltInRole? {
+        all.first { $0.source == source && $0.name.caseInsensitiveCompare(name) == .orderedSame }
     }
 
     // swiftlint:disable line_length

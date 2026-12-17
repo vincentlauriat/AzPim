@@ -35,7 +35,8 @@ public actor DemoPIMBackend {
         let assignments = account.activeAssignments.map { row in
             RemoteAssignment(id: row.id.hasPrefix(prefix) ? String(row.id.dropFirst(prefix.count)) : row.id,
                              source: row.source,
-                             roleDefinitionId: row.eligibleRole?.roleDefinitionId ?? "demo-\(row.roleName)",
+                             roleDefinitionId: row.eligibleRole?.roleDefinitionId
+                                ?? BuiltInRoles.named(row.roleName, source: row.source)?.id ?? "demo-\(row.roleName)",
                              roleName: row.roleName, scope: row.scope, scopeName: row.scopeName, type: row.assignmentType,
                              startAt: row.startAt, endAt: row.endAt, linkedEligibilityId: row.eligibleRole?.remoteId)
         }
@@ -133,8 +134,8 @@ public struct DemoPIMSource: PIMSource {
     }
 
     /// Microsoft's description of the demo's built-in roles, from the app (no request); none for its groups.
-    public func roleDescription(roleDefinitionId: String, roleName: String, scope: String) async throws -> String? {
-        BuiltInRoles.find(source: source, roleDefinitionId: roleDefinitionId, roleName: roleName)?.english
+    public func roleDescription(roleDefinitionId: String, scope: String) async throws -> RoleDescriptionInfo? {
+        RoleDescriptionInfo(text: BuiltInRoles.find(source: source, roleDefinitionId: roleDefinitionId)?.english, isBuiltIn: true)
     }
 
     /// The demo tenant has no approval role: nothing ever waits.
