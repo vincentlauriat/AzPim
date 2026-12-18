@@ -90,6 +90,7 @@ enum SnapshotRunner {
                            to: directory.appending(path: "window-\(item.rawValue.lowercased())-\(suffix).png"),
                            env: env)
                 }
+                renderRolesStates(env: env, directory: directory, scheme: scheme)
                 defaults.removePersistentDomain(forName: suiteName)
                 for (name, query) in [("search", "reader"), ("search-none", "nothing like this")] {
                     render(MenuBarPanel(initialQuery: query), size: NSSize(width: Theme.panelWidth, height: 1400),
@@ -117,6 +118,21 @@ enum SnapshotRunner {
             renderContrast(env: env, directory: directory, defaults: defaults)
             renderOnboarding(env: env, directory: directory)
         }
+    }
+
+    /// Roles Window with an active role selected, then with no activation (the activations are put back).
+    private static func renderRolesStates(env: Env, directory: URL, scheme: ColorScheme) {
+        let suffix = scheme == .dark ? "dark" : "light", size = NSSize(width: 1100, height: 720)
+        let rows = ((try? env.container.mainContext.fetch(FetchDescriptor<ActiveAssignment>())) ?? []).filter { $0.endAt != nil }
+        env.store.focusedRoleId = rows.first { $0.account?.mode == .msal && $0.source == .entraRole }?.detailRowId
+        render(MainWindow(snapshot: .roles), size: size, scheme: scheme,
+               to: directory.appending(path: "window-roles-selected-\(suffix).png"), env: env)
+        env.store.focusedRoleId = nil
+        let ends = rows.map(\.endAt)
+        rows.forEach { $0.endAt = .now - 60 }
+        render(MainWindow(snapshot: .roles), size: size, scheme: scheme,
+               to: directory.appending(path: "window-roles-empty-\(suffix).png"), env: env)
+        zip(rows, ends).forEach { $0.endAt = $1 }
     }
 
     /// Offline, next expiry in hours, 1 pending: the longest hero line.
@@ -174,7 +190,7 @@ enum SnapshotRunner {
         window.contentView = hosting
         window.orderFrontRegardless()
         hosting.layoutSubtreeIfNeeded()
-        RunLoop.main.run(until: .now + 0.6)
+        RunLoop.main.run(until: .now + 1.2)   // past the dials' 0.9 s sweep
         let fitting = hosting.fittingSize
         if fitting.height > 0, fitting.height < size.height, size.width == Theme.panelWidth {
             window.setContentSize(NSSize(width: size.width, height: fitting.height))

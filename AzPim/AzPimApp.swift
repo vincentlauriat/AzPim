@@ -145,13 +145,13 @@ struct AzPimApp: App {
 
         Window("AzPim", id: WindowID.main) {
             MainWindow()
-                .frame(minWidth: 760, minHeight: 480)
+                .frame(minWidth: 960, minHeight: 520)
                 .onOpenURL { DeepLinkHandler.handle($0) }
                 .environment(accounts)
                 .environment(store)
                 .modelContainer(container)
         }
-        .defaultSize(width: 980, height: 640)
+        .defaultSize(width: 1100, height: 720)
         .handlesExternalEvents(matching: ["open", "activate", "role"])
         .commands {
             CommandGroup(replacing: .newItem) {}

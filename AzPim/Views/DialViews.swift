@@ -1,7 +1,7 @@
 import AzPimCore
 import SwiftUI
 
-/// The iPhone's visual language ("Dials", after the app icon: a shield with a countdown dial): a ring for the time
+/// The visual language of both apps ("Dials", after the app icon: a shield with a countdown dial): a ring for the time
 /// left of an activation, a tinted rounded square for the source of a role.
 
 extension SourceIcon {
@@ -96,7 +96,11 @@ struct DialCardBackground: ViewModifier {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         content
             .background {
+                #if os(iOS)
                 shape.fill(Color(uiColor: .secondarySystemGroupedBackground))
+                #else
+                shape.fill(Theme.cardFill)
+                #endif
                 if let glow {
                     shape.fill(LinearGradient(colors: [glow.opacity(0.16), glow.opacity(0.02)],
                                               startPoint: .topLeading, endPoint: .bottomTrailing))
@@ -112,12 +116,14 @@ extension View {
         modifier(DialCardBackground(radius: radius, glow: glow))
     }
 
+    #if os(iOS)
     /// A card on its own list row: no row background or separator, the card's own spacing.
     func cardRow() -> some View {
         listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
             .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
     }
+    #endif
 }
 
 /// No role active: the dial's outline and how to start one.

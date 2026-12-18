@@ -710,16 +710,6 @@
         }
       }
     },
-    "Activatable through PIM" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activables via PIM"
-          }
-        }
-      }
-    },
     "Activate" : {
       "localizations" : {
         "fr" : {
@@ -1044,16 +1034,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actif"
-          }
-        }
-      }
-    },
-    "Active PIM" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PIM actifs"
           }
         }
       }
@@ -3051,16 +3031,6 @@
     "MSAL" : {
       "shouldTranslate" : false
     },
-    "Managed by your administrator" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gérés par votre administrateur"
-          }
-        }
-      }
-    },
     "Max %@" : {
       "localizations" : {
         "fr" : {
@@ -3254,16 +3224,6 @@
         }
       }
     },
-    "Next expiry in %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prochaine expiration dans %@"
-          }
-        }
-      }
-    },
     "Next expiry: %@" : {
       "localizations" : {
         "fr" : {
@@ -3320,16 +3280,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun compte pour l’instant : ajoutez-en un plus tard dans Réglages › Comptes."
-          }
-        }
-      }
-    },
-    "No activation" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune activation"
           }
         }
       }
@@ -5244,40 +5194,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "lire les règles PIM"
-          }
-        }
-      }
-    },
-    "tile.eligible" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eligible"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Éligibles"
-          }
-        }
-      }
-    },
-    "tile.permanent" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permanent"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permanents"
           }
         }
       }

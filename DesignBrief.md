@@ -71,7 +71,7 @@ San Francisco (system font) only.
 | Onboarding | 3 pages, 520 × 420 pt; big SF Symbol, one sentence, one primary button; privacy promise visible on page 1 |
 | Menu Bar Panel | Active roles first (what matters now), then favorites, then eligible; empty Active section collapses to one line "No active role" |
 | Activation Sheet | Role + scope on top; duration presets as segmented control; justification field focused; policy hints in secondary text ("Max 8 h · Ticket required · Approval required") |
-| Roles Window | Table with columns Role, Scope, Source, Account, Status, Ends; detail pane with policy and assignment path ("via group SG-…") |
+| Roles Window | Active roles band on top (iPhone « Dials » look): the activation ending first as a hero card with a large dial, Extend and Deactivate, the others as cards beside it. Below: table with Role (dial or tinted source badge), Scope, State, Account; detail pane with policy and description |
 | History Window | Table: Time, Role, Scope, Action, Status, Duration, Time-to-activation; header card with median time-to-activation and count, last 30 days |
 | Favorites Window | List of favorites left, roles of the selected favorite right with default duration and justification per role |
 | Accounts Settings | One row per account: avatar initials, UPN, tenant name, mode badge (CLI / Microsoft), Entra status (enabled / consent required / n/a) |
