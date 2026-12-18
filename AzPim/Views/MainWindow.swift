@@ -65,7 +65,7 @@ struct MainWindow: View {
                 }
                 .tag(item)
             }
-            .navigationSplitViewColumnWidth(min: 200, ideal: 215, max: 280)
+            .navigationSplitViewColumnWidth(min: 200, ideal: 215, max: 240)
         } detail: {
             switch snapshot ?? selection ?? .roles {
             case .roles: RolesView()

@@ -11,8 +11,15 @@ struct ActiveRolesBand: View {
     /// Eligible role of the row shown in the detail pane.
     let selectedId: String?
     let select: (String) -> Void
-    /// Last Extend result, for the role it was asked for.
-    @State private var extendResult: String?
+    /// Extend results by eligible role id, until dismissed or the next Extend of that role; after a minute, only those
+    /// of a role no longer active stay (a failed re-activation must not go unnoticed).
+    @State private var extendResults: [String: ExtendResult] = [:]
+
+    private struct ExtendResult: Equatable {
+        let token = UUID()
+        let roleName: String, text: String
+        var old = false
+    }
 
     private static let height: CGFloat = 178
 
@@ -44,11 +51,25 @@ struct ActiveRolesBand: View {
                 // Fixed: its wrapping text, measured at the narrowest width, would raise the window's minimum height.
                 EmptyDialCard().frame(height: 96)
             }
-            if let extendResult {
-                Text(extendResult).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+            ForEach(shownResults, id: \.key) { id, result in
+                HStack(spacing: 6) {
+                    // Two lines at most: long wrapping text would raise the window's minimum height.
+                    Text("\(result.roleName): \(result.text)").font(.caption).foregroundStyle(.secondary)
+                        .textSelection(.enabled).lineLimit(2).help(result.text)
+                    Button { extendResults[id] = nil } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Dismiss")
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var shownResults: [(key: String, value: ExtendResult)] {
+        let active = Set(activations.compactMap { $0.assignment.eligibleRole?.id })
+        return extendResults.filter { !$0.value.old || !active.contains($0.key) }.sorted { $0.value.roleName < $1.value.roleName }
     }
 
     private func card(_ row: PanelAssignment, hero: Bool) -> some View {
@@ -61,15 +82,17 @@ struct ActiveRolesBand: View {
 
     /// As the panel's Extend: says it started, then how it ended (its errors included).
     private func extend(_ role: EligibleRole) {
-        let id = role.id
-        extendResult = nil
+        // Copies: a refresh may delete the role while the request runs.
+        let id = role.id, name = "\(role.displayRoleName) · \(role.displayScopeName)"
+        extendResults[id] = nil
         VoiceOverAnnouncer.post(String(localized: "Extending \(role.displayRoleName)…"))
         Task {
             let text = await store.extend(eligibleRoleId: id)
-            extendResult = text
+            let result = ExtendResult(roleName: name, text: text)
+            extendResults[id] = result
             VoiceOverAnnouncer.post(text)
             try? await Task.sleep(for: .seconds(60))
-            if extendResult == text { extendResult = nil }
+            if extendResults[id]?.token == result.token { extendResults[id]?.old = true }
         }
     }
 }
@@ -130,6 +153,7 @@ private struct ActiveDialCard: View {
                     }
                     .buttonStyle(.borderedProminent).tint(Theme.accentFill)
                     .disabled(store.isOffline)
+                    .accessibilityLabel("Extend \(assignment.displayRoleName)")
                 }
                 Button(role: .destructive) { confirming = true } label: {
                     Label("Deactivate", systemImage: "stop.circle").frame(maxWidth: .infinity)
@@ -137,6 +161,7 @@ private struct ActiveDialCard: View {
                 }
                 .buttonStyle(.bordered)
                 .disabled(!canDeactivate)
+                .accessibilityLabel("Deactivate \(assignment.displayRoleName)")
                 .help(deactivateHelp)
                 .popover(isPresented: $confirming) { DeactivateQuestion(assignment: assignment, isPresented: $confirming) }
             }
@@ -156,26 +181,36 @@ private struct ActiveDialCard: View {
                     Button { extend(role) } label: { symbol("clock.arrow.circlepath", Theme.accent, enabled: !store.isOffline) }
                         .disabled(store.isOffline)
                         .help("Extend")
-                        .accessibilityLabel("Extend")
+                        .accessibilityLabel("Extend \(assignment.displayRoleName)")
                 }
                 Button { confirming = true } label: { symbol("stop.fill", Theme.danger, enabled: canDeactivate) }
                     .disabled(!canDeactivate)
                     .help(deactivateHelp)
-                    .accessibilityLabel("Deactivate")
+                    .accessibilityLabel("Deactivate \(assignment.displayRoleName)")
                     .popover(isPresented: $confirming) { DeactivateQuestion(assignment: assignment, isPresented: $confirming) }
             }
         }
         .buttonStyle(.plain)
         title(.body.weight(.semibold), lines: 1)
         Spacer(minLength: 0)
-        Text(Countdown.compact(remaining.isFinite ? remaining : 0))
-            .font(.system(.title3, design: .rounded, weight: .semibold)).monospacedDigit()
-            .foregroundStyle(Theme.remaining(remaining))
-            .accessibilityHidden(true)   // spoken in words by the title
+        if assignment.endAt != nil {
+            Text(Countdown.compact(remaining))
+                .font(.system(.title3, design: .rounded, weight: .semibold)).monospacedDigit()
+                .foregroundStyle(Theme.remaining(remaining))
+                .accessibilityHidden(true)   // spoken in words by the title
+        }
     }
 
     /// Role, scope and the row's last error: one VoiceOver element that opens the detail.
-    private func title(_ font: Font, lines: Int) -> some View {
+    @ViewBuilder private func title(_ font: Font, lines: Int) -> some View {
+        if let open {
+            titleText(font, lines: lines).accessibilityAddTraits(.isButton).accessibilityAction { open() }
+        } else {
+            titleText(font, lines: lines)
+        }
+    }
+
+    private func titleText(_ font: Font, lines: Int) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(assignment.displayRoleName).font(font).lineLimit(lines).help(assignment.displayRoleName)
             Text(assignment.displayScopeName).font(.callout).foregroundStyle(.secondary)
@@ -193,7 +228,6 @@ private struct ActiveDialCard: View {
                                              state: busy ? .busy : .active(remaining: remaining.isFinite ? remaining : nil),
                                              alsoPermanent: alsoPermanent, error: store.rowErrors[assignment.id]))
         .accessibilityAddTraits(selected ? [.isSelected, .updatesFrequently] : .updatesFrequently)
-        .accessibilityAction { open?() }
     }
 
     @ViewBuilder private var menu: some View {

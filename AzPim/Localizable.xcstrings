@@ -2590,6 +2590,16 @@
         }
       }
     },
+    "Extend %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prolonger %@"
+          }
+        }
+      }
+    },
     "Extend %@ — %@" : {
       "localizations" : {
         "en" : {

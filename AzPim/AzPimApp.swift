@@ -145,7 +145,7 @@ struct AzPimApp: App {
 
         Window("AzPim", id: WindowID.main) {
             MainWindow()
-                .frame(minWidth: 960, minHeight: 520)
+                .frame(minWidth: 990, minHeight: 520)
                 .onOpenURL { DeepLinkHandler.handle($0) }
                 .environment(accounts)
                 .environment(store)

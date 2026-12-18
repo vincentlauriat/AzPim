@@ -38,7 +38,8 @@ struct RolesView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ActiveRolesBand(activations: activations, selectedId: selection) { store.focusedRoleId = $0 }
+            ActiveRolesBand(activations: activations, selectedId: rows.contains { $0.id == selection } ? selection : nil,
+                            select: show)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
             Divider()
@@ -49,14 +50,20 @@ struct RolesView: View {
         .navigationTitle("Roles")
         .onChange(of: store.focusedRoleId, initial: true) { _, id in
             guard let id else { return }
-            // Clear the filters so the row is visible, then select it.
+            show(id)
+            store.focusedRoleId = nil
+        }
+    }
+
+    /// Selects a role, clearing the filters only when they hide it.
+    private func show(_ id: RoleRow.ID) {
+        if !rows.contains(where: { $0.id == id }) {
             search = ""
             source = nil
             accountId = nil
             state = .all
-            selection = id
-            store.focusedRoleId = nil
         }
+        selection = id
     }
 
     private var split: some View {
@@ -66,9 +73,9 @@ struct RolesView: View {
                 TableColumn("Role") { row in
                     RoleNameCell(row: row)
                 }
-                .width(min: 170, ideal: 230)
+                .width(min: 150, ideal: 230)
                 TableColumn("Scope") { row in Text(row.displayScopeName).lineLimit(1).truncationMode(.middle) }
-                    .width(min: 90, ideal: 140)
+                    .width(min: 80, ideal: 140)
                 TableColumn("State") { row in StateBadge(row: row, now: store.now) }
                     .width(min: 120, ideal: 150)
                 // Always present: conditional table columns need macOS 14.4.
@@ -80,11 +87,11 @@ struct RolesView: View {
                     AddToFavoriteMenu(role: role)
                 }
             }
-            .frame(minWidth: 500)
+            .frame(minWidth: 480)
 
             Group {
                 if let row = rows.first(where: { $0.id == selection }) {
-                    RoleDetail(row: row)
+                    RoleDetail(row: row).id(row.id)   // its question and dial never move to another role
                 } else {
                     ContentUnavailableView(activeRoles.isEmpty ? emptyTitle : String(localized: "Select a role"),
                                            systemImage: "key.horizontal",
@@ -144,6 +151,8 @@ private struct RoleNameCell: View {
             Text(row.displayRoleName).fontWeight(row.assignment?.endAt != nil ? .semibold : .regular).lineLimit(1)
         }
         .padding(.vertical, 3)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(row.displayRoleName), \(TypeTag.text(row.source))"))
     }
 }
 
@@ -278,6 +287,7 @@ private struct RoleDetail: View {
             HStack { actionButtons(role, block: block) }
             VStack(alignment: .leading) { actionButtons(role, block: block) }
         }
+        .onChange(of: row.assignment?.id) { confirmingDeactivate = false }
         .popover(isPresented: $confirmingDeactivate) {
             if let assignment = row.assignment {
                 DeactivateQuestion(assignment: assignment, isPresented: $confirmingDeactivate)

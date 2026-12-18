@@ -127,6 +127,9 @@ enum SnapshotRunner {
         env.store.focusedRoleId = rows.first { $0.account?.mode == .msal && $0.source == .entraRole }?.detailRowId
         render(MainWindow(snapshot: .roles), size: size, scheme: scheme,
                to: directory.appending(path: "window-roles-selected-\(suffix).png"), env: env)
+        // The smallest window (`AzPimApp`): nothing cut.
+        render(MainWindow(snapshot: .roles), size: NSSize(width: 990, height: 520), scheme: scheme,
+               to: directory.appending(path: "window-roles-minimum-\(suffix).png"), env: env)
         env.store.focusedRoleId = nil
         let ends = rows.map(\.endAt)
         rows.forEach { $0.endAt = .now - 60 }
