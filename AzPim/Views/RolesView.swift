@@ -24,12 +24,10 @@ struct RolesView: View {
         let supersession = store.supersession(accounts)
         return roles.filter { role in role.account.map { !supersession.hides($0.id, role.source) } == true }
     }
-    /// Live assignments of the accounts in use, without superseded ones.
-    private var liveAssignments: [ActiveAssignment] {
-        let supersession = store.supersession(accounts)
-        return assignments.filter { row in
-            row.isLive(at: store.now) && row.account.map { !supersession.hides($0.id, row.source) } == true
-        }
+    /// Activations by expiry, with the panel's rules (one account per identity, one row per role).
+    private var activations: [PanelAssignment] {
+        PanelModel(accounts: activeAccounts, assignments: assignments, supersession: store.supersession(accounts),
+                   now: store.now).activations
     }
 
     private var rows: [RoleRow] {
@@ -40,7 +38,8 @@ struct RolesView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            statStrip
+            ActiveRolesBand(activations: activations, selectedId: rows.contains { $0.id == selection } ? selection : nil,
+                            select: show)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
             Divider()
@@ -51,35 +50,20 @@ struct RolesView: View {
         .navigationTitle("Roles")
         .onChange(of: store.focusedRoleId, initial: true) { _, id in
             guard let id else { return }
-            // Clear the filters so the row is visible, then select it.
-            search = ""
-            source = nil
-            accountId = nil
-            state = .all
-            selection = id
+            show(id)
             store.focusedRoleId = nil
         }
     }
 
-    /// Juicy-style KPI tiles: what is active right now, what can be activated.
-    private var statStrip: some View {
-        let merged = RoleMerge.merge(liveAssignments.map(\.facts))
-        let activated = liveAssignments.filter { $0.assignmentType == .activated }
-        let permanent = merged.filter { $0.type == .assigned }
-        let next = activated.compactMap(\.endAt).min()
-        return HStack(spacing: 10) {
-            StatTile(label: String(localized: "Active PIM"), value: "\(activated.count)",
-                     note: next.map { String(localized: "Next expiry in \(Countdown.full($0.timeIntervalSince(store.now)))") }
-                        ?? String(localized: "No activation"),
-                     tint: activated.isEmpty ? .secondary : Theme.active, icon: "bolt.fill")
-            StatTile(label: String(localized: "tile.permanent", defaultValue: "Permanent"), value: "\(permanent.count)",
-                     note: String(localized: "Managed by your administrator"), icon: "lock.fill")
-            StatTile(label: String(localized: "tile.eligible", defaultValue: "Eligible"), value: "\(activeRoles.count)",
-                     note: String(localized: "Activatable through PIM"), tint: Theme.accent, icon: "key.horizontal.fill")
-            StatTile(label: String(localized: "Accounts"), value: "\(activeAccounts.count)",
-                     note: activeAccounts.first.map { $0.tenantName ?? $0.upn } ?? String(localized: "None"),
-                     icon: "person.crop.circle")
+    /// Selects a role, clearing the filters only when they hide it.
+    private func show(_ id: RoleRow.ID) {
+        if !rows.contains(where: { $0.id == id }) {
+            search = ""
+            source = nil
+            accountId = nil
+            state = .all
         }
+        selection = id
     }
 
     private var split: some View {
@@ -87,34 +71,34 @@ struct RolesView: View {
             Table(rows, selection: $selection) {
                 // The role name gets the room; a long scope is cut in the middle instead.
                 TableColumn("Role") { row in
-                    Label(row.displayRoleName, systemImage: SourceIcon.name(row.source)).lineLimit(1)
+                    RoleNameCell(row: row)
                 }
-                .width(min: 170, ideal: 230)
+                .width(min: 150, ideal: 230)
                 TableColumn("Scope") { row in Text(row.displayScopeName).lineLimit(1).truncationMode(.middle) }
-                    .width(min: 90, ideal: 140)
+                    .width(min: 80, ideal: 140)
                 TableColumn("State") { row in StateBadge(row: row, now: store.now) }
-                    .width(min: 90, ideal: 210)
+                    .width(min: 120, ideal: 150)
                 // Always present: conditional table columns need macOS 14.4.
                 TableColumn("Account") { row in Text(row.account?.tenantName ?? row.account?.upn ?? "") }
-                    .width(min: 70, ideal: 90)
+                    .width(min: 56, ideal: 80)
             }
             .contextMenu(forSelectionType: RoleRow.ID.self) { ids in
                 if let id = ids.first, let role = rows.first(where: { $0.id == id })?.role {
                     AddToFavoriteMenu(role: role)
                 }
             }
-            .frame(minWidth: 420)
+            .frame(minWidth: 480)
 
             Group {
                 if let row = rows.first(where: { $0.id == selection }) {
-                    RoleDetail(row: row)
+                    RoleDetail(row: row).id(row.id)   // its question and dial never move to another role
                 } else {
                     ContentUnavailableView(activeRoles.isEmpty ? emptyTitle : String(localized: "Select a role"),
                                            systemImage: "key.horizontal",
                                            description: Text(accounts.isEmpty ? String(localized: "Add an account to get started.") : ""))
                 }
             }
-            .frame(minWidth: 260, idealWidth: 300, maxWidth: 380, maxHeight: .infinity)
+            .frame(minWidth: 260, idealWidth: 300, maxWidth: 340, maxHeight: .infinity)
         }
     }
 
@@ -153,6 +137,25 @@ struct RolesView: View {
     }
 }
 
+/// Role column: a small dial while the role is activated, else its source in a tinted square.
+private struct RoleNameCell: View {
+    let row: RoleRow
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if let assignment = row.assignment, assignment.endAt != nil {
+                ActivationDial(assignment: assignment, size: 26)
+            } else {
+                SourceBadge(source: row.source, size: 26)
+            }
+            Text(row.displayRoleName).fontWeight(row.assignment?.endAt != nil ? .semibold : .regular).lineLimit(1)
+        }
+        .padding(.vertical, 3)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(row.displayRoleName), \(TypeTag.text(row.source))"))
+    }
+}
+
 private struct StateBadge: View {
     let row: RoleRow
     let now: Date
@@ -184,10 +187,12 @@ private struct RoleDetail: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 8) {
-                        Image(systemName: SourceIcon.name(row.source))
-                            .font(.system(size: 18, weight: .semibold))
-                            .foregroundStyle(row.assignment != nil ? Theme.active : Theme.accent)
+                    HStack(spacing: 12) {
+                        if let assignment = row.assignment, assignment.endAt != nil {
+                            ActivationDial(assignment: assignment, size: 56)
+                        } else {
+                            SourceBadge(source: row.source, size: 40)
+                        }
                         Text(row.displayRoleName).font(.display(22, weight: .semibold))
                     }
                     Text(row.displayScopeName).foregroundStyle(.secondary)
@@ -277,28 +282,38 @@ private struct RoleDetail: View {
 
     @ViewBuilder private func actions(_ role: EligibleRole) -> some View {
         let block = row.assignment == nil ? activateBlock(role) : nil
-        HStack {
-            if store.busy.contains(role.id) || row.assignment.map(store.isBusy) == true {
-                ProgressView().controlSize(.small)
-            } else if let assignment = row.assignment {
-                Button("Deactivate", role: .destructive) { confirmingDeactivate = true }
-                    .disabled(Date.now.timeIntervalSince(assignment.startAt) < 300 || store.isOffline)
-                    .help("Azure refuses deactivation within 5 minutes of activation")
-                    .confirmationDialog("Deactivate \(assignment.displayRoleName)?", isPresented: $confirmingDeactivate) {
-                        Button("Deactivate", role: .destructive) { Task { await store.deactivate(assignment) } }
-                    } message: {
-                        Text(assignment.displayScopeName)
-                    }
-            } else {
-                Button("Activate…") { activating = true }.buttonStyle(.borderedProminent).tint(Theme.accentFill)
-                    .disabled(block != nil)
+        // Side by side, stacked when the pane is too narrow for both titles in full.
+        ViewThatFits(in: .horizontal) {
+            HStack { actionButtons(role, block: block) }
+            VStack(alignment: .leading) { actionButtons(role, block: block) }
+        }
+        .onChange(of: row.assignment?.id) { confirmingDeactivate = false }
+        .popover(isPresented: $confirmingDeactivate) {
+            if let assignment = row.assignment {
+                DeactivateQuestion(assignment: assignment, isPresented: $confirmingDeactivate)
             }
-            Menu("Add to activation group") { AddToFavoriteMenu(role: role) }.fixedSize()
         }
         // Why Activate… cannot be pressed (the form itself is checked in the sheet).
         if !store.busy.contains(role.id), let block {
             Text(block.message).font(.caption).foregroundStyle(.secondary)
         }
+    }
+
+    @ViewBuilder private func actionButtons(_ role: EligibleRole, block: ActivationBlock?) -> some View {
+        Group {
+            if store.busy.contains(role.id) || row.assignment.map(store.isBusy) == true {
+                ProgressView().controlSize(.small)
+            } else if let assignment = row.assignment {
+                Button("Deactivate", role: .destructive) { confirmingDeactivate = true }
+                    .disabled(assignment.isTooRecentToDeactivate(at: .now) || store.isOffline)
+                    .help("Azure refuses deactivation within 5 minutes of activation")
+            } else {
+                Button("Activate…") { activating = true }.buttonStyle(.borderedProminent).tint(Theme.accentFill)
+                    .disabled(block != nil)
+            }
+            Menu("Add to activation group") { AddToFavoriteMenu(role: role) }
+        }
+        .fixedSize()
     }
 
     /// Read once per body; `store.now` follows the store clock (a sent request's 15-minute window).

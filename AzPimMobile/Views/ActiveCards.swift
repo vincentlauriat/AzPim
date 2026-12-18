@@ -2,13 +2,6 @@ import AzPimCore
 import SwiftUI
 
 extension ActiveAssignment {
-    /// The roles list row this assignment opens (`RoleRow.id`): an activation's eligible role, a permanent assignment
-    /// itself. Nil for an activation whose eligibility is unknown (its source failed, or it was removed): no detail.
-    var detailRowId: String? { assignmentType == .activated ? eligibleRole?.id : id }
-
-    /// Azure refuses deactivation within 5 minutes of activation (BackendSchema › business rules).
-    func isTooRecentToDeactivate(at now: Date) -> Bool { now.timeIntervalSince(startAt) < 300 }
-
     /// VoiceOver label of its card: « Contributor, rg-app-prod ».
     var spokenName: String { "\(displayRoleName), \(displayScopeName)" }
 

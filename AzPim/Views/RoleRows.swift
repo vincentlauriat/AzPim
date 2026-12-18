@@ -77,6 +77,15 @@ struct RoleRow: Identifiable {
     var searchText: String { "\(roleName) \(scopeName) \(displayRoleName) \(displayScopeName) \(account?.upn ?? "")" }
 }
 
+extension ActiveAssignment {
+    /// The roles list row this assignment opens (`RoleRow.id`): an activation's eligible role, a permanent assignment
+    /// itself. Nil for an activation whose eligibility is unknown (its source failed, or it was removed): no detail.
+    var detailRowId: String? { assignmentType == .activated ? eligibleRole?.id : id }
+
+    /// Azure refuses deactivation within 5 minutes of activation (BackendSchema › business rules).
+    func isTooRecentToDeactivate(at now: Date) -> Bool { now.timeIntervalSince(startAt) < 300 }
+}
+
 /// State filter of the roles list.
 enum RoleStateFilter: String, CaseIterable, Identifiable {
     case all = "All", eligible = "Eligible", active = "Active", permanent = "Permanent"

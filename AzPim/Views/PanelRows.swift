@@ -47,7 +47,7 @@ struct EligibleRow: View {
                 // VoiceOver: the text is one element with the row's label and actions; the button stays a child, for
                 // Full Keyboard Access.
                 HStack(spacing: 8) {
-                    Image(systemName: SourceIcon.name(role.source)).frame(width: 22).foregroundStyle(Theme.accent)
+                    SourceBadge(source: role.source, size: 28)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(role.displayRoleName).font(.system(size: 13, weight: .medium)).lineLimit(1)
                         Text(role.memberType == .group ? String(localized: "\(role.displayScopeName) · via group") : role.displayScopeName)
@@ -92,7 +92,7 @@ struct EligibleRow: View {
             }
             .frame(minHeight: 40)
             if let error = store.rowErrors[role.id] {
-                Text(error).font(.caption).foregroundStyle(Theme.danger).textSelection(.enabled).padding(.leading, 30).padding(.bottom, 4)
+                Text(error).font(.caption).foregroundStyle(Theme.danger).textSelection(.enabled).padding(.leading, 36).padding(.bottom, 4)
                     .accessibilityHidden(true)   // read with the row's label
             }
         }
@@ -125,7 +125,7 @@ struct ActiveRow: View {
     }
 
     /// Azure refuses deactivation within 5 minutes of activation (BackendSchema › business rules).
-    private var tooRecent: Bool { Date.now.timeIntervalSince(assignment.startAt) < 300 }
+    private var tooRecent: Bool { assignment.isTooRecentToDeactivate(at: .now) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -152,9 +152,9 @@ struct ActiveRow: View {
                     deactivateButton
                 }
             }
-            .frame(minHeight: 40)
+            .frame(minHeight: 46)
             if let error = store.rowErrors[assignment.id] {
-                Text(error).font(.caption).foregroundStyle(Theme.danger).textSelection(.enabled).padding(.leading, 30).padding(.bottom, 4)
+                Text(error).font(.caption).foregroundStyle(Theme.danger).textSelection(.enabled).padding(.leading, 36).padding(.bottom, 4)
                     .accessibilityHidden(true)   // read with the row's label
             }
         }
@@ -165,7 +165,7 @@ struct ActiveRow: View {
     /// Icon, name, type and scope: for VoiceOver the row's element, with its label and actions.
     private var summary: some View {
         HStack(spacing: 8) {
-            Image(systemName: SourceIcon.name(assignment.source)).frame(width: 22).foregroundStyle(Theme.active)
+            ActivationDial(assignment: assignment, size: 34)
             VStack(alignment: .leading, spacing: 1) {
                 // The role name keeps the full width; the type tag and the scope share the second line.
                 Text(assignment.displayRoleName).font(.system(size: 13, weight: .medium)).lineLimit(1)
@@ -214,25 +214,7 @@ struct ActiveRow: View {
         .disabled(tooRecent || store.isOffline)
         .help(tooRecent ? "Can't deactivate within 5 minutes of activation" : "Deactivate")
         .popover(isPresented: confirmShown) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Deactivate \(assignment.displayRoleName)?").font(.headline)
-                Text(assignment.displayScopeName).font(.caption).foregroundStyle(.secondary)
-                HStack {
-                    Spacer()
-                    Button("Cancel") { confirmShown.wrappedValue = false }
-                        .keyboardShortcut(.cancelAction)
-                    Button("Deactivate", role: .destructive) {
-                        confirmShown.wrappedValue = false
-                        let id = assignment.id
-                        Task {
-                            if await !store.deactivate(assignment) { VoiceOverAnnouncer.post(store.rowErrors[id]) }
-                        }
-                    }
-                    .keyboardShortcut(.defaultAction)
-                }
-            }
-            .padding(14)
-            .frame(width: 260)
+            DeactivateQuestion(assignment: assignment, isPresented: confirmShown)
         }
     }
 
@@ -262,7 +244,7 @@ struct PermanentRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: SourceIcon.name(assignment.source)).frame(width: 22).foregroundStyle(.secondary)
+            SourceBadge(source: assignment.source, size: 28)
             VStack(alignment: .leading, spacing: 1) {
                 Text(assignment.displayRoleName).font(.system(size: 13, weight: .medium)).lineLimit(1)
                 HStack(spacing: 4) {
