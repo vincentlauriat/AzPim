@@ -76,7 +76,7 @@ targets:
         # Writes the .stringsdata the String Catalog check reads (Scripts/check-localizations.py).
         SWIFT_EMIT_LOC_STRINGS: YES
         MARKETING_VERSION: "1.1"
-        CURRENT_PROJECT_VERSION: "9"
+        CURRENT_PROJECT_VERSION: "10"
         MACOSX_DEPLOYMENT_TARGET: "14.0"
         ARCHS: "$(ARCHS_STANDARD)"
         ENABLE_HARDENED_RUNTIME: YES
