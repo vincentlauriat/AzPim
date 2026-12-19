@@ -539,7 +539,7 @@ no other read starts and the rest waits for a later refresh. The Activation Shee
 
 A `.sent` request is settled by the next refreshes (`RequestTracker`): its own status, or what Azure lists (the role became
 active since, or is no longer active). When the answer to a write is lost (timeout, 5xx, unreadable body), the request is
-never sent again: the list of activations is read for a few seconds to find out.
+never sent again: the list of activations is read for up to about 45 s to find out.
 
 ### Pagination, throttling and retries
 
@@ -759,7 +759,7 @@ Then, once for all accounts:
 **Diagnostics.** *Settings › Diagnostics* (both apps) shows, per account, the last complete sync and the state of each
 source, then iCloud sync and the duration of the last refresh. *Copy the report* gives the same as text, without any
 account, organization, role or Microsoft message. `Account.lastRefreshAt` is the last refresh in which every source
-answered; after a failure the banners say how old the data is.
+answered; after a failure the banners say that some roles may be out of date, and when the last complete sync was.
 
 **Decisions are notified.** A local request that was `pendingApproval` and is now decided is notified, if it was
 sent less than 24 h ago. A cancel started from the app is never notified as a decision.
