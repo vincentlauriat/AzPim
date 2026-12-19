@@ -131,7 +131,7 @@ struct RefreshTests {
         await entra.fail(with: URLError(.notConnectedToInternet))
         await entra.set(requestStatus: .failure(URLError(.notConnectedToInternet)))
         await harness.refresh()
-        #expect(RoleStore.needsPolling(record))
+        #expect(RequestTracker.needsPolling(record))
         #expect(record.status == .pendingApproval)
         #expect(harness.store.refreshErrors[account.id] == [.entraRole: .offline])
         #expect(harness.role(account, "g1") != nil)   // the failed source keeps its rows
@@ -142,7 +142,7 @@ struct RefreshTests {
         await entra.set(requestStatus: .success(.provisioned))
         await harness.refresh()
         #expect(record.status == .provisioned)
-        #expect(!RoleStore.needsPolling(record))
+        #expect(!RequestTracker.needsPolling(record))
         #expect(harness.center.immediate.map(\.title) == ["Request approved: Global Reader"])
         #expect(harness.center.immediate.map(\.body) == ["Directory — the role is active."])
     }
@@ -171,7 +171,7 @@ struct RefreshTests {
 
         // Decided: no longer polled, never notified again.
         await harness.refresh()
-        #expect(!RoleStore.needsPolling(record))
+        #expect(!RequestTracker.needsPolling(record))
         #expect(harness.center.immediate.count == 1)
     }
 

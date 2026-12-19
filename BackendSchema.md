@@ -27,7 +27,7 @@ this document describes the **local SwiftData store** on the user's Mac and the 
 | msalHomeAccountId | String | no | nil | MSAL only; token itself stays in Keychain |
 | directoryAccess | enum `notApplicable` \| `notRequested` \| `consentRequired` \| `enabled` | yes | `notApplicable` (CLI) / `notRequested` (MSAL) | |
 | sortOrder | Int | yes | 0 | |
-| lastRefreshAt | Date | no | nil | |
+| lastRefreshAt | Date | no | nil | last refresh in which every source answered |
 
 Indexes: unique (`tenantId`, `objectId`, `mode`).
 
@@ -67,7 +67,7 @@ Indexes: (`account`, `source`), `roleName`.
 | assignmentType | enum `activated` \| `assigned` | yes | — | `assigned` = permanent, cannot be deactivated |
 | startAt | Date | yes | — | |
 | endAt | Date | no | nil | nil = permanent |
-| notifiedAt | Date | no | nil | expiry notification already sent |
+| notifiedAt | Date | no | nil | planned date of the expiry reminder, once the system accepted it |
 | fetchedAt | Date | yes | now | |
 
 Indexes: (`account`), `endAt`.

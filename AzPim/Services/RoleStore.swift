@@ -13,7 +13,8 @@ final class RoleStore {
     /// Bumped when the refresh loop is restarted (new interval): an older loop stops at its next wake-up.
     @ObservationIgnored private var autoRefreshGeneration = 0
 
-    private(set) var isRefreshing = false
+    private let refreshes = RefreshCoordinator()
+    var isRefreshing: Bool { refreshes.isRunning }
     private(set) var lastRefresh: Date?
     /// Errors of the last refresh, per account and source, as user messages.
     private(set) var refreshErrors: [UUID: [RoleSource: ErrorKind]] = [:]
@@ -58,9 +59,6 @@ final class RoleStore {
     /// Eligible roles with an extension in flight (a second tap on another notification is refused). Their active
     /// row shows busy through `isBusy`.
     var extending: Set<String> = []
-    private var refreshRequested = false
-    /// The pending rerun was asked by the user, not by a timer (it may open a sign-in window).
-    @ObservationIgnored private var userRefreshRequested = false
     /// Role to show in the Roles Window (notification tap, `azpim://role`); cleared once shown.
     var focusedRoleId: String?
     /// Account filter of the panel (nil = all accounts, T4.4).
@@ -137,28 +135,15 @@ final class RoleStore {
         }
     }
 
-    /// A refresh asked while one runs is not dropped: it runs once more right after (an action's result must show).
-    /// The end of a pass (reminders) waits too, so it is inside the loop: a request made meanwhile gets its own pass.
+    /// One pass at a time (`RefreshCoordinator`). Its end (reminders) waits too, so it is part of the pass.
     func refresh() async {
         #if DEBUG
         if snapshotFrozen { return }
         #endif
-        guard !isRefreshing else {
-            refreshRequested = true
-            if !TokenInteraction.isBackground { userRefreshRequested = true }
-            return
-        }
-        isRefreshing = true
-        defer { isRefreshing = false }
-        var background = TokenInteraction.isBackground
-        repeat {
-            refreshRequested = false
-            userRefreshRequested = false
+        await refreshes.run(background: TokenInteraction.isBackground) { background in
             await refreshAccounts(background: background)
             await finishPass()
-            // A rerun asked by the user (Sign in, ⌘R) may open a sign-in window even if this run started in the background.
-            background = !userRefreshRequested
-        } while refreshRequested
+        }
     }
 
     /// The accounts load at the same time, each shown as soon as it answers. Accounts of one identity go one after the
@@ -369,7 +354,7 @@ extension RoleStore {
             context.delete(assignment)
         }
         guard let replacement else { return }
-        for record in account.records where Self.needsPolling(record) {
+        for record in account.records where RequestTracker.needsPolling(record) {
             record.eligibleRoleId = supersession.resolve(eligibleRoleId: record.eligibleRoleId, source: record.source)
             record.account = replacement
         }
