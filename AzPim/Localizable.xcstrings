@@ -4458,7 +4458,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déconnecte tous les comptes, supprime les rôles en cache, les groupes d’activation, l’historique ainsi que les durées et tickets mémorisés, et désactive la synchronisation des groupes d’activation. La disposition du panneau, le raccourci, le réglage des liens et la langue sont conservés ; les autres réglages reviennent à leur valeur par défaut. Les groupes d’activation de votre iCloud restent pour vos autres appareils. Vos rôles dans Azure ne changent pas."
+            "value" : "Déconnecte tous les comptes, supprime les rôles en cache, les groupes d’activation, l’historique ainsi que les durées et tickets mémorisés, et désactive la synchronisation des groupes d’activation. La disposition du panneau, le raccourci, le réglage des liens et la langue sont conservés ; les autres réglages reviennent à leur valeur par défaut. Les groupes d’activation de votre iCloud restent pour vos autres appareils. Vos rôles dans Azure ne changent pas."
           }
         }
       }
