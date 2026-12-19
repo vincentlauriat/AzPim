@@ -1,5 +1,6 @@
 import AzPimCore
 import Foundation
+import os
 import UserNotifications
 
 /// A local notification as plain values: a `UNNotificationRequest` is built only where it is added (Swift 6.1 rejects
@@ -21,7 +22,8 @@ protocol NotificationCenterClient: Sendable {
     func pendingIdentifiers() async -> [String]
     func removePending(withIdentifiers ids: [String])
     func removeDelivered(withIdentifiers ids: [String])
-    func add(_ notification: LocalNotification) async
+    /// Throws when the system refuses it (notifications not allowed, limit reached).
+    func add(_ notification: LocalNotification) async throws
     /// The user lets AzPim post alerts (authorized or provisional, alerts enabled).
     func isAuthorized() async -> Bool
 }
@@ -50,7 +52,7 @@ struct SystemNotificationCenter: NotificationCenterClient {
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids)
     }
 
-    func add(_ notification: LocalNotification) async {
+    func add(_ notification: LocalNotification) async throws {
         let content = UNMutableNotificationContent()
         content.title = notification.title
         content.body = notification.body
@@ -59,7 +61,7 @@ struct SystemNotificationCenter: NotificationCenterClient {
         if let roleId = notification.roleId { content.userInfo = [NotificationScheduler.roleKey: roleId] }
         let trigger = notification.delay.map { UNTimeIntervalNotificationTrigger(timeInterval: $0, repeats: false) }
         let request = UNNotificationRequest(identifier: notification.id, content: content, trigger: trigger)
-        try? await UNUserNotificationCenter.current().add(request)
+        try await UNUserNotificationCenter.current().add(request)
     }
 
     func isAuthorized() async -> Bool {
@@ -94,7 +96,9 @@ final class NotificationScheduler: NSObject, UNUserNotificationCenterDelegate {
     #else
     nonisolated static let extendOpensApp = false
     #endif
+    nonisolated private static let log = Logger(subsystem: "fr.vincentlauriat.azpim", category: "Notifications")
     private let center: any NotificationCenterClient
+    private var hasRescheduled = false
     /// Opens the app on the notification's role (eligible role id, nil for follow-ups).
     var onOpen: ((String?) -> Void)?
     /// Runs the extension and returns the follow-up text.
@@ -115,38 +119,79 @@ final class NotificationScheduler: NSObject, UNUserNotificationCenterDelegate {
         opensApp ? [.authenticationRequired, .foreground] : [.authenticationRequired]
     }
 
+    private struct ReminderPlan {
+        let row: ActiveAssignment
+        let end: Date
+        let fireAt: Date
+        let reminder: LocalNotification
+    }
+
+    /// Brings the reminders in line with the activations: one already planned as it should be stays, one whose role is no
+    /// longer active goes, the others are added (same identifier: the system replaces the old one).
+    /// `notifiedAt` holds the planned fire date, written only once the system took the reminder: after a refusal the next
+    /// refresh tries again. A date already passed means delivered, or about to be (a reminder due now is planned 1 s
+    /// ahead): never posted twice.
     func reschedule(activations: [ActiveAssignment], leadMinutes: Int) async {
-        // Decided before any `await`: the rows may be deleted meanwhile (account removed). `notifiedAt` holds the
-        // planned fire date; only a date already passed means "delivered" (a lead-time change reschedules).
+        // Decided before any `await`: the rows may be deleted meanwhile (account removed).
         let now = Date.now
-        var requests: [LocalNotification] = []
+        var plans: [ReminderPlan] = []
+        var wanted = Set<String>(), kept: [String: Date] = [:]
         for assignment in activations {
             guard let end = assignment.endAt, end > now else { continue }
+            let roleId = assignment.eligibleRole?.id
+            let id = Self.prefix + (roleId ?? assignment.id)
+            wanted.insert(id)
+            let planned = assignment.notifiedAt
             var fireAt = end.addingTimeInterval(-Double(leadMinutes) * 60)
             if fireAt <= now {
                 // Already inside the lead window (short activation, late launch): notify now, once.
-                if let planned = assignment.notifiedAt, planned <= now { continue }
+                if let planned, planned <= now { continue }
                 fireAt = now
+            } else if planned == fireAt {
+                kept[id] = fireAt
             }
-            assignment.notifiedAt = fireAt
-            let roleId = assignment.eligibleRole?.id
             let time = end.appFormatted(date: .omitted, time: .shortened), lead = ISODuration.label(Double(leadMinutes) * 60)
-            requests.append(LocalNotification(
-                id: Self.prefix + (roleId ?? assignment.id), title: "\(assignment.displayRoleName) — \(assignment.displayScopeName)",
+            plans.append(ReminderPlan(row: assignment, end: end, fireAt: fireAt, reminder: LocalNotification(
+                id: id, title: "\(assignment.displayRoleName) — \(assignment.displayScopeName)",
                 body: String(localized: "Expires at \(time) (\(lead))."), sound: true,
-                category: roleId == nil ? nil : Self.category, roleId: roleId, delay: max(1, fireAt.timeIntervalSince(now))))
+                category: roleId == nil ? nil : Self.category, roleId: roleId, delay: max(1, fireAt.timeIntervalSince(now)))))
         }
-        let pending = await center.pendingIdentifiers().filter { $0.hasPrefix(Self.prefix) }
-        center.removePending(withIdentifiers: pending)
-        for request in requests {
-            await center.add(request)
+        let pending = Set(await center.pendingIdentifiers().filter { $0.hasPrefix(Self.prefix) })
+        center.removePending(withIdentifiers: pending.subtracting(wanted).sorted())
+        // The first pass of a launch writes them all again: the language may have changed since they were planned.
+        let refreshTexts = !hasRescheduled
+        hasRescheduled = true
+        for plan in plans {
+            let id = plan.reminder.id
+            // Planned as it should be: left alone while it waits, and never posted twice once it fired.
+            let planned = kept[id] == plan.fireAt
+            if planned && (plan.fireAt <= .now || (!refreshTexts && pending.contains(id))) { continue }
+            let accepted = await post(plan.reminder)
+            let isCurrent = plan.row.modelContext != nil && !plan.row.isDeleted && plan.row.endAt == plan.end
+            if accepted {
+                if isCurrent { plan.row.notifiedAt = plan.fireAt }
+            } else if isCurrent, plan.row.notifiedAt == nil {
+                center.removePending(withIdentifiers: [id])   // a reminder of the activation this one replaced
+            }
+        }
+    }
+
+    /// False when the system refused it; the log holds the error code only.
+    private func post(_ notification: LocalNotification) async -> Bool {
+        do {
+            try await center.add(notification)
+            return true
+        } catch {
+            let code = error as NSError
+            Self.log.error("Notification refused: \(code.domain, privacy: .public) \(code.code, privacy: .public)")
+            return false
         }
     }
 
     /// Immediate notification (follow-ups, approval decisions). False when notifications are not allowed (nothing shows).
     @discardableResult
     func notify(title: String, body: String) async -> Bool {
-        await center.add(LocalNotification(id: UUID().uuidString, title: title, body: body))
+        guard await post(LocalNotification(id: UUID().uuidString, title: title, body: body)) else { return false }
         return await center.isAuthorized()
     }
 
@@ -156,8 +201,7 @@ final class NotificationScheduler: NSObject, UNUserNotificationCenterDelegate {
     @discardableResult
     func notifyResult(title: String, body: String, roleId: String? = nil) async -> Bool {
         guard await center.isAuthorized() else { return false }
-        await center.add(LocalNotification(id: Self.resultPrefix + UUID().uuidString, title: title, body: body, roleId: roleId))
-        return true
+        return await post(LocalNotification(id: Self.resultPrefix + UUID().uuidString, title: title, body: body, roleId: roleId))
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification)

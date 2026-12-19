@@ -140,7 +140,7 @@ public struct DemoPIMSource: PIMSource {
 
     /// The demo tenant has no approval role: nothing ever waits.
     public func pendingRequests() async throws -> [RemoteRequest] { [] }
-    public func status(ofRequest id: String) async throws -> RequestStatus { .provisioned }
+    public func status(ofRequest id: String, action: ActivationAction) async throws -> RequestStatus { .provisioned }
     public func cancel(request id: String) async throws {}
 }
 

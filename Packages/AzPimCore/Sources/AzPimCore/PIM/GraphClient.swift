@@ -60,12 +60,13 @@ public struct EntraRoleClient: PIMSource {
         body["scheduleInfo"] = GraphURL.schedule(input.duration)
         if let ticketInfo = input.ticketInfo { body["ticketInfo"] = ticketInfo }
         return try await GraphURL.outcome(client.json("POST", GraphURL.make("/roleManagement/directory/roleAssignmentScheduleRequests"),
-                                                      body: body))
+                                                      body: body), action: .activate)
     }
 
     public func deactivate(_ eligibility: RemoteEligibility, principalId: String) async throws -> RequestOutcome {
         try await GraphURL.outcome(client.json("POST", GraphURL.make("/roleManagement/directory/roleAssignmentScheduleRequests"),
-                                               body: request(eligibility, principalId: principalId, action: "selfDeactivate")))
+                                               body: request(eligibility, principalId: principalId, action: "selfDeactivate")),
+                                   action: .deactivate)
     }
 
     /// The role definition's description (the eligibility answer usually carries it already, see `eligibilities()`).
@@ -137,13 +138,14 @@ public struct PIMGroupClient: PIMSource {
         body["scheduleInfo"] = GraphURL.schedule(input.duration)
         if let ticketInfo = input.ticketInfo { body["ticketInfo"] = ticketInfo }
         return try await GraphURL.outcome(client.json(
-            "POST", GraphURL.make("/identityGovernance/privilegedAccess/group/assignmentScheduleRequests"), body: body))
+            "POST", GraphURL.make("/identityGovernance/privilegedAccess/group/assignmentScheduleRequests"), body: body),
+            action: .activate)
     }
 
     public func deactivate(_ eligibility: RemoteEligibility, principalId: String) async throws -> RequestOutcome {
         try await GraphURL.outcome(client.json(
             "POST", GraphURL.make("/identityGovernance/privilegedAccess/group/assignmentScheduleRequests"),
-            body: request(eligibility, principalId: principalId, action: "selfDeactivate")))
+            body: request(eligibility, principalId: principalId, action: "selfDeactivate")), action: .deactivate)
     }
 
     /// The group's description (`scope`: the group id). Reading a group may need a scope the app was not granted: the
@@ -173,8 +175,9 @@ enum GraphURL {
          "expiration": ["type": "afterDuration", "duration": duration]]
     }
 
-    static func outcome(_ response: [String: Any]) -> RequestOutcome {
-        RequestOutcome(requestId: response["id"] as? String, status: RequestOutcome.status(from: response["status"] as? String))
+    static func outcome(_ response: [String: Any], action: ActivationAction) -> RequestOutcome {
+        RequestOutcome(requestId: response["id"] as? String,
+                       status: RequestOutcome.status(from: response["status"] as? String, action: action))
     }
 
     static func policy(_ client: AuthorizedClient, scopeId: String, scopeType: String,

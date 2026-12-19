@@ -223,6 +223,10 @@ public final class FavoriteSyncEngine {
     @discardableResult
     public func pull() -> Bool {
         guard let store, observing else { return false }
+        // Saved apart first: undoing a pull that cannot be saved must not undo anything else.
+        if context.hasChanges {
+            do { try context.save() } catch { return false }
+        }
         let remote = RemoteFavorites(store)
         guard let locals = try? context.fetch(FetchDescriptor<Favorite>()) else { return false }
         // An empty store (signed out, a reset account) proves nothing was deleted: nothing is taken as vanished.

@@ -64,7 +64,7 @@ struct ExtendTests {
     }
 
     @Test func extendStopsWhenTheDeactivationFails() async throws {
-        await arm.set(deactivate: .failure(PIMError.http(status: 500, code: nil, message: "Boom")))
+        await arm.set(deactivate: .failure(PIMError.http(status: 400, code: nil, message: "Boom")))
         let text = await harness.store.extend(eligibleRoleId: roleId)
         #expect(text.hasPrefix("Couldn't extend: Boom"))
         #expect(text.hasSuffix("The role is still active."))

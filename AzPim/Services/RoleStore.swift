@@ -22,7 +22,7 @@ final class RoleStore {
     /// The network is unreachable: actions are disabled, cached data stays visible.
     var isOffline: Bool { refreshErrors.values.contains { $0.values.contains(.offline) } }
     /// Rows with a request in flight (local EligibleRole / ActiveAssignment id): a second request is refused.
-    private var inFlight: Set<String> = []
+    var inFlight: Set<String> = []
     /// Rows shown busy: a request in flight, or an extension (including its waits between attempts).
     var busy: Set<String> { inFlight.union(extending) }
     /// Last error per row (local EligibleRole / ActiveAssignment id).
@@ -84,6 +84,12 @@ final class RoleStore {
     @ObservationIgnored var durationMemory = DurationMemory.defaults(.standard)
     /// Ticket system per tenant and last ticket number per role (`PreferenceKeys.ticketSystems`, `.lastTickets`).
     @ObservationIgnored var ticketMemory = TicketMemory.defaults(.standard)
+    /// Extensions started and not finished, to tell the user about one the app did not survive (`RoleStore+Deactivation`).
+    @ObservationIgnored var extendJournal = ExtendJournal.defaults(.standard)
+    /// Writes the local store (`persist`).
+    @ObservationIgnored var saveContext: @MainActor (ModelContext) throws -> Void = { try $0.save() }
+    /// The last write of the local store failed: history and remembered fields may be incomplete, whatever Azure answered.
+    var storageFailed = false
 
     init(context: ModelContext, accounts: AccountService, notifications: NotificationScheduler) {
         self.context = context
@@ -129,6 +135,7 @@ final class RoleStore {
     }
 
     /// A refresh asked while one runs is not dropped: it runs once more right after (an action's result must show).
+    /// The end of a pass (reminders) waits too, so it is inside the loop: a request made meanwhile gets its own pass.
     func refresh() async {
         #if DEBUG
         if snapshotFrozen { return }
@@ -144,38 +151,51 @@ final class RoleStore {
         repeat {
             refreshRequested = false
             userRefreshRequested = false
-            // A pass the user asked for (⌘R, Sign in, even queued behind a timer refresh) reads the Azure CLI again:
-            // `az login` / `az logout` count now.
-            if !background { await accounts.clearCLICache() }
-            let list = (try? context.fetch(FetchDescriptor<Account>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
-            forgetRemovedAccounts(keeping: Set(list.map(\.id)))
+            await refreshAccounts(background: background)
+            await finishPass()
             // A rerun asked by the user (Sign in, ⌘R) may open a sign-in window even if this run started in the background.
-            await TokenInteraction.$isBackground.withValue(background) {
-                for account in list {
-                    // Decided per account: the Microsoft sign-in may have just loaded its sources in this pass.
-                    let supersession = self.supersession(list)
-                    if supersession.isRetired(account.id) {
-                        self.retire(account, into: list.first { $0.id == supersession.replacedBy[account.id] },
-                                    supersession: supersession)
-                    } else {
-                        await self.refresh(account)
-                    }
-                }
-            }
             background = !userRefreshRequested
         } while refreshRequested
+    }
+
+    private func refreshAccounts(background: Bool) async {
+        // A pass the user asked for (⌘R, Sign in, even queued behind a timer refresh) reads the Azure CLI again:
+        // `az login` / `az logout` count now.
+        if !background { await accounts.clearCLICache() }
+        let all = (try? context.fetch(FetchDescriptor<Account>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
+        forgetRemovedAccounts(keeping: Set(all.map(\.id)))
+        await TokenInteraction.$isBackground.withValue(background) {
+            for account in all {
+                // An account may be removed while an earlier one loads.
+                let list = all.filter(Self.isStored)
+                guard Self.isStored(account) else { continue }
+                // Decided per account: the Microsoft sign-in may have just loaded its sources in this pass.
+                let supersession = self.supersession(list)
+                if supersession.isRetired(account.id) {
+                    self.retire(account, into: list.first { $0.id == supersession.replacedBy[account.id] },
+                                supersession: supersession)
+                } else {
+                    await self.refresh(account)
+                }
+            }
+        }
+    }
+
+    private func finishPass() async {
         if !isOffline { lastOnline = .now }
         lastRefresh = .now
         reconcileFavorites()
         purgeHistory()
         await notifications.reschedule(activations: activeActivations(), leadMinutes: accounts.settings.notificationLeadMinutes)
-        try? context.save()   // after reschedule: it records `notifiedAt`
+        persist()   // after reschedule: it records `notifiedAt`
+        await reportInterruptedExtensions()
     }
 
     private func refresh(_ account: Account) async {
         // Accounts that never had directory access offered: one silent try per launch, no window (decision 5).
         if account.mode == .msal, account.directoryAccess == .notRequested {
             await accounts.trySilentDirectoryAccess(for: account)
+            guard Self.isStored(account) else { return }
         }
         let service: PIMService
         do {
@@ -186,7 +206,7 @@ final class RoleStore {
         }
         let snapshot = await service.refresh()
         // Removed while its refresh was in flight: nothing to store.
-        guard account.modelContext != nil, !account.isDeleted else { return }
+        guard Self.isStored(account) else { return }
         var errors: [RoleSource: ErrorKind] = [:]
         for (source, error) in snapshot.errors {
             if case TokenError.consentRequired = error {
@@ -199,8 +219,9 @@ final class RoleStore {
         loadedSources[account.id, default: []].formUnion(service.sources.map(\.source).filter { snapshot.errors[$0] == nil })
         apply(snapshot, to: account, failedSources: Set(snapshot.errors.keys))
         account.lastRefreshAt = snapshot.fetchedAt
+        confirmSentRequests(of: account, failedSources: Set(snapshot.errors.keys))
         await refreshPolicies(of: account, service: service)
-        guard account.modelContext != nil, !account.isDeleted else { return }
+        guard Self.isStored(account) else { return }
         await refreshPending(of: account, service: service, failedSources: Set(snapshot.errors.keys))
     }
 
@@ -210,12 +231,13 @@ final class RoleStore {
             if let fetched = role.policyFetchedAt, Date.now.timeIntervalSince(fetched) < 86_400 { continue }
             if let failed = policyFailedAt[role.id], Date.now.timeIntervalSince(failed) < 3600 { continue }
             guard let source = service.source(for: role.source) else { continue }
-            if let policy = try? await source.policy(for: role.remote) {
-                role.policy = policy
-                policyFailedAt[role.id] = nil
-            } else {
-                policyFailedAt[role.id] = .now
-            }
+            let roleId = role.id
+            let policy = try? await source.policy(for: role.remote)
+            // The account (and its roles) may be removed while the policy is read.
+            guard Self.isStored(account) else { return }
+            guard Self.isStored(role) else { continue }
+            if let policy { role.policy = policy }
+            policyFailedAt[roleId] = policy == nil ? .now : nil
         }
     }
 
@@ -231,14 +253,15 @@ final class RoleStore {
     func activate(_ role: EligibleRole, input: ActivationInput, viaFavorite: String? = nil, fromPanel: Bool = true,
                   action: ActivationAction = .activate, refreshAfter: Bool = true,
                   discardIfAlreadyActive: Bool = false, remembersDuration: Bool = false) async -> RequestStatus? {
-        guard let account = role.account else { return nil }
+        guard Self.isStored(role), let account = role.account else { return nil }
+        let roleId = role.id
         // One request per row: a second tap, a second sheet or a favorite during an Extend must not submit it twice.
         guard action == .extend || !extending.contains(role.id), inFlight.insert(role.id).inserted else {
             rowErrors[role.id] = ActivationBlock.inProgress.message
             lastActivationError[role.id] = nil
             return nil
         }
-        defer { inFlight.remove(role.id) }
+        defer { inFlight.remove(roleId) }
         rowErrors[role.id] = nil
         lastActivationError[role.id] = nil
         let record = ActivationRecord(account: account, eligibleRoleId: role.id, roleName: role.roleName,
@@ -251,72 +274,48 @@ final class RoleStore {
             guard let source = try PIMService(sources: sources(for: account)).source(for: role.source) else {
                 throw TokenError.consentRequired
             }
-            let outcome = try await source.activate(role.remote, principalId: account.objectId, input: input)
+            let outcome = try await send(input, for: role.remote, principalId: account.objectId, source: source)
+            // The account was removed meanwhile: its role and history are gone, only Azure's answer is left.
+            guard Self.isStored(record) else { return Self.isRefusal(outcome.status) ? nil : outcome.status }
             record.remoteRequestId = outcome.requestId
             // Azure answered but did not apply the request: a failure, shown on the row (the role can be activated again).
-            if [.failed, .denied, .canceled].contains(outcome.status) { throw RequestRefused(status: outcome.status) }
+            if Self.isRefusal(outcome.status) { throw RequestRefused(status: outcome.status) }
             record.status = outcome.status
-            rowErrors[role.id] = nil   // a refused duplicate meanwhile left its message
+            rowErrors[roleId] = nil   // a refused duplicate meanwhile left its message
             if outcome.status == .provisioned { record.completedAt = .now }
-            // An empty justification (optional, quick activation) never replaces the one remembered for the sheet,
-            // favorites and Extend.
-            if !input.justification.isEmpty { role.lastJustification = input.justification }
-            if remembersDuration { rememberDuration(input.duration, for: role) }   // the Activation Sheet only
-            rememberTicket(input, for: role)   // the sheet and the grouped favorite sheet
-            try? context.save()
-            if refreshAfter { await refresh() }
-            return outcome.status
+            remember(input, for: role, duration: remembersDuration)
+            persist()
+            guard refreshAfter else { return outcome.status }
+            await refresh()
+            // That refresh may have confirmed the request, or read that it was refused (said on the row).
+            let final = Self.isStored(record) ? record.status : outcome.status
+            return Self.isRefusal(final) ? nil : final
         } catch {
             let alreadyActive = ExtendPlan.isAlreadyActive(error)
-            lastActivationError[role.id] = (Self.message(for: error), alreadyActive)
+            lastActivationError[roleId] = (Self.message(for: error), alreadyActive)
+            guard Self.isStored(record) else { return nil }
             if discardIfAlreadyActive && alreadyActive {
                 context.delete(record)
             } else {
                 record.status = (error as? RequestRefused)?.status ?? .failed
                 record.errorMessage = Self.message(for: error)
-                rowErrors[role.id] = record.errorMessage
+                rowErrors[roleId] = record.errorMessage
             }
-            try? context.save()
+            persist()
             return nil
         }
     }
+}
 
-    @discardableResult
-    func deactivate(_ assignment: ActiveAssignment, refreshAfter: Bool = true) async -> Bool {
-        guard let account = assignment.account, let role = assignment.eligibleRole else {
-            rowErrors[assignment.id] = String(localized: "This assignment is permanent and cannot be deactivated.")
-            return false
-        }
-        // The row may be deleted by a refresh while the request runs: use copies after the first `await`.
-        let rowId = assignment.id
-        guard inFlight.insert(rowId).inserted else { return false }
-        defer { inFlight.remove(rowId) }
-        rowErrors[rowId] = nil
-        let record = ActivationRecord(account: account, eligibleRoleId: role.id, roleName: role.roleName,
-                                      scopeName: role.scopeName, source: role.source, action: .deactivate)
-        context.insert(record)
-        do {
-            guard let source = try PIMService(sources: sources(for: account)).source(for: role.source) else {
-                throw TokenError.consentRequired
-            }
-            let outcome = try await source.deactivate(role.remote, principalId: account.objectId)
-            record.remoteRequestId = outcome.requestId
-            record.status = outcome.status == .failed ? .failed : .provisioned
-            record.completedAt = .now
-            if record.status == .failed {
-                record.errorMessage = RequestRefused(status: .failed).errorDescription
-                rowErrors[rowId] = record.errorMessage
-            }
-            try? context.save()
-            if refreshAfter { await refresh() }
-            return record.status == .provisioned
-        } catch {
-            record.status = .failed
-            record.errorMessage = Self.message(for: error)
-            rowErrors[rowId] = record.errorMessage
-            try? context.save()
-            return false
-        }
+extension RoleStore {
+    /// What an accepted request leaves for the next one.
+    private func remember(_ input: ActivationInput, for role: EligibleRole, duration: Bool) {
+        guard Self.isStored(role) else { return }
+        // An empty justification (optional, quick activation) never replaces the one remembered for the sheet,
+        // favorites and Extend.
+        if !input.justification.isEmpty { role.lastJustification = input.justification }
+        if duration { rememberDuration(input.duration, for: role) }   // the Activation Sheet only
+        rememberTicket(input, for: role)   // the sheet and the grouped favorite sheet
     }
 }
 

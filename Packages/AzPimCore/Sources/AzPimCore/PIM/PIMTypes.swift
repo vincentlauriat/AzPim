@@ -149,11 +149,20 @@ public struct RequestOutcome: Sendable, Equatable {
         self.message = message
     }
 
-    /// Maps ARM / Graph request status strings.
-    public static func status(from raw: String?) -> RequestStatus {
+    /// Maps ARM / Graph request status strings. The same word means different things per request: Microsoft answers
+    /// `Revoked` to a self-deactivation it applied, while a revoked activation is one that no longer holds.
+    /// A request merely accepted or still being provisioned is `sent` (to confirm), never `provisioned`.
+    public static func status(from raw: String?, action: ActivationAction) -> RequestStatus {
+        if action == .deactivate {
+            switch raw?.lowercased() {
+            case "revoked", "provisioned": return .provisioned
+            // Words about an approved or scheduled request: they do not say the access is gone.
+            case "granted", "scheduled", "adminapproved", "schedulecreated": return .sent
+            default: break
+            }
+        }
         switch raw?.lowercased() {
-        case "provisioned", "granted", "scheduled", "provisioningstarted", "pendingprovisioning", "accepted",
-             "adminapproved", "schedulecreated":
+        case "provisioned", "granted", "scheduled", "adminapproved", "schedulecreated":
             return .provisioned
         case "pendingapproval", "pendingapprovalprovisioning", "pendingadmindecision", "pendingevaluation":
             return .pendingApproval
@@ -190,8 +199,9 @@ public protocol PIMSource: Sendable {
     func deactivate(_ eligibility: RemoteEligibility, principalId: String) async throws -> RequestOutcome
     /// Requests sent by the signed-in user that wait for an approver (History Window).
     func pendingRequests() async throws -> [RemoteRequest]
-    /// Current status of a request sent earlier (`RequestOutcome.requestId`).
-    func status(ofRequest id: String) async throws -> RequestStatus
+    /// Current status of a request sent earlier (`RequestOutcome.requestId`); `action`: what it asked, which decides
+    /// what Microsoft's answer means (`RequestOutcome.status(from:action:)`).
+    func status(ofRequest id: String, action: ActivationAction) async throws -> RequestStatus
     /// Cancels a pending request.
     func cancel(request id: String) async throws
     /// Microsoft's description of a role (a PIM group's own description: `scope` is the group id). Nil: this source

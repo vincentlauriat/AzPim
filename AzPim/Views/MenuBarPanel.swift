@@ -200,13 +200,14 @@ struct MenuBarPanel: View {
 
     /// What the banners say, for VoiceOver: a new problem is announced once, when its banner appears.
     private var bannerTexts: [String] {
-        shownAccounts.flatMap { account in bannerKinds(account).map { kind in
+        (store.storageFailed ? [RoleStore.storageFailedText] : []) + shownAccounts.flatMap { account in bannerKinds(account).map { kind in
             activeAccounts.count > 1 ? String(localized: "\(account.upn): \(kind.message)") : kind.message
         } }
     }
 
     /// One banner per distinct problem (Offline is shown in the hero card instead).
     @ViewBuilder private var errorBanners: some View {
+        if store.storageFailed { StorageBanner() }
         ForEach(shownAccounts) { account in
             ForEach(bannerKinds(account), id: \.message) { kind in
                 ErrorBanner(kind: kind, account: activeAccounts.count > 1 ? account.upn : nil,

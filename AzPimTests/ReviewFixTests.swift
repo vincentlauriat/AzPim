@@ -141,7 +141,7 @@ struct ReviewFixTests {
         await arm.set(policy: .success(RolePolicy(maxDuration: "PT8H", requiresJustification: false)))
         await arm.set(assignments: [Fixture.activation(owner, instance: "i1")])
         await harness.refresh()
-        await arm.set(deactivate: .failure(PIMError.http(status: 500, code: nil, message: "Boom")))
+        await arm.set(deactivate: .failure(PIMError.http(status: 400, code: nil, message: "Boom")))
         let body = await harness.store.extendFromNotification(eligibleRoleId: id("e1"))
         #expect(!body.contains("Boom"))
         #expect(body.contains("still active"))

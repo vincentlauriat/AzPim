@@ -115,7 +115,8 @@ struct ActivationSheet: View {
                                     ticketSystem: role.requiresTicket ? ticketSystem.trimmingCharacters(in: .whitespacesAndNewlines) : nil)
         // Accepted (any status): never sent twice from this sheet, which closes on the announced result.
         guard let status = await store.activateFromSheet(role, input: input, fromPanel: fromPanel) else { return }
-        await store.announceActivation(of: role, status: status, input: input)
+        // Its account may have been removed meanwhile: no name left to announce.
+        if RoleStore.isStored(role) { await store.announceActivation(of: role, status: status, input: input) }
         close()
     }
 }

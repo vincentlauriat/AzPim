@@ -156,7 +156,7 @@ struct ARMClientTests {
         let eligibility = RemoteEligibility(id: "e", source: .azureResource, roleDefinitionId: readerDef, roleName: "Reader",
                                             scope: rootScope, scopeName: "T", scopeType: "managementgroup", memberType: .direct)
         let outcome = try await ARMClient(client: client(transport)).deactivate(eligibility, principalId: "oid")
-        #expect(outcome.status == .canceled)
+        #expect(outcome.status == .provisioned)
         #expect((transport.body(0)["properties"] as? [String: Any])?["requestType"] as? String == "SelfDeactivate")
     }
 }
@@ -343,7 +343,7 @@ struct PIMServiceTests {
             RequestOutcome(requestId: nil, status: .canceled)
         }
         func pendingRequests() async throws -> [RemoteRequest] { [] }
-        func status(ofRequest id: String) async throws -> RequestStatus { .provisioned }
+        func status(ofRequest id: String, action: ActivationAction) async throws -> RequestStatus { .provisioned }
         func cancel(request id: String) async throws {}
     }
 

@@ -19,7 +19,7 @@ struct DeactivateQuestion: View {
                     isPresented = false
                     let id = assignment.id
                     Task {
-                        if await !store.deactivate(assignment) { VoiceOverAnnouncer.post(store.rowErrors[id]) }
+                        if await store.deactivate(assignment) != .done { VoiceOverAnnouncer.post(store.rowErrors[id]) }
                     }
                 }
                 .keyboardShortcut(.defaultAction)
