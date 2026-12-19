@@ -141,9 +141,9 @@
     "zh": "已啟用角色一目了然"
    },
    "p": {
-    "en": "The panel opens on how many roles are active, which one ends first and how much time is left.",
-    "fr": "Le panneau s'ouvre sur le nombre de rôles actifs, celui qui expire en premier et le temps restant.",
-    "zh": "面板一打開就顯示啟用中的角色數、最先到期的角色與剩餘時間。"
+    "en": "A countdown dial for every active role, in the panel and at the top of the Roles window; the one ending first leads, with Extend and Deactivate.",
+    "fr": "Un cadran à rebours pour chaque rôle actif, dans le panneau et en haut de la fenêtre Rôles ; celui qui expire en premier est en tête, avec Prolonger et Désactiver.",
+    "zh": "面板與角色視窗頂端為每個啟用中的角色顯示倒數錶盤；最先到期的置頂，並附延長與停用。"
    }
   },
   {
@@ -189,9 +189,9 @@
     "zh": "用完即停"
    },
    "p": {
-    "en": "Deactivate from the panel. Least privilege, without the friction.",
-    "fr": "Désactivez depuis le panneau. Le moindre privilège, sans la friction.",
-    "zh": "直接在面板中停用。最小權限，毫無阻力。"
+    "en": "Deactivate from the panel or the Roles window. Least privilege, without the friction.",
+    "fr": "Désactivez depuis le panneau ou la fenêtre Rôles. Le moindre privilège, sans la friction.",
+    "zh": "直接在面板或角色視窗中停用。最小權限，毫無阻力。"
    }
   },
   {
@@ -285,9 +285,9 @@
     "zh": "法文與英文"
    },
    "p": {
-    "en": "The apps follow the system language, on the Mac and on iPhone.",
-    "fr": "Les apps suivent la langue du système, sur Mac comme sur iPhone.",
-    "zh": "App 介面跟隨系統語言，Mac 與 iPhone 皆然。"
+    "en": "The apps follow the system language; on the Mac you can also choose it in Settings.",
+    "fr": "Les apps suivent la langue du système ; sur Mac, vous pouvez aussi la choisir dans les Réglages.",
+    "zh": "App 介面跟隨系統語言；在 Mac 上也可於設定中自行選擇。"
    }
   },
   {
@@ -393,7 +393,7 @@
        "h": 1440,
        "wide": true,
        "alt": {
-        "en": "The Roles window: four counters, then the list of roles with their scope, state and account.",
+        "en": "The Roles window: active roles as countdown dials, then the list of roles and the detail of the selected one.",
         "fr": "La fenêtre Rôles : quatre compteurs, puis la liste des rôles avec leur périmètre, leur état et leur compte.",
         "zh": "角色視窗：四個計數器，接著是角色清單，列出範圍、狀態與帳戶。"
        },
