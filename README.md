@@ -83,6 +83,7 @@ about to end in the middle of a deployment. AzPim keeps all of it one click away
 | **Activation groups in iCloud** | Activation groups (name, order, roles, durations, justifications) sync with AzPim for iPhone 2.1 or later (not on the App Store yet) through your own iCloud account; on by default, *Settings › General › Sync activation groups with iCloud*. |
 | **Shortcuts** | *Activate Role*, *Run Activation Group*, *Deactivate Activation Group*, *List Active Roles* and *Deactivate All Roles* actions for Shortcuts, Siri and Spotlight (and Raycast or Alfred through `shortcuts run`). Every request is confirmed, missing justifications and tickets are asked, and the same setting as links turns activation off (*Deactivate All Roles* and *Deactivate Activation Group* are not gated by it: it only removes access, after its own confirmation). A shortcut started by `shortcuts run` or Raycast still shows the confirmation; with no UI to show it, it fails without sending anything (to be verified live). |
 | **History** | Every request, pending approvals (including ones sent from the portal) with **Cancel**, CSV export, median time to activate. |
+| **Diagnostics** (next version) | What each account can read, the last complete sync, iCloud sync, and a report to copy that names nobody. *Retry failed roles* sends again only the roles of an activation group that failed. |
 | **Roles window** | Search and filter every role, see its policy: maximum duration, justification, ticket, MFA, approval. |
 | **Several accounts and tenants** | One panel, filter per account; an activation group spanning tenants shows each role's tenant. |
 | **Three PIM sources** | Azure resource roles, Entra roles and PIM for Groups. *Sign in with Microsoft* (recommended at onboarding) brings all three; the Azure CLI covers Azure roles only. |
@@ -517,22 +518,28 @@ with none of these rule ids throws: an unknown policy is never treated as a poli
 | `Approval_EndUser_Assignment` | `setting.isApprovalRequired` → `requiresApproval` |
 | `AuthenticationContext_EndUser_Assignment` | `isEnabled` → `requiresMFA` |
 
-Policies are cached on `EligibleRole` for 24 h (`policyFetchedAt`). A failed read is retried after an hour, not on
-every refresh. The Activation Sheet, quick activation, links and Shortcuts read a never-read policy first
+Policies are cached on `EligibleRole` for 24 h (`policyFetchedAt`). A refresh reads the others four at a time per account
+(`PolicyCache`, `BoundedTasks`). A failed read is retried after an hour, not on every refresh; once Microsoft throttles,
+no other read starts and the rest waits for a later refresh. The Activation Sheet, quick activation, links and Shortcuts read a never-read policy first
 (`ensurePolicy`). Extend always reads it fresh (`refreshPolicy`).
 
 ### Statuses
 
-`RequestOutcome.status(from:)` maps ARM and Graph strings to `RequestStatus`:
+`RequestOutcome.status(from:action:)` maps ARM and Graph strings to `RequestStatus`. Only a confirmed request is a success:
 
 | Microsoft status | `RequestStatus` |
 |---|---|
-| `Provisioned`, `Granted`, `Scheduled`, `ProvisioningStarted`, `PendingProvisioning`, `Accepted`, `AdminApproved`, `ScheduleCreated` | `.provisioned` |
+| `Provisioned`; for an activation also `Granted`, `Scheduled`, `AdminApproved`, `ScheduleCreated`; for a deactivation also `Revoked` | `.provisioned` |
+| `Accepted`, `ProvisioningStarted`, `PendingProvisioning`; for a deactivation also `Granted`, `Scheduled`, `AdminApproved`, `ScheduleCreated` | `.sent` |
 | `PendingApproval`, `PendingApprovalProvisioning`, `PendingAdminDecision`, `PendingEvaluation` | `.pendingApproval` |
 | `Denied`, `AdminDenied` | `.denied` |
-| `Canceled`, `Revoked` | `.canceled` |
+| `Canceled`; for an activation also `Revoked` | `.canceled` |
 | `Failed`, `FailedAsResourceIsLocked`, `Invalid`, `TimedOut` | `.failed` |
 | anything else | `.sent` |
+
+A `.sent` request is settled by the next refreshes (`RequestTracker`): its own status, or what Azure lists (the role became
+active since, or is no longer active). When the answer to a write is lost (timeout, 5xx, unreadable body), the request is
+never sent again: the list of activations is read for a few seconds to find out.
 
 ### Pagination, throttling and retries
 
@@ -542,7 +549,7 @@ every refresh. The Activation Sheet, quick activation, links and Shortcuts read 
   the host it was issued for. Redirects follow the same rule (`SameHostRedirects`).
 - **Retries.** A 429 is retried for every method. A 5xx is retried for `GET` only: a write that failed with a 5xx may
   still have been applied, and is never sent twice. There are up to 3 retries, at 1 s, 2 s and 4 s, or after
-  `Retry-After`, capped at 30 s.
+  `Retry-After`, capped at 30 s. The pause after a 429 holds the other requests of the same client too.
 - **Per source.** `PIMService.refresh()` runs the sources of an account concurrently. Inside each source, eligible
   roles and assignments load in parallel. A failing source never hides the others: its error goes to
   `AccountSnapshot.errors`, and its cached rows are kept.
@@ -578,11 +585,16 @@ request that made it:
    activation (Azure refuses changes then), and when a justification is required but none is known.
 4. **Pick the duration.** The last duration of that request, else the one remembered for the role, else 1 h,
    capped by the policy.
-5. **Deactivate, then activate again.** If the deactivation fails, the role is still active and the user is told.
+5. **Deactivate, then activate again.** `deactivate` returns `.done`, `.unconfirmed` or `.failed`. Only `.done` goes on: a
+   refusal leaves the role active, and an accepted request is checked after 2, 4, 8 and 16 s; still unconfirmed, nothing
+   is activated and the message says to check the role.
    Azure may keep reporting the old activation for a few seconds, so the activation is retried after 0, 3, 6 and
    12 s. "Already active" refusals are discarded from History, except the last one. If every attempt fails, **the
    role is left deactivated**, and the message says so ("Role deactivated; re-activation failed…") so the user can
    activate it from the panel.
+
+If AzPim quits between the two halves, `ExtendJournal` (user defaults) remembers it, and the next refresh says once that the
+role is not active. It is never activated again on its own.
 
 While this runs, the role is in `extending`, and its row and any replacement row show busy. Extend is reachable
 from the panel row, from the palette (⇧Return) and from the expiry notification.
@@ -725,15 +737,16 @@ Turning sync on again merges them back.
   user asked for (⌘R, Sign in) may open one, even when it was queued behind a timer refresh. A new
   interval in Settings applies at once, counted from the last refresh.
 - **On panel open.** Opening the panel refreshes when the data is more than 60 s old (`refreshIfStale`).
-- **Queued requests.** A refresh asked while one runs is not dropped: it runs once more right after, so an action's
-  result always shows.
+- **Queued requests.** A refresh asked while one runs, its end included, is not dropped: it runs once more right after, so an
+  action's result always shows (`RefreshCoordinator`).
 
-**One refresh pass.** For each account, in sort order:
+**One refresh pass.** Accounts load at the same time and each shows as soon as it answers. Accounts of one identity go one
+after the other, the Microsoft sign-in first. Two sign-in windows never open together (`SerialGate`). For each account:
 
 1. Retire it if it is superseded.
 2. Otherwise run `PIMService.refresh()` and apply the snapshot (`RoleStore+Cache.swift`). Rows are updated in place.
    Rows of sources that failed are kept; rows that disappeared from a source that answered are deleted.
-3. Refresh policies older than 24 h.
+3. Settle the requests Azure had only accepted, then refresh policies older than 24 h.
 4. Poll pending requests. This happens only while History is open, or while local requests are still undecided,
    because ARM has no status filter.
 
@@ -741,7 +754,12 @@ Then, once for all accounts:
 
 - purge history;
 - reschedule notifications;
-- save.
+- save. A failed save is logged (error code only) and shown apart from Azure's answers (`persist`, `storageFailed`).
+
+**Diagnostics.** *Settings › Diagnostics* (both apps) shows, per account, the last complete sync and the state of each
+source, then iCloud sync and the duration of the last refresh. *Copy the report* gives the same as text, without any
+account, organization, role or Microsoft message. `Account.lastRefreshAt` is the last refresh in which every source
+answered; after a failure the banners say how old the data is.
 
 **Decisions are notified.** A local request that was `pendingApproval` and is now decided is notified, if it was
 sent less than 24 h ago. A cancel started from the app is never notified as a decision.
@@ -755,7 +773,7 @@ relying on it.
 - **One per live activation**, with id `expiry-<eligible role id>` (the assignment id when no eligible role
   matches; that notification has no Extend button), fired `notificationLeadMinutes` before `endAt`.
   It fires at once if the activation is already inside that window, and only once (`notifiedAt` records the planned
-  date).
+  date, once the system accepted it; a refused reminder is tried again). Valid reminders are kept, not planned again.
 - **Category `EXPIRY`**, with an **Extend** action marked `authenticationRequired` (it changes privileges, so the
   Mac must be unlocked) and a **Dismiss** action.
 - **Extend from the notification.** It runs `RoleStore.extendFromNotification`, and its follow-up notification never
