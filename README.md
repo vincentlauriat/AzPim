@@ -29,7 +29,7 @@
   <img src="docs/images/panel-fr-light.png" width="340" alt="The same panel in French, light appearance">
 </p>
 
-> **Status: Mac 1.0, iPhone 2.0.** AzPim for iPhone (iOS 17, iPhone only) is free on the
+> **Status: Mac 1.1, iPhone 2.0.** AzPim for iPhone (iOS 17, iPhone only) is free on the
 > [App Store](https://apps.apple.com/app/id6846723918); the Mac app stays a signed and notarized DMG. On the Mac: sign in with Microsoft (client ID built in, no app registration of your own) or with the Azure
 > CLI. Verified live: Entra roles, PIM groups, MFA step-up. Not verified live yet: Shortcuts run headless
 > (`shortcuts run`, Raycast), see the Shortcuts row below.
@@ -69,7 +69,9 @@ about to end in the middle of a deployment. AzPim keeps all of it one click away
 
 | | |
 |---|---|
-| **Active roles at a glance** | The panel opens on the number of active PIM roles, the next expiry and a progress bar; permanent roles are listed too. |
+| **Active roles at a glance** | The Roles window opens on the active roles: a countdown dial for each, the one ending first as a large card, with Extend and Deactivate. The panel and the roles table use the same dials; permanent roles are listed too. |
+| **About this role** | The role detail explains what the role does: Microsoft's description, with French texts for 52 common built-in roles. |
+| **Language** | System, English or Français, in Settings › General › Language (applies after a relaunch). |
 | **Menu bar countdown** | `2 · 0:41` next to the key icon, orange at 15 minutes, red at 5. |
 | **One-click activation** | Duration capped by the role policy, last justification pre-filled. From the Activation Sheet, the result arrives as a notification (or inline when notifications are off), not a dialog. |
 | **Least-privilege durations** | The sheet starts on the duration you last used for the role (1 h the first time), in 15-minute steps up to the policy maximum, with a **Max** button. |
@@ -78,7 +80,7 @@ about to end in the middle of a deployment. AzPim keeps all of it one click away
 | **Deactivate** | End a role as soon as you are done (Azure refuses it in the first 5 minutes; the button says so). |
 | **Expiry notifications** | A reminder before the end, with an **Extend** button. |
 | **Activation groups** | Activate several roles in one click, from the panel or `azpim://activate?favorite=<name>` (always confirmed). *Deactivate activation group* (a chip's context menu, the Activation groups window) ends, after a confirmation, every role of the group active now. |
-| **Activation groups in iCloud** | Activation groups (name, order, roles, durations, justifications) sync with AzPim for iPhone through your own iCloud account; on by default, *Settings › General › Sync activation groups with iCloud*. |
+| **Activation groups in iCloud** | Activation groups (name, order, roles, durations, justifications) sync with AzPim for iPhone 2.1 or later (not on the App Store yet) through your own iCloud account; on by default, *Settings › General › Sync activation groups with iCloud*. |
 | **Shortcuts** | *Activate Role*, *Run Activation Group*, *Deactivate Activation Group*, *List Active Roles* and *Deactivate All Roles* actions for Shortcuts, Siri and Spotlight (and Raycast or Alfred through `shortcuts run`). Every request is confirmed, missing justifications and tickets are asked, and the same setting as links turns activation off (*Deactivate All Roles* and *Deactivate Activation Group* are not gated by it: it only removes access, after its own confirmation). A shortcut started by `shortcuts run` or Raycast still shows the confirmation; with no UI to show it, it fails without sending anything (to be verified live). |
 | **History** | Every request, pending approvals (including ones sent from the portal) with **Cancel**, CSV export, median time to activate. |
 | **Roles window** | Search and filter every role, see its policy: maximum duration, justification, ticket, MFA, approval. |
@@ -209,7 +211,7 @@ ticket and maximum duration.
 
 # Technical description
 
-Everything below is read from the code of this repository (1.0, build 7). Paths are relative to the repository root.
+Everything below is read from the code of this repository (1.1, build 10). Paths are relative to the repository root.
 Type and function names are the ones in the sources. Where the design documents ([TRD.md](TRD.md),
 [BackendSchema.md](BackendSchema.md)) say otherwise, the code wins, and this section follows the code.
 
@@ -970,7 +972,7 @@ framework: History is the local audit trail.
 - **`Info.plist`.** It is also generated, from the `info.properties` block of `project.yml`: bundle id
   `fr.vincentlauriat.azpim`, versions, `LSUIElement`, `AzPimClientID`, Sparkle keys, URL schemes. Add plist keys
   there; editing `AzPim/Info.plist` by hand is lost at the next `xcodegen generate`.
-- **Versions.** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` live in `project.yml` (1.0, build 7).
+- **Versions.** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` live in `project.yml` (1.1, build 10).
 - **Schemes and targets.** The `AzPim` scheme builds the app, tests `AzPimTests` in Debug and archives in Release.
 
 **Tests:**
@@ -1204,7 +1206,7 @@ fixed by the next build.
 - [x] Step 3 — activate, deactivate and track from the menu bar
 - [x] Step 4 — extend, activation groups, history, several accounts, Roles window
 - [ ] Step 5 — quality: error states, accessibility, performance, security reviews (in progress)
-- [x] Step 6 — signed and notarized DMG, automatic updates (Sparkle): 1.0 shipped (build 7); 0.9.4 was the first AzPim build
+- [x] Step 6 — signed and notarized DMG, automatic updates (Sparkle): 1.1 is the current release (build 10), 1.0 was build 7; 0.9.4 was the first AzPim build
 - [ ] Later — Mac App Store version
 - [x] 2.0 — AzPim for iPhone: Microsoft sign-in, adaptive layout, Live Activity, widgets, activation groups, Control Center,
   demo mode, accessibility; on the [App Store](https://apps.apple.com/app/id6846723918)
