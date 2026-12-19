@@ -25,7 +25,7 @@ struct StorageBanner: View {
 struct ErrorBanner: View {
     let kind: ErrorKind
     let account: String?
-    /// « Not up to date: data from 14:32 »: how old what is still shown is.
+    /// `RoleStore.syncText`: how old what is still shown can be.
     var stale: String?
     /// Opens the Microsoft sign-in (MSAL accounts): background refreshes never open it on their own.
     var onSignIn: (() -> Void)?

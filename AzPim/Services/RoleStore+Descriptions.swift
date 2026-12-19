@@ -119,7 +119,7 @@ extension RoleStore {
         try? descriptions.cache.save(to: url)
     }
 
-    private static func isCancellation(_ error: Error) -> Bool {
+    static func isCancellation(_ error: Error) -> Bool {
         if Task.isCancelled || error is CancellationError { return true }
         return (error as? URLError)?.code == .cancelled
     }

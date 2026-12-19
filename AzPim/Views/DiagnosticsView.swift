@@ -39,6 +39,7 @@ struct DiagnosticsView: View {
         }
         .formStyle(.grouped)
         .navigationTitle("Diagnostics")
+        .onChange(of: store.isRefreshing) { copied = false }   // the copied report is the old one
     }
 
     private func sourceRow(_ source: RoleSource, _ account: Account) -> some View {

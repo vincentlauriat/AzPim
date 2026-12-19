@@ -3694,12 +3694,12 @@
         }
       }
     },
-    "Not up to date: data from %@" : {
+    "Some roles may be out of date. Last complete sync: %@" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas à jour : données de %@"
+            "value" : "Certains rôles peuvent ne pas être à jour. Dernière synchronisation complète : %@"
           }
         }
       }

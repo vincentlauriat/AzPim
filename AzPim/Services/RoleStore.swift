@@ -37,6 +37,7 @@ final class RoleStore {
     @ObservationIgnored var policyCache = PolicyCache()
     /// How long the last refresh took (`RoleStore+Diagnostics`).
     var timing: RefreshTiming?
+    @ObservationIgnored private var currentTiming = RefreshTiming()
     /// Requests waiting for an approver, per account (History Window), and the last error fetching them.
     var pending: [UUID: [RemoteRequest]] = [:]
     var pendingErrors: [UUID: String] = [:]
@@ -168,12 +169,13 @@ final class RoleStore {
         if !background { await accounts.clearCLICache() }
         let all = storedAccounts()
         forgetRemovedAccounts(keeping: Set(all.map(\.id)))
-        timing = RefreshTiming()
+        currentTiming = RefreshTiming()
         let identities = Self.refreshOrder(all)
         await TokenInteraction.$isBackground.withValue(background) {
             await BoundedTasks.run(identities, limit: identities.count) { await self.refreshInTurn($0) } receive: { _, _ in true }
         }
-        timing?.finished()
+        currentTiming.finished()
+        timing = currentTiming
     }
 
     private func refreshInTurn(_ ids: [UUID]) async {
@@ -212,7 +214,9 @@ final class RoleStore {
         do {
             service = PIMService(sources: try sources(for: account))
         } catch {
-            refreshErrors[account.id] = [.azureResource: ErrorKind.classify(error)]
+            // No token provider: nothing was read, for any source this account has.
+            let expected: [RoleSource] = account.directoryAccess == .enabled ? RoleSource.allCases : [.azureResource]
+            refreshErrors[account.id] = Dictionary(uniqueKeysWithValues: expected.map { ($0, ErrorKind.classify(error)) })
             return
         }
         let snapshot = await service.refresh()
@@ -229,9 +233,9 @@ final class RoleStore {
         refreshErrors[account.id] = errors
         loadedSources[account.id, default: []].formUnion(service.sources.map(\.source).filter { snapshot.errors[$0] == nil })
         apply(snapshot, to: account, failedSources: Set(snapshot.errors.keys))
-        timing?.accountLoaded()
+        currentTiming.accountLoaded()
         // The last time every source answered: what a failed source still shows is older (`staleSince`).
-        if errors.isEmpty { account.lastRefreshAt = snapshot.fetchedAt }
+        if snapshot.errors.isEmpty { account.lastRefreshAt = snapshot.fetchedAt }
         confirmSentRequests(of: account, failedSources: Set(snapshot.errors.keys))
         await refreshPolicies(of: account, service: service)
         guard Self.isStored(account) else { return }

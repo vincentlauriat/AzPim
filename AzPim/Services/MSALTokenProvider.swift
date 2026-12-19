@@ -145,8 +145,13 @@ final class MSALTokenProvider: TokenProvider {
 
     private func interactive(scopes: [String], extraScopes: [String], tenantId: String?, claims: String?,
                              prompt: MSALPromptType) async throws -> MSALResult {
-        try await Self.signInGate.run {
-            try await self.present(scopes: scopes, extraScopes: extraScopes, tenantId: tenantId, claims: claims, prompt: prompt)
+        let asked = homeAccountId
+        return try await Self.signInGate.run {
+            // While another window was open: the account was removed, or its own window already gave what is needed.
+            guard homeAccountId == asked || asked == nil else { throw TokenError.cancelled }
+            if asked != nil, claims == nil, prompt == .default,
+               let result = try await silent(scopes: scopes, tenantId: tenantId) { return result }
+            return try await self.present(scopes: scopes, extraScopes: extraScopes, tenantId: tenantId, claims: claims, prompt: prompt)
         }
     }
 

@@ -70,14 +70,19 @@ public struct PaletteEntry: Sendable, Equatable, Identifiable {
     /// Role type, as the panel names it (« Entra », « Azure roles »…).
     public let types: [String]
     public let tenant: String
+    /// Sign-in name, when several accounts are in use: it tells them apart, and matches last (« admin@… » would match
+    /// every role).
+    public let account: String
 
-    public init(id: String, kind: PaletteKind, name: String, scope: String, types: [String], tenant: String) {
+    public init(id: String, kind: PaletteKind, name: String, scope: String, types: [String], tenant: String,
+                account: String = "") {
         self.id = id
         self.kind = kind
         self.name = name
         self.scope = scope
         self.types = types
         self.tenant = tenant
+        self.account = account
     }
 }
 
@@ -98,7 +103,7 @@ public enum QuickPalette {
     }
 
     /// Score of one entry, nil when a word matches nothing. Per word: start of the name 100, initials of the name 80,
-    /// start of a word of the name 70, inside the name 50, inside another field 30, name as a subsequence 10.
+    /// start of a word of the name 70, inside the name 50, inside another field 30, name as a subsequence 10, account 5.
     public static func score(_ query: String, _ entry: PaletteEntry) -> Int? {
         let words = RoleSearch.fold(query).split(whereSeparator: \.isWhitespace).map(String.init)
         guard !words.isEmpty else { return 0 }
@@ -121,6 +126,8 @@ public enum QuickPalette {
                 best = 30
             } else if isSubsequence(word, of: name) {
                 best = 10
+            } else if RoleSearch.fold(entry.account).contains(word) {
+                best = 5
             } else {
                 return nil
             }

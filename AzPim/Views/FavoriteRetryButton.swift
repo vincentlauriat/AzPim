@@ -7,7 +7,7 @@ struct FavoriteRetryButton: View {
     let favorite: Favorite
 
     var body: some View {
-        let count = store.retryCount(favorite.id)
+        let count = store.retryCount(favorite)
         if count > 0 {
             Button("Retry failed roles (\(count))") {
                 Task {

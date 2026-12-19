@@ -63,6 +63,17 @@ struct LoadingTests {
         #expect(await meter.total <= 2 * PolicyCache.maxConcurrentReads)
     }
 
+    /// Pulled to refresh, then cancelled: the policies are read again at the next refresh, not an hour later.
+    @Test func aCancelledReadIsNotAFailure() async throws {
+        let harness = try Harness(), meter = Meter()
+        let (account, source) = await account(harness, roles: 3, meter: meter)
+        await source.set(policy: .failure(URLError(.cancelled)))
+        await harness.refresh()
+        await source.set(policy: .success(RolePolicy(maxDuration: "PT8H")))
+        await harness.refresh()
+        #expect(account.eligibleRoles.allSatisfy { $0.policyFetchedAt != nil })
+    }
+
     @Test func aSlowAccountDoesNotHoldTheOthersBack() async throws {
         let harness = try Harness(), door = Door()
         let (slow, slowSources) = harness.addAccount(objectId: "slow", tenantId: "t-slow")
@@ -85,8 +96,11 @@ struct LoadingTests {
         let harness = try Harness()
         let (cli, _) = harness.addAccount(.azureCLI, objectId: "A", tenantId: "T")
         let (other, _) = harness.addAccount(.msal, objectId: "b", tenantId: "t", sortOrder: 1)
+        other.upn = "other@test"
         let (msal, _) = harness.addAccount(.msal, objectId: "a", tenantId: "t", sortOrder: 2)
-        #expect(RoleStore.refreshOrder([cli, other, msal]) == [[msal.id, cli.id], [other.id]])
+        let (recreated, _) = harness.addAccount(.azureCLI, objectId: "c", tenantId: "t", sortOrder: 3)
+        recreated.upn = "OTHER@test"   // another object id, the same person
+        #expect(Set(RoleStore.refreshOrder([cli, other, msal, recreated])) == [[msal.id, cli.id], [other.id, recreated.id]])
     }
 }
 
@@ -107,7 +121,7 @@ struct DiagnosticsTests {
         await sources[1].fail(with: URLError(.timedOut))
         await harness.refresh()
         #expect(harness.store.staleSince(account) == synced)
-        #expect(harness.store.syncText(account)?.hasPrefix("Not up to date") == true)
+        #expect(harness.store.syncText(account)?.hasPrefix("Some roles may be out of date") == true)
         #expect(harness.store.state(of: .azureResource, for: account) == .working)
         #expect(harness.store.state(of: .entraRole, for: account) == .failed(.timedOut))
 
@@ -147,18 +161,40 @@ struct FavoriteRetryTests {
         let roles = try harness.context.fetch(FetchDescriptor<EligibleRole>()).sorted { $0.id < $1.id }
         let favorite = harness.store.newEmptyFavorite(among: [])
         roles.forEach { harness.store.add($0, to: favorite) }
-        #expect(harness.store.retryCount(favorite.id) == 0)
+        #expect(harness.store.retryCount(favorite) == 0)
 
         await arm.set(activate: [.failure(PIMError.http(status: 400, code: "Nope", message: "refused"))], for: "e2")
         await harness.store.run(favorite)
         #expect(await arm.activateCount == 2)
-        #expect(harness.store.retryCount(favorite.id) == 1)
+        #expect(harness.store.retryCount(favorite) == 1)
 
         await harness.store.retryFailedRoles(of: favorite)
         #expect(await arm.activateCount == 3)
-        #expect(harness.store.retryCount(favorite.id) == 0)
+        #expect(harness.store.retryCount(favorite) == 0)
         #expect(harness.store.activeActivations().count == 2)
         #expect(await harness.store.retryFailedRoles(of: favorite) == nil)
         #expect(await arm.activateCount == 3)
+    }
+    /// The failed role's Azure CLI account is replaced by a Microsoft sign-in before Retry: the same role is sent there.
+    @Test func retryFollowsAReplacedAccount() async throws {
+        let harness = try Harness()
+        let (_, cli) = harness.addAccount(.azureCLI)
+        let role = Fixture.eligibility("e1"), policy = RolePolicy(maxDuration: "PT8H", requiresJustification: false)
+        await cli[0].set(eligible: [role])
+        await cli[0].set(policy: .success(policy))
+        await harness.refresh()
+        let favorite = harness.store.newEmptyFavorite(among: [])
+        harness.store.add(try #require(try harness.context.fetch(FetchDescriptor<EligibleRole>()).first), to: favorite)
+        await cli[0].set(activate: [.failure(PIMError.http(status: 400, code: "Nope", message: "refused"))], for: "e1")
+        await harness.store.run(favorite)
+
+        let (_, msal) = harness.addAccount(.msal, sortOrder: 1)
+        await msal[0].set(eligible: [role])
+        await msal[0].set(policy: .success(policy))
+        await harness.refresh()
+        #expect(harness.store.retryCount(favorite) == 1)
+        await harness.store.retryFailedRoles(of: favorite)
+        #expect(await msal[0].activateCount == 1)
+        #expect(await cli[0].activateCount == 1)
     }
 }

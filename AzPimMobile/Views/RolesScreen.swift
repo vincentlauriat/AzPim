@@ -216,7 +216,7 @@ struct StatusSection: View {
     var body: some View {
         let banners = accounts.flatMap { account in
             Set((store.refreshErrors[account.id] ?? [:]).values).filter { $0 != .offline }
-                .sorted { $0.message < $1.message }.map { (account, $0) }
+                .sorted { $0.message < $1.message }.map { Banner(account: account, kind: $0) }
         }
         let recent = store.lastResult.flatMap { $0.isRecent(at: store.now) ? $0 : nil }
         let offline = store.isOffline ? store.lastOnline.map(Self.offlineText) : nil
@@ -229,8 +229,9 @@ struct StatusSection: View {
                 if store.storageFailed {
                     StorageBanner().listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
                 }
-                ForEach(banners, id: \.1.message) { account, kind in
-                    ErrorBanner(kind: kind, account: accounts.count > 1 ? account.upn : nil,
+                ForEach(banners) { banner in
+                    let account = banner.account
+                    ErrorBanner(kind: banner.kind, account: accounts.count > 1 ? account.upn : nil,
                                 stale: store.staleSince(account) == nil ? nil : store.syncText(account),
                                 onSignIn: { Task { await store.refresh() } })
                         .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
@@ -238,6 +239,12 @@ struct StatusSection: View {
                 if let recent { ResultStatusLine(result: recent) }
             }
         }
+    }
+
+    private struct Banner: Identifiable {
+        let account: Account
+        let kind: ErrorKind
+        var id: String { "\(account.id)|\(kind.message)" }
     }
 
     /// The offline line; also announced by `MobileRootView`.

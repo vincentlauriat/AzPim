@@ -2,7 +2,7 @@ import AzPimCore
 import Foundation
 import os
 
-/// How long a refresh took. Durations and counts only, never who or what.
+/// How long a refresh took, the time spent in a sign-in window included. Durations only, never who or what.
 struct RefreshTiming: Equatable {
     private static let log = Logger(subsystem: "fr.vincentlauriat.azpim", category: "Refresh")
     private let start = ContinuousClock.now
@@ -96,8 +96,8 @@ extension RoleStore {
         return loadedSources[account.id]?.contains(source) == true ? .working : .notLoaded
     }
 
-    /// When the last refresh of this account failed, at least in part: the date of the last complete one, the age of
-    /// what is still shown. Nil when the data is current, or was never loaded.
+    /// When the last refresh of this account failed, at least in part: the date of the last complete one. The sources
+    /// that answered since are newer. Nil when the data is current, or was never loaded.
     func staleSince(_ account: Account) -> Date? {
         refreshErrors[account.id]?.isEmpty == false ? account.lastRefreshAt : nil
     }
@@ -108,9 +108,11 @@ extension RoleStore {
             : date.appFormatted(date: .abbreviated, time: .shortened)
     }
 
-    /// « Synced at 14:32 » or « Not up to date: data from 14:32 »; nil before the first complete refresh.
+    /// « Synced at 14:32 » or « Some roles may be out of date. Last complete sync: 14:32 »; nil before the first complete refresh.
     func syncText(_ account: Account) -> String? {
-        if let stale = staleSince(account) { return String(localized: "Not up to date: data from \(Self.syncTime(stale))") }
+        if let stale = staleSince(account).map({ Self.syncTime($0) }) {
+            return String(localized: "Some roles may be out of date. Last complete sync: \(stale)")
+        }
         return account.lastRefreshAt.map { String(localized: "Synced at \(Self.syncTime($0))") }
     }
 

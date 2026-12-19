@@ -12,13 +12,18 @@ extension RoleStore {
     /// The accounts of a pass: one list per identity, loaded at the same time; inside a list, one by one, Microsoft
     /// sign-ins first.
     static func refreshOrder(_ accounts: [Account]) -> [[UUID]] {
-        var order: [String] = [], lists: [String: [Account]] = [:]
-        for account in accounts {
-            let identity = "\(account.tenantId)|\(account.objectId)".lowercased()
-            if lists[identity] == nil { order.append(identity) }
-            lists[identity, default: []].append(account)
+        // The same person, as `Supersession` sees it: same tenant, and same object id or sign-in name.
+        let same = { (lhs: Account, rhs: Account) in
+            lhs.tenantId.lowercased() == rhs.tenantId.lowercased()
+                && (lhs.objectId.lowercased() == rhs.objectId.lowercased() || lhs.upn.lowercased() == rhs.upn.lowercased())
         }
-        return order.compactMap { lists[$0] }.map { list in
+        var lists: [[Account]] = []
+        for account in accounts {
+            let matching = lists.filter { $0.contains { same($0, account) } }
+            lists.removeAll { $0.contains { same($0, account) } }
+            lists.append(matching.flatMap { $0 } + [account])
+        }
+        return lists.map { list in
             (list.filter { $0.mode == .msal } + list.filter { $0.mode != .msal }).map(\.id)
         }
     }

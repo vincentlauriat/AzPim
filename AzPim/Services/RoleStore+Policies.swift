@@ -25,6 +25,8 @@ extension RoleStore {
                 // By id: the account, or the role, may be removed while the policies are read.
                 eligibleRole(id: read.roleId)?.policy = policy
                 return true
+            case .failure(let error) where Self.isCancellation(error):
+                return false   // nothing learnt about the policy: read at the next refresh
             case .failure(let error):
                 policyCache.failed(read.roleId, error: error)
                 if case PIMError.throttled = error { return false }
