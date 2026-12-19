@@ -69,7 +69,7 @@ KNOW WHAT A ROLE DOES
 
 ALSO NEW
 • When no role is active, your activation groups and eligible roles come first.
-• Choose the app's language in Settings: System, English or Français.
+• Choose the app's language in Settings: System, English or Français. It applies the next time you open AzPim.
 
 ## Français (fr-FR)
 
@@ -123,11 +123,11 @@ DES GROUPES D’ACTIVATION, SYNCHRONISÉS AVEC VOTRE MAC
 • « Désactiver le groupe d’activation » met fin aux rôles actifs du groupe en une seule action : touchez le groupe de façon prolongée, ou ouvrez-le.
 
 SAVOIR CE QUE FAIT UN RÔLE
-• « À propos de ce rôle » explique le rôle avant de l’activer.
+• « À propos de ce rôle » explique le rôle avant que vous ne l’activiez.
 
 ET AUSSI
 • Quand aucun rôle n’est actif, vos groupes d’activation et vos rôles activables passent en premier.
-• Choisissez la langue de l’app dans les Réglages : Système, English ou Français.
+• Choisissez la langue de l’app dans les Réglages : Système, English ou Français. Le choix s’applique à la prochaine ouverture d’AzPim.
 
 ## Screenshots (2.1)
 
@@ -146,17 +146,18 @@ roles, eligible, favoritedetail (activation group), detail, activate, history.
 
 AzPim activates Microsoft Entra Privileged Identity Management (PIM) roles. Using it for real needs a Microsoft Entra ID tenant with PIM licences (Entra ID P2) and an account with eligible roles, which cannot be shared safely.
 
-To review the full app without an account, tap "Try the demo" on the welcome screen. The demo runs entirely on the device on fictional data (Contoso): nothing is sent to Microsoft and nothing is kept. A "Demo · fictional data" strip stays at the bottom of every screen. You can:
-1. Activate an eligible role (e.g. Global Reader): choose a duration, enter a justification, tap Activate; after about 2 seconds the role is active with a countdown.
-2. Extend or Deactivate any role that was already active when the demo started (Reader, Contributor, License Administrator, the SQL admins group).
-3. Open History, Activation groups (star) and Settings.
-4. Leave with Settings › Exit demo.
+To review the full app without an account, tap "Try the demo" on the welcome screen. The demo runs entirely on the device on fictional data (Contoso): nothing is sent to Microsoft and nothing is kept. A "Demo · fictional data" strip stays at the bottom of the main screens. You can:
+1. New in 2.1, to try first: open the Contributor role to read "About this role"; then touch and hold the "Morning deploy" activation group (or open it from the star) and choose "Deactivate activation group": it ends Contributor, the group's active role.
+2. Activate an eligible role (e.g. Global Reader): choose a duration, enter a justification, tap Activate; after about 2 seconds the role is active with a countdown.
+3. Extend or Deactivate any other role that was already active when the demo started (Reader, License Administrator, the SQL admins group).
+4. Open History, Activation groups (star) and Settings.
+5. Leave with Settings › Exit demo.
 
 Note: like Microsoft Azure itself, AzPim refuses to deactivate or extend a role within 5 minutes of its activation (the card says so). This is Azure's rule, reproduced faithfully in the demo; use the roles that were already active to try Extend and Deactivate right away.
 
 Widgets, the Live Activity and notifications are turned off in the demo; they show real activations only.
 
-New in 2.1: in the demo, touch and hold the "Morning deploy" activation group (or open it from the star) to find "Deactivate activation group"; open any role to read "About this role". The iCloud sync of activation groups uses the user's own iCloud key-value storage and is off in the demo.
+The iCloud sync of activation groups uses the user's own iCloud key-value storage and is off in the demo.
 
 No sign-in is required for the demo. No in-app purchases. Contact: through the support URL.
 

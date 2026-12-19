@@ -19,7 +19,15 @@ for lang in en fr; do
     xcrun simctl terminate $DEV $BID 2>/dev/null || true
     SIMCTL_CHILD_AZPIM_DEMO=$screen xcrun simctl launch $DEV $BID -AppleLanguages "($lang)" -AppleLocale "$lang" >/dev/null
     sleep 9
-    xcrun simctl io $DEV screenshot "$OUT/$lang-$screen.png" >/dev/null
+    shot="$OUT/$lang-$screen.png"
+    xcrun simctl io $DEV screenshot "$shot" >/dev/null
+    # A blank screen (app not drawn yet) is about 80 KB, a real one over 200 KB: wait and take it again.
+    for try in 1 2 3 4; do
+      (( $(stat -f %z "$shot") > 150000 )) && break
+      sleep 5
+      xcrun simctl io $DEV screenshot "$shot" >/dev/null
+    done
+    (( $(stat -f %z "$shot") > 150000 )) || { echo "blank screenshot: $shot" >&2; exit 1; }
   done
 done
 xcrun simctl terminate $DEV $BID 2>/dev/null || true

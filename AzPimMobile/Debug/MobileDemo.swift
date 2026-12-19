@@ -73,7 +73,7 @@ enum MobileDemo {
     /// « Morning deploy » with more roles than the fixtures give it: a group of several roles for the App Store.
     private static func morningDeploy(in store: RoleStore, adding roles: [EligibleRole?]) -> Favorite? {
         let favorite = (try? store.context.fetch(FetchDescriptor<Favorite>()))?.first { $0.name == "Morning deploy" }
-        guard let favorite, favorite.items.count == 1 else { return favorite }   // App bodies are evaluated again
+        guard let favorite, favorite.items.count == 1 else { return favorite }   // once only
         favorite.items += roles.compactMap { $0.map { FavoriteItem(eligibleRoleId: $0.id, duration: "PT1H") } }
         return favorite
     }
