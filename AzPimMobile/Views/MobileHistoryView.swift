@@ -1,6 +1,7 @@
 import AzPimCore
 import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// History on iPhone (both layouts, from the toolbar), as the Mac History window: median time to activate, requests
 /// waiting for an approver (sent by AzPim or elsewhere, each with Cancel request), then every request AzPim sent.
@@ -12,6 +13,8 @@ struct MobileHistoryView: View {
     @Query(sort: \Account.sortOrder) private var accounts: [Account]
     @State private var cancelErrors: [String: String] = [:]
     @State private var canceling: Set<String> = []
+    @State private var exporting = false
+    @State private var csv = CSVDocument(text: "")
 
     /// Pending requests not sent by AzPim (portal, other tools): shown on top of local records.
     private var externalPending: [(Account, RemoteRequest)] {
@@ -66,7 +69,18 @@ struct MobileHistoryView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     if store.isRefreshing { ProgressView() }
                 }
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        csv = CSVDocument(text: HistoryCSV.make(records))
+                        exporting = true
+                    } label: {
+                        Label("Export CSV…", systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(records.isEmpty)
+                }
             }
+            .fileExporter(isPresented: $exporting, document: csv, contentType: .commaSeparatedText,
+                          defaultFilename: String(localized: "AzPim history")) { _ in }
         }
         .onAppear {
             // Pending requests are listed on every refresh while History is shown.

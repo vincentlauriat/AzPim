@@ -211,6 +211,7 @@ struct MenuBarPanel: View {
         ForEach(shownAccounts) { account in
             ForEach(bannerKinds(account), id: \.message) { kind in
                 ErrorBanner(kind: kind, account: activeAccounts.count > 1 ? account.upn : nil,
+                            stale: store.staleSince(account) == nil ? nil : store.syncText(account),
                             onSignIn: account.mode == .msal ? { Task { await store.refresh() } } : nil)
             }
         }

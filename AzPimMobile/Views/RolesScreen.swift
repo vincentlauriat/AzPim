@@ -177,6 +177,7 @@ struct RolesScreen: View {
             if let toast = store.favoriteToast {
                 let name = favorites.first { $0.id == toast.favoriteId }?.name ?? String(localized: "Activation group")
                 Text("\(name): \(toast.text)").font(.footnote).foregroundStyle(.secondary)
+                if let favorite = favorites.first(where: { $0.id == toast.favoriteId }) { FavoriteRetryButton(favorite: favorite) }
             }
         } header: {
             HStack {
@@ -230,6 +231,7 @@ struct StatusSection: View {
                 }
                 ForEach(banners, id: \.1.message) { account, kind in
                     ErrorBanner(kind: kind, account: accounts.count > 1 ? account.upn : nil,
+                                stale: store.staleSince(account) == nil ? nil : store.syncText(account),
                                 onSignIn: { Task { await store.refresh() } })
                         .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
                 }

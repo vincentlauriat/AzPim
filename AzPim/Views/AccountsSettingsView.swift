@@ -106,6 +106,7 @@ struct AccountsSettingsView: View {
 }
 
 private struct AccountRow: View {
+    @Environment(RoleStore.self) private var store
     let account: Account
     let busy: Bool
     /// An Azure CLI account superseded by a Microsoft sign-in of the same identity: shown greyed, still removable.
@@ -120,6 +121,10 @@ private struct AccountRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(account.upn).foregroundStyle(replaced ? .secondary : .primary)
                 Text(account.tenantName ?? account.tenantId).font(.caption).foregroundStyle(.secondary)
+                if !replaced, let sync = store.syncText(account) {
+                    Text(sync).font(.caption)
+                        .foregroundStyle(store.staleSince(account) == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Theme.warning))
+                }
             }
             Spacer()
             Text(account.mode == .azureCLI ? "CLI" : "Microsoft")

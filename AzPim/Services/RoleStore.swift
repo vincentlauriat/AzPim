@@ -34,15 +34,17 @@ final class RoleStore {
     private var clock: Task<Void, Never>?
     /// End date of the last expired activation that already triggered a refresh.
     @ObservationIgnored private var refreshedForExpiry: Date?
-    /// Policy reads of the refresh that failed (unknown policy, network): retried after an hour, not on every refresh.
-    /// The Activation Sheet and Extend read the policy directly and are not affected.
-    @ObservationIgnored private var policyFailedAt: [String: Date] = [:]
+    @ObservationIgnored var policyCache = PolicyCache()
+    /// How long the last refresh took (`RoleStore+Diagnostics`).
+    var timing: RefreshTiming?
     /// Requests waiting for an approver, per account (History Window), and the last error fetching them.
     var pending: [UUID: [RemoteRequest]] = [:]
     var pendingErrors: [UUID: String] = [:]
     /// Favorites being run, and the last result toast per favorite.
     var runningFavorites: Set<UUID> = []
-    var favoriteToast: (favoriteId: UUID, text: String)?
+    var favoriteToast: (favoriteId: UUID, text: String)? { didSet { favoriteRetry = nil } }
+    /// Roles of the last run Azure refused, to send again alone (`retryFailedRoles`); set after the toast it goes with.
+    var favoriteRetry: FavoriteRetry?
     /// Last result of an action the user started, shown inline whether or not it was also notified (`announce`).
     var lastResult: ActionResult?
     /// Last activation error per role, with whether it means "already active" (extend fallback).
@@ -158,26 +160,35 @@ final class RoleStore {
         } while refreshRequested
     }
 
+    /// The accounts load at the same time, each shown as soon as it answers. Accounts of one identity go one after the
+    /// other, the Microsoft sign-in first: what it loads decides whether the Azure CLI one is still used.
     private func refreshAccounts(background: Bool) async {
         // A pass the user asked for (⌘R, Sign in, even queued behind a timer refresh) reads the Azure CLI again:
         // `az login` / `az logout` count now.
         if !background { await accounts.clearCLICache() }
-        let all = (try? context.fetch(FetchDescriptor<Account>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
+        let all = storedAccounts()
         forgetRemovedAccounts(keeping: Set(all.map(\.id)))
+        timing = RefreshTiming()
+        let identities = Self.refreshOrder(all)
         await TokenInteraction.$isBackground.withValue(background) {
-            for account in all {
-                // An account may be removed while an earlier one loads.
-                let list = all.filter(Self.isStored)
-                guard Self.isStored(account) else { continue }
-                // Decided per account: the Microsoft sign-in may have just loaded its sources in this pass.
-                let supersession = self.supersession(list)
-                if supersession.isRetired(account.id) {
-                    self.retire(account, into: list.first { $0.id == supersession.replacedBy[account.id] },
-                                supersession: supersession)
-                } else {
-                    await self.refresh(account)
-                }
-            }
+            await BoundedTasks.run(identities, limit: identities.count) { await self.refreshInTurn($0) } receive: { _, _ in true }
+        }
+        timing?.finished()
+    }
+
+    private func refreshInTurn(_ ids: [UUID]) async {
+        for id in ids { await refreshAccount(id) }
+    }
+
+    private func refreshAccount(_ id: UUID) async {
+        // Read again: an account may be removed while another one loads.
+        let list = storedAccounts()
+        guard let account = list.first(where: { $0.id == id }) else { return }
+        let supersession = supersession(list)
+        if supersession.isRetired(id) {
+            retire(account, into: list.first { $0.id == supersession.replacedBy[id] }, supersession: supersession)
+        } else {
+            await refresh(account)
         }
     }
 
@@ -218,27 +229,13 @@ final class RoleStore {
         refreshErrors[account.id] = errors
         loadedSources[account.id, default: []].formUnion(service.sources.map(\.source).filter { snapshot.errors[$0] == nil })
         apply(snapshot, to: account, failedSources: Set(snapshot.errors.keys))
-        account.lastRefreshAt = snapshot.fetchedAt
+        timing?.accountLoaded()
+        // The last time every source answered: what a failed source still shows is older (`staleSince`).
+        if errors.isEmpty { account.lastRefreshAt = snapshot.fetchedAt }
         confirmSentRequests(of: account, failedSources: Set(snapshot.errors.keys))
         await refreshPolicies(of: account, service: service)
         guard Self.isStored(account) else { return }
         await refreshPending(of: account, service: service, failedSources: Set(snapshot.errors.keys))
-    }
-
-    /// Policies are cached 24 h (BackendSchema › EligibleRole.policyFetchedAt).
-    private func refreshPolicies(of account: Account, service: PIMService) async {
-        for role in account.eligibleRoles {
-            if let fetched = role.policyFetchedAt, Date.now.timeIntervalSince(fetched) < 86_400 { continue }
-            if let failed = policyFailedAt[role.id], Date.now.timeIntervalSince(failed) < 3600 { continue }
-            guard let source = service.source(for: role.source) else { continue }
-            let roleId = role.id
-            let policy = try? await source.policy(for: role.remote)
-            // The account (and its roles) may be removed while the policy is read.
-            guard Self.isStored(account) else { return }
-            guard Self.isStored(role) else { continue }
-            if let policy { role.policy = policy }
-            policyFailedAt[roleId] = policy == nil ? .now : nil
-        }
     }
 
     // MARK: - Actions

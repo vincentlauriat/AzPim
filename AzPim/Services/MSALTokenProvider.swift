@@ -140,8 +140,18 @@ final class MSALTokenProvider: TokenProvider {
         }
     }
 
+    /// Accounts load at the same time: the sign-in window of one waits for the other's to close.
+    private static let signInGate = SerialGate()
+
     private func interactive(scopes: [String], extraScopes: [String], tenantId: String?, claims: String?,
                              prompt: MSALPromptType) async throws -> MSALResult {
+        try await Self.signInGate.run {
+            try await self.present(scopes: scopes, extraScopes: extraScopes, tenantId: tenantId, claims: claims, prompt: prompt)
+        }
+    }
+
+    private func present(scopes: [String], extraScopes: [String], tenantId: String?, claims: String?,
+                         prompt: MSALPromptType) async throws -> MSALResult {
         #if os(iOS)
         let anchor = try Self.presentationController()
         #else

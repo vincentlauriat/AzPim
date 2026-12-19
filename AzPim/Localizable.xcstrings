@@ -1866,6 +1866,16 @@
         }
       }
     },
+    "Copy the report" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier le rapport"
+          }
+        }
+      }
+    },
     "Copy “%@”" : {
       "localizations" : {
         "fr" : {
@@ -2325,6 +2335,16 @@
         }
       }
     },
+    "Diagnostics" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostic"
+          }
+        }
+      }
+    },
     "Direct" : {
       "localizations" : {
         "fr" : {
@@ -2381,6 +2401,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Durée (minutes)"
+          }
+        }
+      }
+    },
+    "Duration of the last refresh" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée de la dernière actualisation"
           }
         }
       }
@@ -2540,6 +2570,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les rôles Microsoft Entra demandent la connexion Microsoft : Azure CLI ne peut pas obtenir les autorisations d’annuaire PIM."
+          }
+        }
+      }
+    },
+    "Entra roles not enabled" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rôles Entra non activés"
           }
         }
       }
@@ -2742,6 +2782,16 @@
         }
       }
     },
+    "Groups held back" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groupes en attente"
+          }
+        }
+      }
+    },
     "Hide %@" : {
       "localizations" : {
         "fr" : {
@@ -2768,6 +2818,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comment AzPim doit-il se connecter ?"
+          }
+        }
+      }
+    },
+    "iCloud copy last read" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière lecture de la copie iCloud"
+          }
+        }
+      }
+    },
+    "iCloud copy last updated" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière mise à jour de la copie iCloud"
           }
         }
       }
@@ -2941,6 +3011,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Langue"
+          }
+        }
+      }
+    },
+    "Last complete sync" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière synchronisation complète"
           }
         }
       }
@@ -3234,12 +3314,42 @@
         }
       }
     },
+    "Needs a Microsoft sign-in" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessite une connexion Microsoft"
+          }
+        }
+      }
+    },
+    "Needs attention" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À vérifier"
+          }
+        }
+      }
+    },
     "Needs your approval in System Settings › General › Login Items." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attend votre accord dans Réglages Système › Général › Ouverture."
+          }
+        }
+      }
+    },
+    "Never" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jamais"
           }
         }
       }
@@ -3524,6 +3634,16 @@
         }
       }
     },
+    "Not checked yet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore vérifié"
+          }
+        }
+      }
+    },
     "Not confirmed yet — refreshes in a moment" : {
       "localizations" : {
         "fr" : {
@@ -3570,6 +3690,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non connecté"
+          }
+        }
+      }
+    },
+    "Not up to date: data from %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas à jour : données de %@"
           }
         }
       }
@@ -4180,6 +4310,16 @@
         }
       }
     },
+    "Retry failed roles (%lld)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer les rôles en échec (%lld)"
+          }
+        }
+      }
+    },
     "Role" : {
       "localizations" : {
         "fr" : {
@@ -4566,6 +4706,36 @@
         }
       }
     },
+    "Sync is off" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisation désactivée"
+          }
+        }
+      }
+    },
+    "Synced at %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisé à %@"
+          }
+        }
+      }
+    },
+    "Syncing" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisation active"
+          }
+        }
+      }
+    },
     "System" : {
       "localizations" : {
         "fr" : {
@@ -4702,6 +4872,16 @@
         }
       }
     },
+    "The report lists states, dates and counts only: no account, organization or role name." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le rapport contient seulement des états, des dates et des nombres : aucun nom de compte, d’organisation ou de rôle."
+          }
+        }
+      }
+    },
     "The request timed out." : {
       "localizations" : {
         "fr" : {
@@ -4718,6 +4898,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le rôle qui expire le premier reste affiché sur l’écran verrouillé et dans la Dynamic Island, avec Prolonger. L’affichage démarre quand AzPim est ouvert."
+          }
+        }
+      }
+    },
+    "These dates are about the copy on this device. The system exchanges it with iCloud when it chooses and does not say when." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces dates concernent la copie présente sur cet appareil. Le système l’échange avec iCloud quand il le décide, sans dire quand."
           }
         }
       }
@@ -5004,6 +5194,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pourquoi avez-vous besoin de ce rôle ?"
+          }
+        }
+      }
+    },
+    "Working" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctionne"
           }
         }
       }

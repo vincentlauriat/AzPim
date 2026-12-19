@@ -14,14 +14,14 @@ struct PaletteRow: Identifiable {
     static func rows(_ model: PanelModel) -> [PaletteRow] {
         let eligible = model.eligible.map { role in
             let entry = PaletteEntry(id: role.id, kind: .eligible, name: role.displayRoleName, scope: role.displayScopeName,
-                                     types: types(role.source) + [role.roleName, role.scopeName],
+                                     types: types(role.source) + [role.roleName, role.scopeName, role.account?.upn ?? ""],
                                      tenant: role.account?.tenantName ?? "")
             return PaletteRow(entry: entry, role: role, assignment: nil)
         }
         let active = model.activations.map { row -> PaletteRow in
             let item = row.assignment
             let entry = PaletteEntry(id: item.id, kind: .active, name: item.displayRoleName, scope: item.displayScopeName,
-                                     types: types(item.source) + [item.roleName, item.scopeName],
+                                     types: types(item.source) + [item.roleName, item.scopeName, item.account?.upn ?? ""],
                                      tenant: item.account?.tenantName ?? "")
             return PaletteRow(entry: entry, role: item.eligibleRole, assignment: item)
         }
