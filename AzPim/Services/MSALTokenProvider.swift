@@ -149,8 +149,9 @@ final class MSALTokenProvider: TokenProvider {
         return try await Self.signInGate.run {
             // While another window was open: the account was removed, or its own window already gave what is needed.
             guard homeAccountId == asked || asked == nil else { throw TokenError.cancelled }
+            // Any error of this silent try leaves the window as the way to sign in.
             if asked != nil, claims == nil, prompt == .default,
-               let result = try await silent(scopes: scopes, tenantId: tenantId) { return result }
+               let result = try? await silent(scopes: scopes, tenantId: tenantId) { return result }
             return try await self.present(scopes: scopes, extraScopes: extraScopes, tenantId: tenantId, claims: claims, prompt: prompt)
         }
     }

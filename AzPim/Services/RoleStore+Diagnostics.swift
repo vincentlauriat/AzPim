@@ -96,6 +96,11 @@ extension RoleStore {
         return loadedSources[account.id]?.contains(source) == true ? .working : .notLoaded
     }
 
+    /// Nothing was ever read for this account. A source without consent leaves `lastRefreshAt` empty, but the others answered.
+    func isFirstLoad(_ account: Account) -> Bool {
+        account.lastRefreshAt == nil && (loadedSources[account.id] ?? []).isEmpty
+    }
+
     /// When the last refresh of this account failed, at least in part: the date of the last complete one. The sources
     /// that answered since are newer. Nil when the data is current, or was never loaded.
     func staleSince(_ account: Account) -> Date? {

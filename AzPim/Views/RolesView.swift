@@ -106,7 +106,7 @@ struct RolesView: View {
     private var emptyTitle: String {
         if accounts.isEmpty { return String(localized: "No account") }
         if store.refreshErrors.values.contains(where: { !$0.isEmpty }) { return String(localized: "Eligible roles couldn't be loaded") }
-        if accounts.allSatisfy({ $0.lastRefreshAt == nil }) { return String(localized: "Loading eligible roles…") }
+        if accounts.allSatisfy({ store.isFirstLoad($0) }) { return String(localized: "Loading eligible roles…") }
         return String(localized: "No eligible role")
     }
 

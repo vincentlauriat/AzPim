@@ -11,7 +11,8 @@ struct FavoriteRetry {
 extension RoleStore {
     /// How many roles « Retry » would send for this group; 0 when there is none, or the group is running.
     func retryCount(_ favorite: Favorite) -> Int {
-        guard let retry = favoriteRetry, retry.favoriteId == favorite.id, !runningFavorites.contains(favorite.id) else { return 0 }
+        guard let retry = favoriteRetry, retry.favoriteId == favorite.id, !retry.roleIds.isEmpty,
+              !runningFavorites.contains(favorite.id) else { return 0 }
         return favoriteTargets(favorite.items, retrying: retry.roleIds).count
     }
 

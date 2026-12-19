@@ -74,6 +74,17 @@ struct LoadingTests {
         #expect(account.eligibleRoles.allSatisfy { $0.policyFetchedAt != nil })
     }
 
+    /// No Azure role, and Entra roles wait for the admin consent: the refresh is over, nothing is loading any more.
+    @Test func aMissingConsentDoesNotLookLikeLoading() async throws {
+        let harness = try Harness()
+        let (account, sources) = harness.addAccount(.msal, sources: [.azureResource, .entraRole])
+        await sources[1].fail(with: TokenError.consentRequired)
+        #expect(harness.store.isFirstLoad(account))
+        await harness.refresh()
+        #expect(account.lastRefreshAt == nil)
+        #expect(!harness.store.isFirstLoad(account))
+    }
+
     @Test func aSlowAccountDoesNotHoldTheOthersBack() async throws {
         let harness = try Harness(), door = Door()
         let (slow, slowSources) = harness.addAccount(objectId: "slow", tenantId: "t-slow")
