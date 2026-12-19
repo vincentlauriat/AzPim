@@ -77,12 +77,12 @@ public struct ARMClient: PIMSource {
             "scheduleInfo": ["expiration": ["type": "AfterDuration", "duration": input.duration]]
         ]
         if let ticketInfo = input.ticketInfo { properties["ticketInfo"] = ticketInfo }
-        return try await send(eligibility, properties)
+        return try await send(eligibility, properties, action: .activate)
     }
 
     public func deactivate(_ eligibility: RemoteEligibility, principalId: String) async throws -> RequestOutcome {
         try await send(eligibility, ["principalId": principalId, "roleDefinitionId": eligibility.roleDefinitionId,
-                                     "requestType": "SelfDeactivate"])
+                                     "requestType": "SelfDeactivate"], action: .deactivate)
     }
 
     /// The role definition's `properties.description` (api-version 2022-04-01). The id is scoped to where the role was
@@ -100,7 +100,8 @@ public struct ARMClient: PIMSource {
 
     static let roleDefinitionsAPIVersion = "2022-04-01"
 
-    private func send(_ eligibility: RemoteEligibility, _ properties: [String: Any]) async throws -> RequestOutcome {
+    private func send(_ eligibility: RemoteEligibility, _ properties: [String: Any],
+                      action: ActivationAction) async throws -> RequestOutcome {
         let name = UUID().uuidString.lowercased()
         let url = Self.url("\(eligibility.scope)/providers/Microsoft.Authorization/roleAssignmentScheduleRequests/\(name)")
         let response = try await client.json("PUT", url, body: ["properties": properties])
@@ -108,7 +109,7 @@ public struct ARMClient: PIMSource {
         // Full resource id: status and cancel calls need the scope, not only the name.
         let fallback = "\(eligibility.scope)/providers/Microsoft.Authorization/roleAssignmentScheduleRequests/\(name)"
         return RequestOutcome(requestId: response["id"] as? String ?? fallback,
-                              status: RequestOutcome.status(from: props?["status"] as? String))
+                              status: RequestOutcome.status(from: props?["status"] as? String, action: action))
     }
 
     static func url(_ path: String, filter: String? = nil, apiVersion: String = apiVersion) -> URL {

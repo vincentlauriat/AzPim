@@ -98,7 +98,7 @@ struct DemoPIMBackendTests {
     @Test func nothingWaitsForApproval() async throws {
         let arm = try source(backend(), .azureResource)
         #expect(try await arm.pendingRequests().isEmpty)
-        #expect(try await arm.status(ofRequest: "any") == .provisioned)
+        #expect(try await arm.status(ofRequest: "any", action: .activate) == .provisioned)
     }
 
     @Test func theDemoTokenProviderNeverReturnsAToken() async {

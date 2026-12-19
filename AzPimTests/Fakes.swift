@@ -28,6 +28,10 @@ actor FakeSource: PIMSource {
     private(set) var inputs: [ActivationInput] = []
     private(set) var deactivateCount = 0
     private(set) var pendingCount = 0
+    private(set) var statusReads = 0
+    /// Runs inside each policy read (an account removed meanwhile).
+    var duringPolicy: (@Sendable () async -> Void)?
+    func set(duringPolicy work: (@Sendable () async -> Void)?) { duringPolicy = work }
     /// `TokenInteraction.isBackground` of each policy read, in order (true: no sign-in window may open).
     private(set) var policyReadsInBackground: [Bool] = []
 
@@ -74,6 +78,7 @@ actor FakeSource: PIMSource {
 
     func policy(for eligibility: RemoteEligibility) async throws -> RolePolicy {
         policyReadsInBackground.append(TokenInteraction.isBackground)
+        await duringPolicy?()
         return try policyResult.get()
     }
 
@@ -104,8 +109,9 @@ actor FakeSource: PIMSource {
         return pending
     }
 
-    func status(ofRequest id: String) async throws -> RequestStatus {
-        try requestStatus.get()
+    func status(ofRequest id: String, action: ActivationAction) async throws -> RequestStatus {
+        statusReads += 1
+        return try requestStatus.get()
     }
 
     func cancel(request id: String) async throws {}
@@ -234,8 +240,27 @@ final class FakeNotificationCenter: NotificationCenterClient, @unchecked Sendabl
         lock.withLock { registered = categories }
     }
 
+    /// The next adds fail (the system refuses the reminder).
+    var refuses: Bool {
+        get { lock.withLock { refusing } }
+        set { lock.withLock { refusing = newValue } }
+    }
+    private var refusing = false
+    /// Every reminder handed over, replaced or not.
+    var addCount: Int { lock.withLock { adds } }
+    private var adds = 0
+    /// Runs while the scheduler waits for the pending list (a refresh asked meanwhile).
+    @MainActor var duringPending: (@MainActor () async -> Void)?
+
     func pendingIdentifiers() async -> [String] {
-        lock.withLock { pendingList.map(\.id) }
+        await runDuringPending()
+        return lock.withLock { pendingList.map(\.id) }
+    }
+
+    @MainActor private func runDuringPending() async {
+        let work = duringPending
+        duringPending = nil
+        await work?()
     }
 
     func removePending(withIdentifiers ids: [String]) {
@@ -247,8 +272,12 @@ final class FakeNotificationCenter: NotificationCenterClient, @unchecked Sendabl
     func isAuthorized() async -> Bool { authorized }
 
     /// Records every add, permission or not: a test of the denied case sees what the scheduler would have posted.
-    func add(_ notification: LocalNotification) async {
+    /// As the system: a reminder with the same identifier replaces the pending one.
+    func add(_ notification: LocalNotification) async throws {
+        if refuses { throw UNError(.notificationsNotAllowed) }
         lock.withLock {
+            adds += 1
+            pendingList.removeAll { $0.id == notification.id }
             if notification.delay == nil { delivered.append(notification) } else { pendingList.append(notification) }
         }
     }
@@ -278,6 +307,7 @@ final class Harness {
                           notifications: NotificationScheduler(center: center))
         store.durationMemory = .inMemory()   // never the user's preferences
         store.ticketMemory = .inMemory()
+        store.extendJournal = .inMemory()
         store.descriptions = RoleDescriptions(url: nil)   // never the user's description cache
         store.tokenProvider = { FakeTokenProvider(mode: $0.mode, objectId: $0.objectId, tenantId: $0.tenantId) }
         store.makeSources = { [unowned self] account, _, _ in self.sources[account.id] ?? [] }

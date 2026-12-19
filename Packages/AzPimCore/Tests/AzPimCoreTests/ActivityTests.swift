@@ -149,9 +149,26 @@ struct ActivityTests {
     }
 
     @Test func approvedStatusesCountAsProvisioned() {
-        #expect(RequestOutcome.status(from: "AdminApproved") == .provisioned)
-        #expect(RequestOutcome.status(from: "ScheduleCreated") == .provisioned)
-        #expect(RequestOutcome.status(from: "PendingApproval") == .pendingApproval)
+        #expect(RequestOutcome.status(from: "AdminApproved", action: .activate) == .provisioned)
+        #expect(RequestOutcome.status(from: "ScheduleCreated", action: .activate) == .provisioned)
+        #expect(RequestOutcome.status(from: "PendingApproval", action: .activate) == .pendingApproval)
+    }
+
+    /// Accepted or being provisioned is not provisioned: the request is confirmed later.
+    @Test(arguments: ["Accepted", "ProvisioningStarted", "PendingProvisioning", "SomethingNew", nil])
+    func unconfirmedStatusesAreSent(raw: String?) {
+        #expect(RequestOutcome.status(from: raw, action: .activate) == .sent)
+        #expect(RequestOutcome.status(from: raw, action: .extend) == .sent)
+        #expect(RequestOutcome.status(from: raw, action: .deactivate) == .sent)
+    }
+
+    /// `Revoked` is Microsoft's answer to a deactivation it applied; on an activation it means the access is gone.
+    @Test(arguments: [("Revoked", RequestStatus.provisioned), ("Provisioned", .provisioned), ("Canceled", .canceled),
+                      ("Denied", .denied), ("AdminDenied", .denied), ("Failed", .failed), ("TimedOut", .failed),
+                      ("PendingApproval", .pendingApproval), ("PendingRevocation", .sent), ("Granted", .sent)])
+    func deactivationStatuses(raw: String, expected: RequestStatus) {
+        #expect(RequestOutcome.status(from: raw, action: .deactivate) == expected)
+        if raw == "Revoked" { #expect(RequestOutcome.status(from: raw, action: .activate) == .canceled) }
     }
 
     @Test func alreadyActiveErrorDetection() {
@@ -187,7 +204,7 @@ struct PendingRequestTests {
                                        .init(status: 200, json: ["properties": ["status": "Canceled"]])])
         let arm = ARMClient(client: client(transport))
         try await arm.cancel(request: id)
-        #expect(try await arm.status(ofRequest: id) == .canceled)
+        #expect(try await arm.status(ofRequest: id, action: .activate) == .canceled)
         #expect(transport.requests[0].httpMethod == "POST")
         #expect(transport.requests[0].url?.path == "\(id)/cancel")
         #expect(transport.requests[1].httpMethod == "GET")

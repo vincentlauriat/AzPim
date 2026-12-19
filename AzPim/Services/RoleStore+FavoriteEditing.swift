@@ -114,7 +114,7 @@ extension RoleStore {
     private func saveFavorites(_ edited: [Favorite] = [], deleted: [UUID] = []) {
         let now = Date.now
         for favorite in edited { favorite.modifiedAt = now }
-        try? context.save()
+        persist()
         favoriteSync?.recordDeletion(deleted)
         favoriteSync?.push()
         NotificationCenter.default.post(name: Self.favoritesDidChange, object: self)

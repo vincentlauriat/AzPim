@@ -131,7 +131,7 @@ extension RoleStore {
                 continue
             }
             sent = true
-            let done = await deactivate(assignment, refreshAfter: false)
+            let done = await deactivate(assignment, refreshAfter: false) == .done
             results.append(.init(name: target.name, error: done ? nil : rowErrors[rowId] ?? String(localized: "failed")))
         }
         results += selection.tooRecent.map {

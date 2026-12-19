@@ -40,7 +40,7 @@ struct DemoTenantTests {
         #expect(extended.startAt > .now.addingTimeInterval(-60))
 
         // The extension just started: deactivate the role as the card does once it may (no 5-minute wait in the test).
-        #expect(await harness.store.deactivate(extended))
+        #expect(await harness.store.deactivate(extended) == .done)
         #expect(harness.store.activeActivations().isEmpty)
 
         let status = await harness.store.activate(role, input: ActivationInput(duration: "PT2H", justification: "Demo"))

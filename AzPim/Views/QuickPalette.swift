@@ -238,7 +238,7 @@ struct QuickPaletteView: View {
         let name = assignment.displayRoleName, id = assignment.id
         session.message = String(localized: "Deactivating \(name)…")
         Task {
-            let done = await store.deactivate(assignment)
+            let done = await store.deactivate(assignment) == .done
             session.message = done ? String(localized: "\(name) deactivated.")
                 : (store.rowErrors[id] ?? String(localized: "Deactivation failed."))
         }

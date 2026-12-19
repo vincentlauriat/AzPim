@@ -64,9 +64,9 @@ struct MobileRootView: View {
                 let id = assignment.id, name = assignment.displayRoleName
                 Task {
                     // Said as soon as Azure answers, then the refresh `deactivate` would have run.
-                    let done = await store.deactivate(assignment, refreshAfter: false)
-                    VoiceOverAnnouncer.post(done ? String(localized: "\(name): deactivated") : store.rowErrors[id])
-                    if done { await store.refresh() }
+                    let result = await store.deactivate(assignment, refreshAfter: false)
+                    VoiceOverAnnouncer.post(result == .done ? String(localized: "\(name): deactivated") : store.rowErrors[id])
+                    if result != .failed { await store.refresh() }
                 }
             }
         } message: { assignment in

@@ -33,7 +33,7 @@ actor DescriptionSource: PIMSource {
         RequestOutcome(requestId: nil, status: .sent)
     }
     func pendingRequests() async throws -> [RemoteRequest] { [] }
-    func status(ofRequest id: String) async throws -> RequestStatus { .sent }
+    func status(ofRequest id: String, action: ActivationAction) async throws -> RequestStatus { .sent }
     func cancel(request id: String) async throws {}
 }
 

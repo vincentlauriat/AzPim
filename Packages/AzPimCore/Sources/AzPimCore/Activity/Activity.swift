@@ -85,9 +85,11 @@ extension ActivationRecord {
 
     /// A request still waiting for its outcome, with a request id (one without could never be polled nor cancelled):
     /// pending approval (until `Retention.markAbandoned`), or sent in the last 15 minutes. The panel shows Pending,
-    /// the sheet refuses another request and a favorite run does not send it again.
+    /// the sheet refuses another request and a favorite run does not send it again. Never a deactivation: it does not
+    /// stop the role from being activated.
     public func isWaiting(at now: Date = .now) -> Bool {
-        switch status {
+        guard action != .deactivate else { return false }
+        return switch status {
         case .pendingApproval: remoteRequestId != nil
         case .sent: remoteRequestId != nil && now.timeIntervalSince(sentAt) < Self.sentWaitSeconds
         default: false

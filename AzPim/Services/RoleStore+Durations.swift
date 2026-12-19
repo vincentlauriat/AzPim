@@ -55,6 +55,8 @@ extension RoleStore {
     /// removed or all local data deleted). The remembered ticket fields are pruned with them.
     func pruneDurations() {
         pruneTickets()
+        // No account left (all data deleted): no extension to report either.
+        if (try? context.fetchCount(FetchDescriptor<Account>())) == 0 { extendJournal.save([:]) }
         let all = durationMemory.load()
         guard !all.isEmpty else { return }
         let roles = (try? context.fetch(FetchDescriptor<EligibleRole>())) ?? []

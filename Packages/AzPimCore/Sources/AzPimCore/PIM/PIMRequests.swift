@@ -33,7 +33,7 @@ extension ARMClient {
                                                    filter: "asTarget()"))
         return items.compactMap { item -> RemoteRequest? in
             guard let id = item["id"] as? String, let props = item["properties"] as? [String: Any] else { return nil }
-            let status = RequestOutcome.status(from: props["status"] as? String)
+            let status = RequestOutcome.status(from: props["status"] as? String, action: .activate)
             guard status == .pendingApproval else { return nil }
             let expanded = props["expandedProperties"] as? [String: Any]
             let scope = props["scope"] as? String ?? ""
@@ -45,9 +45,9 @@ extension ARMClient {
         }
     }
 
-    public func status(ofRequest id: String) async throws -> RequestStatus {
+    public func status(ofRequest id: String, action: ActivationAction) async throws -> RequestStatus {
         let response = try await client.json("GET", Self.url(id))
-        return RequestOutcome.status(from: (response["properties"] as? [String: Any])?["status"] as? String)
+        return RequestOutcome.status(from: (response["properties"] as? [String: Any])?["status"] as? String, action: action)
     }
 
     public func cancel(request id: String) async throws {
@@ -71,9 +71,9 @@ extension EntraRoleClient {
         }
     }
 
-    public func status(ofRequest id: String) async throws -> RequestStatus {
+    public func status(ofRequest id: String, action: ActivationAction) async throws -> RequestStatus {
         let response = try await client.json("GET", GraphURL.make("\(Self.requests)/\(OData.segment(id))"))
-        return RequestOutcome.status(from: response["status"] as? String)
+        return RequestOutcome.status(from: response["status"] as? String, action: action)
     }
 
     public func cancel(request id: String) async throws {
@@ -97,9 +97,9 @@ extension PIMGroupClient {
         }
     }
 
-    public func status(ofRequest id: String) async throws -> RequestStatus {
+    public func status(ofRequest id: String, action: ActivationAction) async throws -> RequestStatus {
         let response = try await client.json("GET", GraphURL.make("\(Self.requests)/\(OData.segment(id))"))
-        return RequestOutcome.status(from: response["status"] as? String)
+        return RequestOutcome.status(from: response["status"] as? String, action: action)
     }
 
     public func cancel(request id: String) async throws {
@@ -111,7 +111,7 @@ extension GraphURL {
     static func request(_ item: [String: Any], source: RoleSource, roleName: String, scopeName: String) -> RemoteRequest? {
         guard let id = item["id"] as? String else { return nil }
         return RemoteRequest(id: id, source: source, roleName: roleName, scopeName: scopeName,
-                             status: RequestOutcome.status(from: item["status"] as? String),
+                             status: RequestOutcome.status(from: item["status"] as? String, action: .activate),
                              createdAt: PIMDates.parse(item["createdDateTime"]), justification: item["justification"] as? String)
     }
 }

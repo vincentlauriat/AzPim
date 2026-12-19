@@ -122,6 +122,16 @@
         }
       }
     },
+    "%@ was not extended: Azure has not confirmed the deactivation. Check the role in the panel or in the Azure portal before activating it again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’a pas été prolongé : Azure n’a pas confirmé la désactivation. Vérifiez le rôle dans le panneau ou dans le portail Azure avant de le réactiver."
+          }
+        }
+      }
+    },
     "%@ · also permanent" : {
       "localizations" : {
         "fr" : {
@@ -1371,6 +1381,26 @@
     "AzPim" : {
       "shouldTranslate" : false
     },
+    "AzPim closed during an extension: the role is not active. Activate it again if you need it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AzPim s’est fermé pendant une prolongation : le rôle n’est pas actif. Réactivez-le si vous en avez besoin."
+          }
+        }
+      }
+    },
+    "AzPim couldn't save its data on this device: history may be incomplete. Your requests to Azure are not affected." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AzPim n’a pas pu enregistrer ses données sur cet appareil : l’historique peut être incomplet. Vos demandes à Azure ne sont pas affectées."
+          }
+        }
+      }
+    },
     "AzPim Screen" : {
       "localizations" : {
         "fr" : {
@@ -2151,6 +2181,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Échec de la désactivation."
+          }
+        }
+      }
+    },
+    "Deactivation sent, not confirmed yet: the role may still be active. Check it in the Azure portal." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivation envoyée, pas encore confirmée : le rôle est peut-être encore actif. Vérifiez-le dans le portail Azure."
           }
         }
       }
@@ -4562,6 +4602,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Touchez un groupe d’activation sur le panneau pour activer ses rôles. Maintenez-le appuyé pour les désactiver."
+          }
+        }
+      }
+    },
+    "The deactivation is waiting for approval: the role is still active." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La désactivation attend une approbation : le rôle est encore actif."
           }
         }
       }

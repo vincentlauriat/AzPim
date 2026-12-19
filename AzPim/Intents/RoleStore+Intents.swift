@@ -252,7 +252,7 @@ extension RoleStore {
                 results.append(.init(name: name, error: String(localized: "no longer active")))
                 continue
             }
-            let done = await deactivate(assignment, refreshAfter: false)
+            let done = await deactivate(assignment, refreshAfter: false) == .done
             results.append(.init(name: name, error: done ? nil : rowErrors[rowId] ?? String(localized: "failed")))
         }
         await refresh()

@@ -6,6 +6,21 @@ import UIKit
 import AzPimCore
 import SwiftUI
 
+/// AzPim could not save its own data (`RoleStore.storageFailed`): said apart from Azure's answers.
+struct StorageBanner: View {
+    var body: some View {
+        Label {
+            Text(RoleStore.storageFailedText).font(ErrorBanner.font)
+        } icon: {
+            Image(systemName: "externaldrive.badge.exclamationmark").foregroundStyle(Theme.warning)
+        }
+        .textSelection(.enabled)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Theme.warning.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+}
+
 /// Panel banner for a refresh problem (AppFlow › Empty and blocked states).
 struct ErrorBanner: View {
     let kind: ErrorKind
@@ -45,9 +60,9 @@ struct ErrorBanner: View {
 
     /// The Mac panel's fixed 12 pt; a Dynamic Type style on iPhone.
     #if os(iOS)
-    private static let font = Font.footnote
+    static let font = Font.footnote
     #else
-    private static let font = Font.system(size: 12)
+    static let font = Font.system(size: 12)
     #endif
 
     private var icon: String {

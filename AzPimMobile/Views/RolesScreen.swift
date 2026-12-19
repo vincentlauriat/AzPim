@@ -219,11 +219,14 @@ struct StatusSection: View {
         }
         let recent = store.lastResult.flatMap { $0.isRecent(at: store.now) ? $0 : nil }
         let offline = store.isOffline ? store.lastOnline.map(Self.offlineText) : nil
-        if offline != nil || !banners.isEmpty || recent != nil {
+        if offline != nil || !banners.isEmpty || recent != nil || store.storageFailed {
             Section {
                 if let offline {
                     Label(offline, systemImage: "wifi.slash")
                         .font(.callout).foregroundStyle(Theme.warning)
+                }
+                if store.storageFailed {
+                    StorageBanner().listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
                 }
                 ForEach(banners, id: \.1.message) { account, kind in
                     ErrorBanner(kind: kind, account: accounts.count > 1 ? account.upn : nil,
