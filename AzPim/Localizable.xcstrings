@@ -4453,12 +4453,12 @@
         }
       }
     },
-    "Signs out every account and deletes cached roles, activation groups, history and preferences, and turns off activation group sync. The activation groups in your iCloud stay for your other devices. Your roles in Azure are not changed." : {
+    "Signs out every account, deletes cached roles, activation groups, history, and remembered durations and tickets, and turns off activation group sync. The panel layout, shortcut, link and language settings are kept; the other settings return to their defaults. The activation groups in your iCloud stay for your other devices. Your roles in Azure are not changed." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déconnecte tous les comptes, supprime les rôles en cache, les groupes d’activation, l’historique et les préférences, et désactive la synchronisation des groupes d’activation. Les groupes d’activation de votre iCloud restent pour vos autres appareils. Vos rôles dans Azure ne changent pas."
+            "value" : "Déconnecte tous les comptes, supprime les rôles en cache, les groupes d’activation, l’historique ainsi que les durées et tickets mémorisés, et désactive la synchronisation des groupes d’activation. La disposition du panneau, le raccourci, le réglage des liens et la langue sont conservés ; les autres réglages reviennent à leur valeur par défaut. Les groupes d’activation de votre iCloud restent pour vos autres appareils. Vos rôles dans Azure ne changent pas."
           }
         }
       }
