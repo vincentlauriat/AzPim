@@ -48,7 +48,9 @@ extension RoleStore {
         do {
             return try await source.activate(remote, principalId: principalId, input: input)
         } catch where Self.mayHaveBeenApplied(error) {
-            for delay in [0, 2, 4, 8] {
+            // On a bad network each read can take a while too: no new one after 45 s.
+            let lost = ContinuousClock.now
+            for delay in [0, 2, 4, 8] where ContinuousClock.now - lost < .seconds(45) {
                 if delay > 0 { try? await sleep(.seconds(delay)) }
                 let rows = await listedActivations(of: remote, source: source) ?? []
                 if rows.contains(where: { $0.startAt > start.addingTimeInterval(-60) }) {
