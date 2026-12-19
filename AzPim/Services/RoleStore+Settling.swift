@@ -30,7 +30,7 @@ extension RoleStore {
             return .provisioned
         }
         guard let status, let record else { return status }
-        return Self.isRefusal(record.status) ? nil : status
+        return Self.isRefusal(record.status) ? nil : record.status
     }
 
     /// The results of a group run, as the refresh that followed it left them.
@@ -41,12 +41,32 @@ extension RoleStore {
         }
     }
 
+    /// Sends an activation. When its answer is lost, Azure's list says whether it was applied, for 14 s; else the error.
+    func send(_ input: ActivationInput, for remote: RemoteEligibility, principalId: String,
+              source: any PIMSource) async throws -> RequestOutcome {
+        let start = Date.now
+        do {
+            return try await source.activate(remote, principalId: principalId, input: input)
+        } catch where Self.mayHaveBeenApplied(error) {
+            for delay in [0, 2, 4, 8] {
+                if delay > 0 { try? await sleep(.seconds(delay)) }
+                let rows = await listedActivations(of: remote, source: source) ?? []
+                if rows.contains(where: { $0.startAt > start.addingTimeInterval(-60) }) {
+                    return RequestOutcome(requestId: nil, status: .provisioned)
+                }
+            }
+            throw error
+        }
+    }
+
     nonisolated static func isRefusal(_ status: RequestStatus) -> Bool { [.failed, .denied, .canceled].contains(status) }
 
     /// A request accepted, then refused: said on the role's row, since no approver's decision is announced.
     func showRefusal(_ record: ActivationRecord) {
         let message = RequestRefused(status: record.status).localizedDescription
         record.errorMessage = message
+        // An older one says nothing about the role now: History only.
+        guard Date.now.timeIntervalSince(record.sentAt) < ActivationRecord.sentWaitSeconds else { return }
         guard record.action == .deactivate else { return rowErrors[record.eligibleRoleId] = message }
         for row in activeActivations() where row.eligibleRole?.id == record.eligibleRoleId { rowErrors[row.id] = message }
     }

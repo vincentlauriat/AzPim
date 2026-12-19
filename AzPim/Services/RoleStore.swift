@@ -274,7 +274,7 @@ final class RoleStore {
             guard let source = try PIMService(sources: sources(for: account)).source(for: role.source) else {
                 throw TokenError.consentRequired
             }
-            let outcome = try await source.activate(role.remote, principalId: account.objectId, input: input)
+            let outcome = try await send(input, for: role.remote, principalId: account.objectId, source: source)
             // The account was removed meanwhile: its role and history are gone, only Azure's answer is left.
             guard Self.isStored(record) else { return Self.isRefusal(outcome.status) ? nil : outcome.status }
             record.remoteRequestId = outcome.requestId

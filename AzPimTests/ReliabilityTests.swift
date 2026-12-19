@@ -158,7 +158,35 @@ struct DeactivationResultTests {
         _ = try await deactivate()
         await arm.set(assignments: [Fixture.activation(eligibility, instance: "i2", start: .now.addingTimeInterval(1))])
         await harness.refresh()
+        #expect(deactivation?.status == .sent)   // nothing asked since: the dates alone prove nothing
+        let role = try #require(harness.role(account, "e1"))
+        _ = await harness.store.activate(role, input: ActivationInput(duration: "PT1H", justification: ""))
         #expect(deactivation?.status == .provisioned)
+    }
+
+    /// The request reads as applied before the list shows the role: the summary follows the request.
+    @Test func aGroupRunFollowsTheRequestWhenTheListIsLate() async throws {
+        await arm.set(assignments: [])
+        await harness.refresh()
+        await arm.set(activate: [.success(RequestOutcome(requestId: "a1", status: .sent))], for: "e1")
+        await arm.set(requestStatus: .success(.provisioned))
+        let group = Favorite(name: "Morning", items: [FavoriteItem(eligibleRoleId: roleId)])
+        harness.context.insert(group)
+        #expect(await harness.store.runFavorite(group).results.map(\.status) == [.provisioned])
+    }
+
+    /// The answer is lost and the list is late: found by the checks that follow, sent once.
+    @Test func aLostActivationAnswerIsLookedFor() async throws {
+        await arm.set(assignments: [])
+        await harness.refresh()
+        await arm.set(activate: [.failure(URLError(.timedOut))], for: "e1")
+        let arm = arm, eligibility = eligibility, harness = harness
+        harness.duringSleep = {
+            if harness.sleeps.count == 2 { await arm.set(assignments: [Fixture.activation(eligibility, instance: "i2", start: .now)]) }
+        }
+        let role = try #require(harness.role(account, "e1"))
+        #expect(await harness.store.activate(role, input: ActivationInput(duration: "PT1H", justification: "")) == .provisioned)
+        #expect(await arm.activateCount == 1)
     }
 
     /// Nothing can be read either: the app does not claim the role is still active, and does not activate.

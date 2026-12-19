@@ -103,7 +103,9 @@ extension RoleStore {
     /// (`sent`: still not known).
     private func confirmDeactivation(_ requestId: String?, of remote: RemoteEligibility,
                                      source: any PIMSource) async -> RequestStatus {
-        for delay in Self.confirmationDelays {
+        let start = ContinuousClock.now
+        // On a bad network each check can take a while too: no new one after 45 s.
+        for delay in Self.confirmationDelays where ContinuousClock.now - start < .seconds(45) {
             try? await sleep(.seconds(delay))
             if let requestId, let status = try? await source.status(ofRequest: requestId, action: .deactivate), status != .sent {
                 return status
@@ -115,8 +117,12 @@ extension RoleStore {
 
     /// Whether Azure lists an activation of this eligibility now; nil when it could not be read.
     private func isActive(_ remote: RemoteEligibility, source: any PIMSource) async -> Bool? {
+        await listedActivations(of: remote, source: source).map { !$0.isEmpty }
+    }
+
+    func listedActivations(of remote: RemoteEligibility, source: any PIMSource) async -> [RemoteAssignment]? {
         guard let list = try? await source.assignments() else { return nil }
-        return list.contains {
+        return list.filter {
             $0.type == .activated && ($0.endAt ?? .distantFuture) > .now
                 && ($0.linkedEligibilityId?.lowercased() == remote.id.lowercased() || $0.matchKey == remote.matchKey)
         }
@@ -153,8 +159,10 @@ extension RoleStore {
             let rows = live.filter { $0.eligibleRole?.id == record.eligibleRoleId }
             // 5 minutes of clock skew; an activation being extended is older than that (Azure's own rule).
             if record.action == .deactivate {
-                // One that started later was asked for after this deactivation.
-                guard !rows.contains(where: { $0.startAt <= record.sentAt }) else { continue }
+                // A row that started later is another activation, if one was asked for since (never on the dates alone:
+                // this device's clock may be wrong).
+                let askedAgain = lastRequest(of: record.eligibleRoleId, [.activate, .extend], since: record.sentAt) != nil
+                guard !rows.contains(where: { !askedAgain || $0.startAt <= record.sentAt }) else { continue }
                 record.completedAt = .now
             } else {
                 let started = rows.first { $0.startAt > record.sentAt.addingTimeInterval(-Self.minimumActiveTime) }
