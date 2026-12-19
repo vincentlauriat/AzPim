@@ -181,7 +181,7 @@ extension RoleStore {
     /// Activates every role of a favorite without a sheet. Returns the toast text. `answers`: what the grouped favorite
     /// sheet asked (`favoriteNeeds`); without them a role that requires a ticket is not sent. `requireKnownPolicy`
     /// (links, Shortcuts): the policy is never read here, and a role whose policy was never read is not sent. `only`:
-    /// the eligible role ids a confirmation listed as sent; any other role is not sent.
+    /// the eligible role ids a confirmation listed as sent; any other role is not sent. `retrying`: these roles alone.
     @discardableResult
     func run(_ favorite: Favorite, fromPanel: Bool = true, answers: FavoriteAnswers? = nil,
              requireKnownPolicy: Bool = false, only: Set<String>? = nil) async -> String {
@@ -190,7 +190,8 @@ extension RoleStore {
 
     /// `run`, with each role's result: links tell a full success (notified) from anything else (a dialog).
     func runFavorite(_ favorite: Favorite, fromPanel: Bool = true, answers: FavoriteAnswers? = nil,
-                     requireKnownPolicy: Bool = false, only: Set<String>? = nil) async -> FavoriteOutcome {
+                     requireKnownPolicy: Bool = false, only: Set<String>? = nil,
+                     retrying: Set<String>? = nil) async -> FavoriteOutcome {
         // Value copies: the model may be deleted while requests are in flight.
         let favoriteId = favorite.id, favoriteName = favorite.name, items = favorite.items
         guard !runningFavorites.contains(favoriteId) else {
@@ -201,7 +202,7 @@ extension RoleStore {
         let active = Set(activeActivations().compactMap { $0.eligibleRole?.id })
         var results: [FavoriteRoleResult] = [], sent: [(index: Int, roleId: String)] = []
         let start = Date.now
-        for (item, resolved) in resolvedFavoriteItems(items) {
+        for (item, resolved) in favoriteTargets(items, retrying: retrying) {
             // Roles saved under an Azure CLI account now replaced by a Microsoft sign-in run under the latter.
             guard let role = resolved, Self.isStored(role) else {
                 results.append(.init(roleName: String(localized: "Unknown role"), status: nil,
@@ -243,6 +244,8 @@ extension RoleStore {
         settle(&results, sent: sent, since: start)
         let text = FavoriteRun.summary(results)
         favoriteToast = (favoriteId, text)
+        let refused = Set(sent.filter { results[$0.index].status == nil }.map(\.roleId))
+        favoriteRetry = FavoriteRetry(favoriteId: favoriteId, roleIds: refused, answers: answers)
         return FavoriteOutcome(text: text, results: results)
     }
 

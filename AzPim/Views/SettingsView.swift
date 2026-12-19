@@ -4,7 +4,7 @@ import ServiceManagement
 import SwiftData
 import SwiftUI
 
-/// Settings scene: General, Accounts Settings, About.
+/// Settings scene: General, Accounts Settings, Diagnostics, About.
 struct SettingsView: View {
     let updater: UpdaterController
     @Environment(AccountService.self) private var accounts
@@ -15,6 +15,8 @@ struct SettingsView: View {
                 .tabItem { Label("General", systemImage: "gearshape") }
             AccountsSettingsView()
                 .tabItem { Label("Accounts", systemImage: "person.2") }
+            DiagnosticsView()
+                .tabItem { Label("Diagnostics", systemImage: "stethoscope") }
             Form {
                 LabeledContent("Version", value: Bundle.main.appVersion)
                 LabeledContent("Core", value: AzPimCore.version)

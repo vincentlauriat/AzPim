@@ -211,6 +211,7 @@ struct MenuBarPanel: View {
         ForEach(shownAccounts) { account in
             ForEach(bannerKinds(account), id: \.message) { kind in
                 ErrorBanner(kind: kind, account: activeAccounts.count > 1 ? account.upn : nil,
+                            stale: store.staleSince(account) == nil ? nil : store.syncText(account),
                             onSignIn: account.mode == .msal ? { Task { await store.refresh() } } : nil)
             }
         }
@@ -232,7 +233,7 @@ extension MenuBarPanel {
         if !(store.refreshErrors[account.id] ?? [:]).isEmpty {
             return String(localized: "Couldn't load the eligible roles of \(account.upn)")
         }
-        if account.lastRefreshAt == nil { return String(localized: "Loading the eligible roles of \(account.upn)…") }
+        if store.isFirstLoad(account) { return String(localized: "Loading the eligible roles of \(account.upn)…") }
         return String(localized: "No eligible PIM role for \(account.upn)")
     }
 }

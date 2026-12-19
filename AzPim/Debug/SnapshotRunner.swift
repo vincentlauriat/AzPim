@@ -309,6 +309,10 @@ extension SnapshotRunner {
                    to: directory.appending(path: "settings-shortcut-\(suffix).png"), env: env)
             render(GeneralSettingsView(), size: NSSize(width: 620, height: 300), scheme: scheme,
                    to: directory.appending(path: "settings-general-\(suffix).png"), env: env)
+            render(DiagnosticsView(), size: NSSize(width: 620, height: 620), scheme: scheme,
+                   to: directory.appending(path: "settings-diagnostics-\(suffix).png"), env: env)
+            render(AccountsSettingsView(), size: NSSize(width: 620, height: 520), scheme: scheme,
+                   to: directory.appending(path: "settings-accounts-\(suffix).png"), env: env)
         }
     }
 }

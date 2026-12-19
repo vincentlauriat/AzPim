@@ -1,9 +1,33 @@
 import AzPimCore
 import Foundation
+import SwiftData
 
 // MARK: - Refresh triggers
 
 extension RoleStore {
+    func storedAccounts() -> [Account] {
+        (try? context.fetch(FetchDescriptor<Account>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
+    }
+
+    /// The accounts of a pass: one list per identity, loaded at the same time; inside a list, one by one, Microsoft
+    /// sign-ins first.
+    static func refreshOrder(_ accounts: [Account]) -> [[UUID]] {
+        // The same person, as `Supersession` sees it: same tenant, and same object id or sign-in name.
+        let same = { (lhs: Account, rhs: Account) in
+            lhs.tenantId.lowercased() == rhs.tenantId.lowercased()
+                && (lhs.objectId.lowercased() == rhs.objectId.lowercased() || lhs.upn.lowercased() == rhs.upn.lowercased())
+        }
+        var lists: [[Account]] = []
+        for account in accounts {
+            let matching = lists.filter { $0.contains { same($0, account) } }
+            lists.removeAll { $0.contains { same($0, account) } }
+            lists.append(matching.flatMap { $0 } + [account])
+        }
+        return lists.map { list in
+            (list.filter { $0.mode == .msal } + list.filter { $0.mode != .msal }).map(\.id)
+        }
+    }
+
     /// Settings › Refresh interval: the new interval applies at once, counted from the last refresh.
     func restartAutoRefresh() {
         let interval = Double(accounts.settings.refreshIntervalMinutes * 60)

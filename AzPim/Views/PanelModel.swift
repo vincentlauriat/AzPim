@@ -19,10 +19,13 @@ struct PanelModel {
     /// Eligible roles left out because they are already held, per account.
     let heldEligibleCount: [UUID: Int]
     let supersession: Supersession
+    /// The sign-in name is searched only when it tells accounts apart: « admin@… » would match every role.
+    let hasSeveralAccounts: Bool
 
     /// `accounts`: the accounts shown (retired ones already left out); superseded rows of the others are left out too.
     init(accounts: [Account], assignments: [ActiveAssignment], supersession: Supersession, now: Date) {
         self.supersession = supersession
+        hasSeveralAccounts = accounts.count > 1
         let shown = Set(accounts.map(\.id))
         let live = assignments.filter { row in
             row.isLive(at: now) && row.account.map { shown.contains($0.id) && !supersession.hides($0.id, row.source) } == true
@@ -69,26 +72,26 @@ struct PanelModel {
     /// No row at all (after a search).
     var isEmpty: Bool { activations.isEmpty && permanents.isEmpty && eligible.isEmpty }
 
-    /// The rows matching the panel search: role name, scope or group name, role type, tenant name.
+    /// The rows matching the panel search: role name, scope or group name, role type, tenant name, account when there are several.
     func filtered(by query: String) -> PanelModel {
         guard !RoleSearch.isEmpty(query) else { return self }
-        let matches = { (name: String, scope: String, source: RoleSource, tenant: String?) in
+        let matches = { (name: String, scope: String, source: RoleSource, account: Account?) in
             // Raw and displayed names: « Owner » and « Propriétaire », « Directory » and « Annuaire » both match.
             RoleSearch.matches(query, fields: [name, scope, DisplayName.role(name, source: source),
                                                DisplayName.scope(scope, source: source), TypeTag.text(source),
                                                PanelRoleType.allCases.first { $0.source == source }?.title ?? "",
-                                               tenant ?? ""])
+                                               account?.tenantName ?? "", hasSeveralAccounts ? account?.upn ?? "" : ""])
         }
         var copy = self
         copy.activations = activations.filter { row in
             let item = row.assignment
-            return matches(item.roleName, item.scopeName, item.source, item.account?.tenantName)
+            return matches(item.roleName, item.scopeName, item.source, item.account)
         }
         copy.permanents = permanents.filter { row in
             let item = row.assignment
-            return matches(item.roleName, item.scopeName, item.source, item.account?.tenantName)
+            return matches(item.roleName, item.scopeName, item.source, item.account)
         }
-        copy.eligible = eligible.filter { matches($0.roleName, $0.scopeName, $0.source, $0.account?.tenantName) }
+        copy.eligible = eligible.filter { matches($0.roleName, $0.scopeName, $0.source, $0.account) }
         return copy
     }
 }

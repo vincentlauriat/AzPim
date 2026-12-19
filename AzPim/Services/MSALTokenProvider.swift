@@ -140,8 +140,24 @@ final class MSALTokenProvider: TokenProvider {
         }
     }
 
+    /// Accounts load at the same time: the sign-in window of one waits for the other's to close.
+    private static let signInGate = SerialGate()
+
     private func interactive(scopes: [String], extraScopes: [String], tenantId: String?, claims: String?,
                              prompt: MSALPromptType) async throws -> MSALResult {
+        let asked = homeAccountId
+        return try await Self.signInGate.run {
+            // While another window was open: the account was removed, or its own window already gave what is needed.
+            guard homeAccountId == asked || asked == nil else { throw TokenError.cancelled }
+            // Any error of this silent try leaves the window as the way to sign in.
+            if asked != nil, claims == nil, prompt == .default,
+               let result = try? await silent(scopes: scopes, tenantId: tenantId) { return result }
+            return try await self.present(scopes: scopes, extraScopes: extraScopes, tenantId: tenantId, claims: claims, prompt: prompt)
+        }
+    }
+
+    private func present(scopes: [String], extraScopes: [String], tenantId: String?, claims: String?,
+                         prompt: MSALPromptType) async throws -> MSALResult {
         #if os(iOS)
         let anchor = try Self.presentationController()
         #else

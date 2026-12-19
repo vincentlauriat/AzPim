@@ -50,9 +50,13 @@ public final class FavoriteSyncEngine {
     }
 
     public private(set) var status: Status = .off
+    /// Last time this launch read iCloud's copy, and last time it left nothing to write there (diagnostics). The system
+    /// exchanges with iCloud on its own schedule and does not say when.
+    public private(set) var lastPull: Date?
+    public private(set) var lastPush: Date?
 
-    @ObservationIgnored private let store: (any FavoriteSyncStore)?
-    @ObservationIgnored private let context: ModelContext
+    @ObservationIgnored fileprivate let store: (any FavoriteSyncStore)?
+    @ObservationIgnored fileprivate let context: ModelContext
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private var observing = false
@@ -235,6 +239,7 @@ public final class FavoriteSyncEngine {
         let remoteIds = Set(remote.records.keys).union(remote.tombstones.keys).union(remote.unknownVersion)
         guard result.changed else {
             seen = remoteIds.union(seen.intersection(locals.map(\.id)))
+            lastPull = now()
             return false
         }
         do {
@@ -244,6 +249,7 @@ public final class FavoriteSyncEngine {
             context.rollback()
             return false
         }
+        lastPull = now()
         let kept = (try? context.fetch(FetchDescriptor<Favorite>()))?.map(\.id) ?? []
         seen = remoteIds.union(seen.intersection(kept))
         if !result.retired.isEmpty {
@@ -279,6 +285,7 @@ public final class FavoriteSyncEngine {
         localTombstones = tombstones
         if refused { logger.error("Favorites not synced: iCloud key-value storage limits reached") }
         quotaExceeded = refused
+        if !refused { lastPush = now() }
         updateStatus()
     }
 
@@ -340,4 +347,15 @@ public final class FavoriteSyncEngine {
         keys -= 1
         bytes -= key.utf8.count + data.count
     }
+}
+
+// MARK: - Diagnostics
+
+extension FavoriteSyncEngine {
+    /// Activation groups held back: one of their roles has not been seen on this device since AzPim 1.1 / 2.1.
+    public var waitingCount: Int {
+        ((try? context.fetch(FetchDescriptor<Favorite>())) ?? []).filter { FavoriteRecord($0) == nil }.count
+    }
+    /// An iCloud account is signed in on this device, as far as the system tells.
+    public var hasCloudAccount: Bool { store?.identity != nil }
 }

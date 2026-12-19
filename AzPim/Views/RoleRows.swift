@@ -74,7 +74,9 @@ struct RoleRow: Identifiable {
     var displayRoleName: String { DisplayName.role(roleName, source: source) }
     var displayScopeName: String { DisplayName.scope(scopeName, source: source) }
     /// Raw and displayed names, so « Owner » and « Propriétaire » both match.
-    var searchText: String { "\(roleName) \(scopeName) \(displayRoleName) \(displayScopeName) \(account?.upn ?? "")" }
+    var searchText: String {
+        [roleName, scopeName, displayRoleName, displayScopeName, account?.upn ?? "", account?.tenantName ?? ""].joined(separator: " ")
+    }
 }
 
 extension ActiveAssignment {

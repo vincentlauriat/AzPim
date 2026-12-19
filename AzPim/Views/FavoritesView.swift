@@ -137,6 +137,7 @@ private struct FavoriteEditor: View {
                     if store.runningFavorites.contains(favorite.id) || checking { ProgressView().controlSize(.small) }
                     if let toast = store.favoriteToast, toast.favoriteId == favorite.id {
                         Text(toast.text).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                        FavoriteRetryButton(favorite: favorite)
                     }
                 }
             }

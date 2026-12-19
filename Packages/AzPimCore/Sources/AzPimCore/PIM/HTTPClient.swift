@@ -47,6 +47,7 @@ public struct AuthorizedClient: Sendable {
     let token: TokenSource
     let maxRetries: Int
     let sleep: @Sendable (Duration) async throws -> Void
+    private let throttle = ThrottleGate()
 
     public init(transport: HTTPTransport = URLSessionTransport(), maxRetries: Int = 3,
                 sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
@@ -57,9 +58,19 @@ public struct AuthorizedClient: Sendable {
         self.sleep = sleep
     }
 
+    /// Another request of this client was told to slow down, maybe again while this one waited.
+    private func waitForThrottle() async throws {
+        for _ in 0...maxRetries {
+            let pause = await throttle.remaining()
+            guard pause > 0 else { return }
+            try await sleep(.seconds(pause))
+        }
+    }
+
     public func json(_ method: String, _ url: URL, body: [String: Any]? = nil) async throws -> [String: Any] {
         var claims: String?
         var attempt = 0
+        try await waitForThrottle()
         while true {
             let access = try await token(claims)
             var request = URLRequest(url: url)
@@ -91,10 +102,12 @@ public struct AuthorizedClient: Sendable {
                 claims = challenge
                 continue
             }
+            let retryAfter = response.value(forHTTPHeaderField: "Retry-After").flatMap(TimeInterval.init)
+            // Capped: a huge Retry-After must not hold the refresh (and queued actions) for hours.
+            let delay = min(retryAfter ?? pow(2, Double(attempt)), 30)
+            if status == 429 { await throttle.hold(delay) }
             if status == 429 || (status >= 500 && method == "GET"), attempt < maxRetries {
-                let retryAfter = response.value(forHTTPHeaderField: "Retry-After").flatMap(TimeInterval.init)
-                // Capped: a huge Retry-After must not hold the refresh (and queued actions) for hours.
-                try await sleep(.seconds(min(retryAfter ?? pow(2, Double(attempt)), 30)))
+                try await sleep(.seconds(delay))
                 attempt += 1
                 continue
             }

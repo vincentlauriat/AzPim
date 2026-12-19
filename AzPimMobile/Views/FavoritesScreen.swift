@@ -190,6 +190,7 @@ struct FavoriteDetailScreen: View {
             .disabled(!store.canDeactivate(favorite, selection))
             if let toast = store.favoriteToast, toast.favoriteId == favorite.id {
                 Text(toast.text).font(.footnote).foregroundStyle(.secondary)
+                FavoriteRetryButton(favorite: favorite)
             }
         } footer: {
             if selection.isEmpty {

@@ -165,11 +165,14 @@ targets:
       - path: AzPim/Views/AddToFavoriteMenu.swift
       - path: AzPim/Views/AdminConsentSheet.swift
       - path: AzPim/Views/Countdown.swift
+      - path: AzPim/Views/CSVDocument.swift
+      - path: AzPim/Views/DiagnosticsView.swift
       - path: AzPim/Views/DialViews.swift
       - path: AzPim/Views/DisplayName.swift
       - path: AzPim/Views/DurationPicker.swift
       - path: AzPim/Views/ErrorBanner.swift
       - path: AzPim/Views/FavoriteActivationSheet.swift
+      - path: AzPim/Views/FavoriteRetryButton.swift
       - path: AzPim/Views/PanelModel.swift
       - path: AzPim/Views/ResultStatusLine.swift
       - path: AzPim/Views/RoleRows.swift

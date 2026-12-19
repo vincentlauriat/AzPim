@@ -66,6 +66,9 @@ struct FavoriteChips: View {
                         }
                         .buttonStyle(.borderless)
                     }
+                    if let favorite = favorites.first(where: { $0.id == toast.favoriteId }) {
+                        FavoriteRetryButton(favorite: favorite)
+                    }
                 }
             }
         }

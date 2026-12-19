@@ -31,6 +31,7 @@ struct MobileSettingsView: View {
                 }
                 languageSection
                 Section {
+                    NavigationLink("Diagnostics") { DiagnosticsView() }
                     LabeledContent("Version", value: Self.version)
                 } footer: {
                     Text("No server, no telemetry: your tokens never leave this iPhone except to Microsoft.")
@@ -145,6 +146,10 @@ struct MobileSettingsView: View {
         return VStack(alignment: .leading, spacing: 6) {
             Text(account.upn).font(.body.weight(.medium)).lineLimit(large ? nil : 1).truncationMode(.middle)
             Text(account.tenantName ?? account.tenantId).font(.footnote).foregroundStyle(.secondary)
+            if let sync = store.syncText(account) {
+                Text(sync).font(.footnote)
+                    .foregroundStyle(store.staleSince(account) == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Theme.warning))
+            }
             layout {
                 switch account.directoryAccess {
                 case .enabled:

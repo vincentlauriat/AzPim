@@ -25,6 +25,8 @@ struct StorageBanner: View {
 struct ErrorBanner: View {
     let kind: ErrorKind
     let account: String?
+    /// `RoleStore.syncText`: how old what is still shown can be.
+    var stale: String?
     /// Opens the Microsoft sign-in (MSAL accounts): background refreshes never open it on their own.
     var onSignIn: (() -> Void)?
     @State private var copied = false
@@ -37,6 +39,7 @@ struct ErrorBanner: View {
                 Image(systemName: icon).foregroundStyle(Theme.warning)
             }
             .textSelection(.enabled)
+            if let stale { Text(stale).font(Self.font).foregroundStyle(.secondary) }
             if let command = kind.command {
                 Button(copied ? "Copied" : "Copy “\(command)”") {
                     #if os(macOS)
