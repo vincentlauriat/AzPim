@@ -10,12 +10,12 @@ xcrun simctl boot $DEV 2>/dev/null || true
 xcrun simctl bootstatus $DEV -b >/dev/null
 xcrun simctl ui $DEV appearance light
 xcrun simctl ui $DEV content_size large
-xcrun simctl status_bar $DEV override --time 9:41 --batteryState discharging --batteryLevel 100 --cellularBars 4 --wifiBars 3 --dataNetwork wifi
+xcrun simctl status_bar $DEV override --time 9:41 --batteryState discharging --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3 --dataNetwork wifi
 xcrun simctl install $DEV "$APP"
 xcrun simctl spawn $DEV defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
 xcrun simctl spawn $DEV defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true
 for lang in en fr; do
-  for screen in roles detail activate eligible history favorite; do
+  for screen in roles detail activate eligible history favoritedetail; do
     xcrun simctl terminate $DEV $BID 2>/dev/null || true
     SIMCTL_CHILD_AZPIM_DEMO=$screen xcrun simctl launch $DEV $BID -AppleLanguages "($lang)" -AppleLocale "$lang" >/dev/null
     sleep 9

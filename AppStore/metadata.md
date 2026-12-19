@@ -1,4 +1,4 @@
-# AzPim for iPhone — App Store metadata (draft, 2.0)
+# AzPim for iPhone — App Store metadata (draft, 2.1)
 
 App Store Connect: app "AzPim", Apple ID 6846723918, bundle `fr.vincentlauriat.azpim.ios`, SKU AZPIM-IOS.
 Primary language en-US, localization fr-FR. Price: free, all territories.
@@ -34,6 +34,7 @@ ONE PLACE FOR ALL YOUR ELIGIBLE ROLES
 • Each role's policy is respected: maximum duration, justification, ticket, MFA, approval
 • Activation groups activate several roles at once, each with its own duration, and deactivate them in one action
 • Activation groups sync with AzPim for Mac through your own iCloud
+• "About this role" explains what a role allows
 
 YOUR IPHONE IS THE TIMER
 • A countdown dial for every active role
@@ -57,7 +58,18 @@ A Microsoft Entra ID work or school account with at least one eligible PIM role 
 
 AzPim is also available for Mac. Not affiliated with Microsoft. Azure, Entra and Microsoft are trademarks of Microsoft.
 
-**What's New** (2.0): First iPhone release.
+**What's New** (2.1):
+ACTIVATION GROUPS, IN SYNC WITH YOUR MAC
+• Favorites are now called activation groups. The ones you already have are kept.
+• They sync with AzPim for Mac (1.1 or later) through your own iCloud: roles, durations, justifications and order. Turn it off in Settings.
+• Deactivate activation group ends the group's active roles in one action: touch and hold the group, or open it.
+
+KNOW WHAT A ROLE DOES
+• "About this role" explains the role before you activate it.
+
+ALSO NEW
+• When no role is active, your activation groups and eligible roles come first.
+• Choose the app's language in Settings: System, English or Français.
 
 ## Français (fr-FR)
 
@@ -80,6 +92,7 @@ TOUS VOS RÔLES ACTIVABLES AU MÊME ENDROIT
 • La politique de chaque rôle est respectée : durée maximale, justification, ticket, MFA, approbation
 • Les groupes d’activation activent plusieurs rôles d’un coup, chacun avec sa durée, et les désactivent en une seule action
 • Les groupes d’activation se synchronisent avec AzPim pour Mac via votre propre iCloud
+• « À propos de ce rôle » explique ce qu’un rôle permet
 
 VOTRE IPHONE TIENT LE TEMPS
 • Un cadran à rebours pour chaque rôle actif
@@ -103,7 +116,31 @@ Un compte Microsoft Entra ID professionnel ou scolaire avec au moins un rôle PI
 
 AzPim existe aussi pour Mac. Sans lien avec Microsoft. Azure, Entra et Microsoft sont des marques de Microsoft.
 
-**Nouveautés** (2.0) : Première version pour iPhone.
+**Nouveautés** (2.1) :
+DES GROUPES D’ACTIVATION, SYNCHRONISÉS AVEC VOTRE MAC
+• Les favoris s’appellent désormais groupes d’activation. Ceux que vous avez déjà sont conservés.
+• Ils se synchronisent avec AzPim pour Mac (1.1 ou version ultérieure) via votre propre iCloud : rôles, durées, justifications et ordre. Désactivable dans les Réglages.
+• « Désactiver le groupe d’activation » met fin aux rôles actifs du groupe en une seule action : touchez le groupe de façon prolongée, ou ouvrez-le.
+
+SAVOIR CE QUE FAIT UN RÔLE
+• « À propos de ce rôle » explique le rôle avant de l’activer.
+
+ET AUSSI
+• Quand aucun rôle n’est actif, vos groupes d’activation et vos rôles activables passent en premier.
+• Choisissez la langue de l’app dans les Réglages : Système, English ou Français.
+
+## Screenshots (2.1)
+
+`AppStore/screenshots/` (1206 × 2622, 6.3"), made by `Scripts/appstore-screenshots.sh`. Order for both languages:
+roles, eligible, favoritedetail (activation group), detail, activate, history.
+
+## Submission checklist (2.1)
+
+1. Vincent's live tests pass (TODOS.md, "Now") and Vincent says go.
+2. App Store Connect: create version 2.1, select build 5.
+3. Paste What's New, the description and the review notes; replace the screenshots, in en-US and fr-FR.
+4. App Privacy: no change (see below). Support and privacy pages already describe the sync.
+5. Submit. Once live, update lauriat.fr, the README, the project page and the Mac 1.1 release notes.
 
 ## App Review notes (en)
 
@@ -118,6 +155,8 @@ To review the full app without an account, tap "Try the demo" on the welcome scr
 Note: like Microsoft Azure itself, AzPim refuses to deactivate or extend a role within 5 minutes of its activation (the card says so). This is Azure's rule, reproduced faithfully in the demo; use the roles that were already active to try Extend and Deactivate right away.
 
 Widgets, the Live Activity and notifications are turned off in the demo; they show real activations only.
+
+New in 2.1: in the demo, touch and hold the "Morning deploy" activation group (or open it from the star) to find "Deactivate activation group"; open any role to read "About this role". The iCloud sync of activation groups uses the user's own iCloud key-value storage and is off in the demo.
 
 No sign-in is required for the demo. No in-app purchases. Contact: through the support URL.
 
