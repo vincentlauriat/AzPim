@@ -138,7 +138,7 @@ struct FavoriteDeactivationTests {
     /// Azure's error lands in the summary, by role.
     @Test func aFailureIsListed() async throws {
         await activate()
-        await arm.set(deactivate: .failure(PIMError.http(status: 500, code: nil, message: "Boom")))
+        await arm.set(deactivate: .failure(PIMError.http(status: 400, code: nil, message: "Boom")))
         let favorite = group()
         var selection = harness.store.favoriteDeactivation(favorite)
         selection.deactivatable.removeAll { $0.name != "Owner" }

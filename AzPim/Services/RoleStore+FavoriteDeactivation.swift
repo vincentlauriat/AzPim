@@ -117,28 +117,11 @@ extension RoleStore {
             favoriteToast = (favoriteId, text)
             return text
         }
-        var results: [IntentSummary.Deactivation] = []
-        var sent = false
-        for target in selection.deactivatable {
-            // Read again by id: a refresh may have deleted the row since the question, or another request started.
-            let rowId = target.rowId
-            guard let assignment = liveAssignment(id: rowId) else {
-                results.append(.init(name: target.name, error: String(localized: "no longer active")))
-                continue
-            }
-            guard !isBusy(assignment) else {
-                results.append(.init(name: target.name, error: String(localized: "in progress")))
-                continue
-            }
-            sent = true
-            let done = await deactivate(assignment, refreshAfter: false) == .done
-            results.append(.init(name: target.name, error: done ? nil : rowErrors[rowId] ?? String(localized: "failed")))
-        }
+        var results = await deactivateInTurn(selection.deactivatable.map { ($0.rowId, $0.name) })
         results += selection.tooRecent.map {
             .init(name: $0.name, error: String(localized: "Can't deactivate within 5 minutes of activation"))
         }
         results += selection.inProgress.map { .init(name: $0.name, error: String(localized: "in progress")) }
-        if sent { await refresh() }
         let text = IntentSummary.deactivated(results)
         favoriteToast = (favoriteId, text)
         return text

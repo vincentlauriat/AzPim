@@ -16,6 +16,7 @@ extension RoleStore {
     /// The policy is read first when it never was, so its defaults (justification required) never decide alone.
     func quickActivate(_ role: EligibleRole, fromPanel: Bool = true) async -> QuickResult {
         await ensurePolicy(for: role)
+        guard Self.isStored(role) else { return .blocked(String(localized: "This role is no longer eligible.")) }
         let facts = QuickActivation.Facts(policy: role.policy, policyKnown: role.policyFetchedAt != nil,
                                           lastDuration: lastDuration(for: role),
                                           inProgress: busy.contains(role.id), pending: waitingRequest(for: role) != nil,

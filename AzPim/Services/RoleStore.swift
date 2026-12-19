@@ -276,10 +276,10 @@ final class RoleStore {
             }
             let outcome = try await source.activate(role.remote, principalId: account.objectId, input: input)
             // The account was removed meanwhile: its role and history are gone, only Azure's answer is left.
-            guard Self.isStored(record) else { return outcome.status }
+            guard Self.isStored(record) else { return Self.isRefusal(outcome.status) ? nil : outcome.status }
             record.remoteRequestId = outcome.requestId
             // Azure answered but did not apply the request: a failure, shown on the row (the role can be activated again).
-            if [.failed, .denied, .canceled].contains(outcome.status) { throw RequestRefused(status: outcome.status) }
+            if Self.isRefusal(outcome.status) { throw RequestRefused(status: outcome.status) }
             record.status = outcome.status
             rowErrors[roleId] = nil   // a refused duplicate meanwhile left its message
             if outcome.status == .provisioned { record.completedAt = .now }
@@ -287,8 +287,9 @@ final class RoleStore {
             persist()
             guard refreshAfter else { return outcome.status }
             await refresh()
-            // Accepted by Azure, then listed as active by that refresh: confirmed.
-            return Self.isStored(record) && record.status == .provisioned ? .provisioned : outcome.status
+            // That refresh may have confirmed the request, or read that it was refused (said on the row).
+            let final = Self.isStored(record) ? record.status : outcome.status
+            return Self.isRefusal(final) ? nil : final
         } catch {
             let alreadyActive = ExtendPlan.isAlreadyActive(error)
             lastActivationError[roleId] = (Self.message(for: error), alreadyActive)

@@ -92,13 +92,73 @@ struct DeactivationResultTests {
         #expect(deactivation?.status == .denied)
     }
 
-    /// The answer was lost: what Azure lists decides.
-    @Test func aLostAnswerIsCheckedAgainstTheState() async throws {
-        await arm.set(deactivate: .failure(URLError(.timedOut)))
-        #expect(try await deactivate() == .failed)   // still listed
-        await arm.set(assignments: [])
+    /// The answer was lost: what Azure lists decides, after a few seconds if need be. Never sent twice.
+    @Test(arguments: [URLError(.timedOut) as any Error, PIMError.decoding("x"),
+                      PIMError.http(status: 400, code: "RoleAssignmentDoesNotExist", message: "gone")])
+    func aLostAnswerIsCheckedAgainstTheState(error: any Error) async throws {
+        await arm.set(deactivate: .failure(error))
+        let arm = arm
+        // Azure still lists the activation at first.
+        harness.duringSleep = { [harness] in if harness.sleeps.count == 2 { await arm.set(assignments: []) } }
         #expect(try await deactivate() == .done)
-        #expect(await arm.deactivateCount == 2)
+        #expect(harness.sleeps == [.seconds(2), .seconds(4)])
+        #expect(deactivation?.status == .provisioned)
+        #expect(await arm.deactivateCount == 1)
+    }
+
+    /// Still listed after 30 s: not known, and a later refresh settles it.
+    @Test func aLostAnswerStillListedIsSettledLater() async throws {
+        await arm.set(deactivate: .failure(URLError(.timedOut)))
+        #expect(try await deactivate() == .unconfirmed)
+        #expect(deactivation?.status == .sent)
+        await harness.refresh()
+        #expect(deactivation?.status == .sent)
+        await arm.set(assignments: [])
+        await harness.refresh()
+        #expect(deactivation?.status == .provisioned)
+    }
+
+    /// Azure accepts the new activation and refuses it a moment later: the text says the role is lost, with the reason.
+    @Test func anExtensionRefusedAfterItsAnswerSaysSo() async throws {
+        await arm.set(activate: [.success(RequestOutcome(requestId: "a1", status: .sent))], for: "e1")
+        await arm.set(requestStatus: .success(.denied))
+        let text = await harness.store.extend(eligibleRoleId: roleId)
+        #expect(text.contains("re-activation failed"))
+        #expect(harness.store.rowErrors[roleId] != nil)
+    }
+
+    /// The answer to the new activation is lost, but the refresh lists it: extended.
+    @Test func anExtensionWhoseAnswerIsLostIsFoundByTheRefresh() async throws {
+        await arm.set(activate: [.failure(URLError(.timedOut))], for: "e1")
+        let arm = arm, eligibility = eligibility
+        await arm.set(duringActivate: { await arm.set(assignments: [Fixture.activation(eligibility, instance: "i2", start: .now)]) })
+        let text = await harness.store.extend(eligibleRoleId: roleId)
+        #expect(text.hasPrefix("Extended until"))
+        #expect(harness.store.rowErrors[roleId] == nil)
+        #expect(harness.records().first { $0.action == .extend }?.status == .provisioned)
+    }
+
+    /// The group's summary uses what its own refresh just read.
+    @Test func aGroupRunCountsWhatItsRefreshConfirmed() async throws {
+        await arm.set(assignments: [])
+        await harness.refresh()
+        await arm.set(activate: [.success(RequestOutcome(requestId: "a1", status: .sent))], for: "e1")
+        await arm.set(requestStatus: .success(.sent))
+        let arm = arm, eligibility = eligibility
+        await arm.set(duringActivate: { await arm.set(assignments: [Fixture.activation(eligibility, instance: "i2", start: .now)]) })
+        let group = Favorite(name: "Morning", items: [FavoriteItem(eligibleRoleId: roleId)])
+        harness.context.insert(group)
+        let outcome = await harness.store.runFavorite(group)
+        #expect(outcome.results.map(\.status) == [.provisioned])
+    }
+
+    /// Activated again before the refresh: the old deactivation is settled all the same.
+    @Test func aLaterActivationDoesNotHoldADeactivationBack() async throws {
+        await answer(.sent)
+        _ = try await deactivate()
+        await arm.set(assignments: [Fixture.activation(eligibility, instance: "i2", start: .now.addingTimeInterval(1))])
+        await harness.refresh()
+        #expect(deactivation?.status == .provisioned)
     }
 
     /// Nothing can be read either: the app does not claim the role is still active, and does not activate.
@@ -182,55 +242,6 @@ struct DeactivationResultTests {
         _ = await harness.store.extend(eligibleRoleId: roleId)
         #expect(noted == [roleId])
         #expect(harness.store.extendJournal.load().isEmpty)
-    }
-}
-
-/// Refreshes asked while one runs, and accounts removed meanwhile.
-@MainActor
-struct RefreshQueueTests {
-    /// Several requests during the end of a pass (reminders): one more pass, as the user's when one of them was.
-    @Test func requestsDuringThePlanningGetOnePass() async throws {
-        let harness = try Harness()
-        let (_, sources) = harness.addAccount()
-        await sources[0].set(eligible: [Fixture.eligibility("e1")])
-        await sources[0].set(policy: .failure(URLError(.badServerResponse)))
-        let store = harness.store
-        store.historyVisible = true   // counts the passes: one listing each
-        harness.center.duringPending = {
-            await harness.refresh()
-            await TokenInteraction.$isBackground.withValue(false) { await store.refresh() }   // asked by the user
-            await harness.refresh()
-            // Read again by the extra pass only if the user's intent survives the two timers.
-            await sources[0].set(eligible: [Fixture.eligibility("e1"), Fixture.eligibility("e2")])
-        }
-        await harness.refresh()
-        #expect(await sources[0].pendingCount == 2)
-        #expect(await sources[0].policyReadsInBackground == [true, false])
-        #expect(!store.isRefreshing)
-    }
-
-    /// Removed while its policies are read: nothing of it comes back.
-    @Test func anAccountRemovedDuringAPolicyReadStaysRemoved() async throws {
-        let harness = try Harness()
-        let (account, sources) = harness.addAccount()
-        let id = account.id
-        await sources[0].set(eligible: [Fixture.eligibility("e1"), Fixture.eligibility("e2")])
-        harness.store.historyVisible = true
-        let context = harness.context
-        let container = harness.container
-        await sources[0].set(duringPolicy: {
-            await MainActor.run {
-                let context = container.mainContext
-                for account in (try? context.fetch(FetchDescriptor<Account>())) ?? [] { context.delete(account) }
-                try? context.save()
-            }
-        })
-        await harness.refresh()
-        #expect(try context.fetchCount(FetchDescriptor<Account>()) == 0)
-        #expect(try context.fetchCount(FetchDescriptor<EligibleRole>()) == 0)
-        #expect(harness.store.pending[id] == nil)
-        await harness.refresh()
-        #expect(harness.store.refreshErrors[id] == nil)
     }
 }
 

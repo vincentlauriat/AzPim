@@ -32,6 +32,9 @@ actor FakeSource: PIMSource {
     /// Runs inside each policy read (an account removed meanwhile).
     var duringPolicy: (@Sendable () async -> Void)?
     func set(duringPolicy work: (@Sendable () async -> Void)?) { duringPolicy = work }
+    /// Runs inside each activation (Azure applies it, then the answer is lost).
+    var duringActivate: (@Sendable () async -> Void)?
+    func set(duringActivate work: (@Sendable () async -> Void)?) { duringActivate = work }
     /// `TokenInteraction.isBackground` of each policy read, in order (true: no sign-in window may open).
     private(set) var policyReadsInBackground: [Bool] = []
 
@@ -85,6 +88,7 @@ actor FakeSource: PIMSource {
     func activate(_ eligibility: RemoteEligibility, principalId: String, input: ActivationInput) async throws -> RequestOutcome {
         activateCount += 1
         inputs.append(input)
+        await duringActivate?()
         var queue = activateResults[eligibility.id] ?? []
         let result = queue.isEmpty ? .success(RequestOutcome(requestId: "req-\(activateCount)", status: .provisioned))
             : queue.removeFirst()

@@ -163,7 +163,9 @@ final class NotificationScheduler: NSObject, UNUserNotificationCenterDelegate {
         hasRescheduled = true
         for plan in plans {
             let id = plan.reminder.id
-            if !refreshTexts, kept[id] == plan.fireAt, pending.contains(id) { continue }
+            // Planned as it should be: left alone while it waits, and never posted twice once it fired.
+            let planned = kept[id] == plan.fireAt
+            if planned && (plan.fireAt <= .now || (!refreshTexts && pending.contains(id))) { continue }
             let accepted = await post(plan.reminder)
             let isCurrent = plan.row.modelContext != nil && !plan.row.isDeleted && plan.row.endAt == plan.end
             if accepted {

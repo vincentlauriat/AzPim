@@ -105,7 +105,7 @@ struct MobileRootView: View {
     private var refreshErrorTexts: [String] {
         let supersession = store.supersession(accountList)
         let accounts = accountList.filter { !supersession.isRetired($0.id) }
-        return accounts.flatMap { account in
+        return (store.storageFailed ? [RoleStore.storageFailedText] : []) + accounts.flatMap { account in
             Set((store.refreshErrors[account.id] ?? [:]).values).filter { $0 != .offline }.map(\.message).sorted().map {
                 accounts.count > 1 ? String(localized: "\(account.upn): \($0)") : $0
             }

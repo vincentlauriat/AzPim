@@ -57,6 +57,10 @@ extension RoleStore {
             """))
     }
 
+    static var intentNoLongerEligible: IntentFailure {
+        IntentFailure(message: String(localized: "This role is no longer eligible."))
+    }
+
     static var intentCancelled: IntentFailure {
         IntentFailure(message: String(localized: "Not confirmed: nothing was sent."))
     }
@@ -129,15 +133,17 @@ extension RoleStore {
         guard allowed else { throw Self.intentActivationDisabled }
         try await intentReady()
         guard let role = resolvedRole(id: request.roleId) else {
-            throw IntentFailure(message: String(localized: "This role is no longer eligible."))
+            throw Self.intentNoLongerEligible
         }
-        await ensurePolicy(for: role)
         var request = request
         if (request.ticketSystem ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             request.ticketSystem = ticketSystem(for: role)
         }
+        await ensurePolicy(for: role)
         var asked: Set<IntentField> = []
         while true {
+            // A refresh may remove the role while its policy is read or a question is shown.
+            guard Self.isStored(role) else { throw Self.intentNoLongerEligible }
             let decision = IntentActivation.decide(intentFacts(role, request, allowed: allowed))
             switch decision {
             case .needsJustification, .needsTicketSystem, .needsTicket:
@@ -174,6 +180,7 @@ extension RoleStore {
     }
 
     private func intentSend(_ role: EligibleRole, input: ActivationInput) async throws -> String {
+        guard Self.isStored(role) else { throw Self.intentNoLongerEligible }   // removed while the question was shown
         let name = role.displayRoleName, roleId = role.id
         let status = await activate(role, input: input, fromPanel: false)
         switch status {
@@ -244,18 +251,7 @@ extension RoleStore {
         let lines = targets.map { "• \($0.displayRoleName) — \($0.displayScopeName)\n   \(Self.accountLine($0.account))" }
         let text = String(localized: "Deactivate these roles?") + "\n" + lines.joined(separator: "\n")
         guard try await confirm(text, targets.compactMap { $0.eligibleRole?.id }) else { throw Self.intentCancelled }
-        var results: [IntentSummary.Deactivation] = []
-        // Copies taken before any request: a refresh may delete a row while an earlier one runs; each row is read
-        // again by id before its own request.
-        for (rowId, name) in targets.map({ ($0.id, $0.displayRoleName) }) {
-            guard let assignment = liveAssignment(id: rowId) else {
-                results.append(.init(name: name, error: String(localized: "no longer active")))
-                continue
-            }
-            let done = await deactivate(assignment, refreshAfter: false) == .done
-            results.append(.init(name: name, error: done ? nil : rowErrors[rowId] ?? String(localized: "failed")))
-        }
-        await refresh()
-        return IntentSummary.deactivated(results)
+        // Copies: a refresh may delete a row while an earlier request runs.
+        return IntentSummary.deactivated(await deactivateInTurn(targets.map { ($0.id, $0.displayRoleName) }))
     }
 }

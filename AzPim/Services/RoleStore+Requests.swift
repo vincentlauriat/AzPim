@@ -90,13 +90,9 @@ extension RoleStore {
         defer { extendJournal.set(nil, for: roleId) }
         if let stopped = await endBeforeExtending(current, name: role.displayRoleName) { return stopped }
         let restarted = Date.now
-        var status = await activateAgain(role, input: input)
+        let status = await activateAgain(roleId, input: input)
         await refresh()
-        // Accepted only, then listed as active by that refresh: confirmed.
-        if status == .sent, activeActivations().contains(where: {
-            $0.eligibleRole?.id == roleId && $0.startAt > restarted.addingTimeInterval(-60)
-        }) { status = .provisioned }
-        return extensionText(status, roleId: roleId, input: input)
+        return extensionText(settledStatus(status, of: roleId, since: restarted), roleId: roleId, input: input)
     }
 
     /// First half of an extension. Nil once Azure confirmed the role is no longer held; else the text that says why the
@@ -121,12 +117,16 @@ extension RoleStore {
 
     /// Second half. Azure may still report the old activation for a few seconds after the deactivation. Refusals that
     /// are retried leave no record: History shows one extension, plus the last refusal if every attempt failed.
-    private func activateAgain(_ role: EligibleRole, input: ActivationInput) async -> RequestStatus? {
-        let roleId = role.id
+    private func activateAgain(_ roleId: String, input: ActivationInput) async -> RequestStatus? {
         var status: RequestStatus?
         let delays = [0, 3, 6, 12]
         for (attempt, delay) in delays.enumerated() {
             if delay > 0 { try? await sleep(.seconds(delay)) }
+            // Read again by id: a refresh may have removed the role during the deactivation.
+            guard let role = eligibleRole(id: roleId) else {
+                rowErrors[roleId] = String(localized: "This role is no longer eligible.")
+                return nil
+            }
             status = await activate(role, input: input, fromPanel: false, action: .extend, refreshAfter: false,
                                     discardIfAlreadyActive: attempt < delays.count - 1)
             if status != nil || lastActivationError[roleId]?.alreadyActive != true { break }
@@ -199,43 +199,48 @@ extension RoleStore {
         runningFavorites.insert(favoriteId)
         defer { runningFavorites.remove(favoriteId) }
         let active = Set(activeActivations().compactMap { $0.eligibleRole?.id })
-        var results: [FavoriteRoleResult] = []
+        var results: [FavoriteRoleResult] = [], sent: [(index: Int, roleId: String)] = []
+        let start = Date.now
         for (item, resolved) in resolvedFavoriteItems(items) {
             // Roles saved under an Azure CLI account now replaced by a Microsoft sign-in run under the latter.
-            guard let role = resolved else {
+            guard let role = resolved, Self.isStored(role) else {
                 results.append(.init(roleName: String(localized: "Unknown role"), status: nil,
                                      error: String(localized: "no longer eligible")))
                 continue
             }
-            if active.contains(role.id) {
-                results.append(.init(roleName: role.displayRoleName, status: .provisioned))
+            let roleId = role.id, name = role.displayRoleName   // a refresh may delete the role meanwhile
+            if active.contains(roleId) {
+                results.append(.init(roleName: name, status: .provisioned))
                 continue
             }
             // A request still waiting (approval, or sent and not confirmed) is not submitted a second time.
             if let waiting = waitingRequest(for: role) {
-                results.append(.init(roleName: role.displayRoleName, status: waiting.status))
+                results.append(.init(roleName: name, status: waiting.status))
                 continue
             }
             if !requireKnownPolicy { await ensurePolicy(for: role) }
             // Links and Shortcuts send only what their confirmation showed: never on a policy's defaults, never a role
             // whose policy was read only after it.
-            let refusal = requireKnownPolicy && role.policyFetchedAt == nil ? String(localized: "unreadable policy")
-                : only.map { $0.contains(role.id) } == false ? String(localized: "not confirmed") : nil
+            let refusal = !Self.isStored(role) ? String(localized: "no longer eligible")
+                : requireKnownPolicy && role.policyFetchedAt == nil ? String(localized: "unreadable policy")
+                : only.map { $0.contains(roleId) } == false ? String(localized: "not confirmed") : nil
             if let refusal {
-                results.append(.init(roleName: role.displayRoleName, status: nil, error: refusal))
+                results.append(.init(roleName: name, status: nil, error: refusal))
                 continue
             }
             switch FavoriteRun.input(for: item, policy: role.policy, lastJustification: role.lastJustification,
                                      answers: answers, tenantId: role.account?.tenantId ?? "") {
             case .failure(let failure):
-                results.append(.init(roleName: role.displayRoleName, status: nil, error: failure.userMessage))
+                results.append(.init(roleName: name, status: nil, error: failure.userMessage))
             case .success(let input):
                 let status = await activate(role, input: input, viaFavorite: favoriteName, fromPanel: fromPanel,
                                             refreshAfter: false)
-                results.append(.init(roleName: role.displayRoleName, status: status, error: rowErrors[role.id]))
+                sent.append((results.count, roleId))
+                results.append(.init(roleName: name, status: status, error: rowErrors[roleId]))
             }
         }
         await refresh()
+        settle(&results, sent: sent, since: start)
         let text = FavoriteRun.summary(results)
         favoriteToast = (favoriteId, text)
         return FavoriteOutcome(text: text, results: results)
@@ -333,6 +338,8 @@ extension RoleStore {
             record.completedAt = .now
             // The approver's delay is not app speed: keep it out of the time-to-activation median.
             if wasPending { record.panelOpenedAt = nil }
+        } else if !wasPending {
+            showRefusal(record)
         }
         // The decision is recorded before it is announced. Not recorded: it waits for the next refresh, else it would
         // be announced now and again after a restart.
