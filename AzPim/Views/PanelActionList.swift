@@ -66,7 +66,7 @@ struct PanelActionList: View {
 
     private static var version: String {
         #if DEBUG
-        if SnapshotRunner.directory != nil { return "1.0" }   // screenshots show the release they document
+        if SnapshotRunner.directory != nil { return "1.1" }   // screenshots show the release they document
         #endif
         return Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
     }
