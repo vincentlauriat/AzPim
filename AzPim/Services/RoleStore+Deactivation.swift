@@ -148,7 +148,7 @@ extension RoleStore {
     /// active since, a deactivation whose role is no longer active. Sources that failed say nothing.
     func confirmSentRequests(of account: Account, failedSources: Set<RoleSource>) {
         let sent = account.records.filter {
-            $0.status == .sent && !failedSources.contains($0.source) && (Self.needsPolling($0) || Self.lostItsAnswer($0))
+            !failedSources.contains($0.source) && RequestTracker.isSettledByList($0)
         }
         guard !sent.isEmpty else { return }
         // Rows the refresh just deleted stay in the relationship until the save.
@@ -157,28 +157,12 @@ extension RoleStore {
             // Unknown role (no longer eligible): nothing to match the activations with.
             guard account.eligibleRoles.contains(where: { $0.id == record.eligibleRoleId }) else { continue }
             let rows = live.filter { $0.eligibleRole?.id == record.eligibleRoleId }
-            // 5 minutes of clock skew; an activation being extended is older than that (Azure's own rule).
-            if record.action == .deactivate {
-                // A row that started later is another activation, if one was asked for since (never on the dates alone:
-                // this device's clock may be wrong).
-                let askedAgain = lastRequest(of: record.eligibleRoleId, [.activate, .extend], since: record.sentAt) != nil
-                guard !rows.contains(where: { !askedAgain || $0.startAt <= record.sentAt }) else { continue }
-                record.completedAt = .now
-            } else {
-                let started = rows.first { $0.startAt > record.sentAt.addingTimeInterval(-Self.minimumActiveTime) }
-                guard let started else { continue }
-                // When the role became active, not when a refresh noticed.
-                record.completedAt = max(record.sentAt, started.startAt)
-            }
+            let askedAgain = lastRequest(of: record.eligibleRoleId, [.activate, .extend], since: record.sentAt) != nil
+            guard let date = RequestTracker.completion(of: record, activeSince: rows.map(\.startAt),
+                                                       askedAgain: record.action == .deactivate && askedAgain) else { continue }
+            record.completedAt = date
             record.status = .provisioned
         }
-    }
-
-    /// A deactivation whose answer never came: no request to ask about, only the list of activations can settle it,
-    /// for 15 minutes (later, the activation may simply have ended).
-    private static func lostItsAnswer(_ record: ActivationRecord) -> Bool {
-        record.action == .deactivate && record.remoteRequestId == nil
-            && Date.now.timeIntervalSince(record.sentAt) < ActivationRecord.sentWaitSeconds
     }
 }
 

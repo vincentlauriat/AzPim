@@ -301,7 +301,7 @@ extension RoleStore {
     /// ARM has no status filter on requests, so the full listing only runs while History is open or when local
     /// requests are still undecided.
     func refreshPending(of account: Account, service: PIMService, failedSources: Set<RoleSource>) async {
-        let undecided = account.records.filter(Self.needsPolling)
+        let undecided = account.records.filter { RequestTracker.needsPolling($0) }
         guard historyVisible || !undecided.isEmpty else {
             pending[account.id] = []
             pendingErrors[account.id] = nil
@@ -334,7 +334,7 @@ extension RoleStore {
               let status = try? await source.status(ofRequest: requestId, action: record.action),
               status != .pendingApproval, status != .sent, Self.isStored(record),
               // Checked after the await: a cancel from the app may have started or ended meanwhile.
-              !cancellingRequests.contains(requestId.lowercased()), Self.needsPolling(record) else { return }
+              !cancellingRequests.contains(requestId.lowercased()), RequestTracker.needsPolling(record) else { return }
         let wasPending = record.status == .pendingApproval, opened = record.panelOpenedAt
         record.status = status
         if status == .provisioned {
@@ -365,12 +365,6 @@ extension RoleStore {
         if await !notifications.notify(title: text.title, body: text.body) {
             VoiceOverAnnouncer.post("\(text.title). \(text.body)")
         }
-    }
-
-    /// Requests still waiting for a decision, polled for 7 days at most (older ones may hold a name-only ARM id).
-    static func needsPolling(_ record: ActivationRecord) -> Bool {
-        (record.status == .pendingApproval || record.status == .sent) && record.remoteRequestId != nil
-            && Date.now.timeIntervalSince(record.sentAt) < Double(Retention.pollDays) * 86_400
     }
 
     /// Deletes history older than the retention setting (pending requests are kept).
