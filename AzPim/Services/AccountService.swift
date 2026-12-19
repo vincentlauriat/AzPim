@@ -162,7 +162,8 @@ final class AccountService {
     }
 
     /// Settings › Privacy (TRD › Security): signs out every account, then deletes accounts, roles, favorites, history
-    /// and preferences from this Mac. Stops at the first MSAL sign-out failure (no orphaned credentials).
+    /// and `AppSettings` from this Mac (panel layout, shortcut, link and language settings stay in UserDefaults).
+    /// Stops at the first MSAL sign-out failure (no orphaned credentials).
     func deleteAllLocalData() throws {
         for account in try context.fetch(FetchDescriptor<Account>()) {
             try remove(account)

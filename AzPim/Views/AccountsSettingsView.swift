@@ -63,8 +63,10 @@ struct AccountsSettingsView: View {
             }
         } message: {
             Text("""
-                Signs out every account and deletes cached roles, activation groups, history and preferences, and turns off \
-                activation group sync. The activation groups in your iCloud stay for your other devices. \
+                Signs out every account, deletes cached roles, activation groups, history, and remembered durations and \
+                tickets, and turns off activation group sync. The panel layout, shortcut, link and language settings are \
+                kept; the other settings return to their defaults. \
+                The activation groups in your iCloud stay for your other devices. \
                 Your roles in Azure are not changed.
                 """)
         }
