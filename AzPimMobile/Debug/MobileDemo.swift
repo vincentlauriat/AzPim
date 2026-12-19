@@ -58,7 +58,7 @@ enum MobileDemo {
         case "favorite": choosingFavorite()
         case "favorites", "favoritesempty": showingFavorites(nil)
         case "favoritedetail":
-            showingFavorites((try? store.context.fetch(FetchDescriptor<Favorite>()))?.first { $0.name == "Morning deploy" }?.id)
+            showingFavorites(morningDeploy(in: store, adding: [named("License Administrator"), named("Reader")])?.id)
         default: MobileNavigation()
         }
     }
@@ -68,6 +68,14 @@ enum MobileDemo {
         let navigation = MobileNavigation()
         navigation.choosingFavorite = true
         return navigation
+    }
+
+    /// « Morning deploy » with more roles than the fixtures give it: a group of several roles for the App Store.
+    private static func morningDeploy(in store: RoleStore, adding roles: [EligibleRole?]) -> Favorite? {
+        let favorite = (try? store.context.fetch(FetchDescriptor<Favorite>()))?.first { $0.name == "Morning deploy" }
+        guard let favorite, favorite.items.count == 1 else { return favorite }   // once only
+        favorite.items += roles.compactMap { $0.map { FavoriteItem(eligibleRoleId: $0.id, duration: "PT1H") } }
+        return favorite
     }
 
     /// `favorites`, `favoritedetail`, `favoritesempty`: the Favorites screen, with this favorite's detail pushed.

@@ -54,6 +54,27 @@ struct DemoTenantTests {
     /// The demo's fixtures (`DemoFixtures`, as the iPhone demo mode loads them): every role active through PIM has the
     /// request that made it in History, so Extend can reuse its justification.
     @Test func everyActiveFixtureRoleCanExtend() async throws {
+        let demo = try await fixtureDemo()
+        let roles = demo.store.activeActivations().compactMap(\.eligibleRole?.id)
+        #expect(roles.count == 4)   // Reader, Contributor, License Administrator, the SQL admins group
+        for id in roles {
+            let text = await demo.store.extend(eligibleRoleId: id)
+            #expect(text.hasPrefix("Extended until"), "\(id): \(text)")
+        }
+    }
+
+    /// What the App Review notes ask for: « Morning deploy » deactivated as soon as the demo opens ends Contributor only.
+    @Test func morningDeployCanBeDeactivatedAtOnce() async throws {
+        let demo = try await fixtureDemo()
+        let group = try #require(try demo.context.fetch(FetchDescriptor<Favorite>()).first { $0.name == "Morning deploy" })
+        let selection = demo.store.favoriteDeactivation(group)
+        #expect(selection.deactivatable.map(\.name) == ["Contributor"])
+        _ = await demo.store.deactivateFavorite(group, confirmed: selection)
+        let left = demo.store.activeActivations().compactMap(\.eligibleRole?.roleName)
+        #expect(left.count == 3 && !left.contains("Contributor"), "\(left)")
+    }
+
+    private func fixtureDemo() async throws -> Harness {
         let demo = try Harness()
         DemoFixtures.add(context: demo.context, azureCLI: false)
         for role in try demo.context.fetch(FetchDescriptor<EligibleRole>()) {
@@ -65,11 +86,6 @@ struct DemoTenantTests {
         demo.store.tokenProvider = { _ in DemoTokenProvider() }
         demo.store.makeSources = { _, _, _ in tenant.sources() }
         await demo.refresh()
-        let roles = demo.store.activeActivations().compactMap(\.eligibleRole?.id)
-        #expect(roles.count == 4)   // Reader, Contributor, License Administrator, the SQL admins group
-        for id in roles {
-            let text = await demo.store.extend(eligibleRoleId: id)
-            #expect(text.hasPrefix("Extended until"), "\(id): \(text)")
-        }
+        return demo
     }
 }

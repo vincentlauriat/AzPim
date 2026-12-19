@@ -10,16 +10,24 @@ xcrun simctl boot $DEV 2>/dev/null || true
 xcrun simctl bootstatus $DEV -b >/dev/null
 xcrun simctl ui $DEV appearance light
 xcrun simctl ui $DEV content_size large
-xcrun simctl status_bar $DEV override --time 9:41 --batteryState discharging --batteryLevel 100 --cellularBars 4 --wifiBars 3 --dataNetwork wifi
+xcrun simctl status_bar $DEV override --time 9:41 --batteryState discharging --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3 --dataNetwork wifi
 xcrun simctl install $DEV "$APP"
 xcrun simctl spawn $DEV defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
 xcrun simctl spawn $DEV defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true
 for lang in en fr; do
-  for screen in roles detail activate eligible history favorite; do
+  for screen in roles detail activate eligible history favoritedetail; do
     xcrun simctl terminate $DEV $BID 2>/dev/null || true
     SIMCTL_CHILD_AZPIM_DEMO=$screen xcrun simctl launch $DEV $BID -AppleLanguages "($lang)" -AppleLocale "$lang" >/dev/null
     sleep 9
-    xcrun simctl io $DEV screenshot "$OUT/$lang-$screen.png" >/dev/null
+    shot="$OUT/$lang-$screen.png"
+    xcrun simctl io $DEV screenshot "$shot" >/dev/null
+    # A blank screen (app not drawn yet) is about 80 KB, a real one over 200 KB: wait and take it again.
+    for try in 1 2 3 4; do
+      (( $(stat -f %z "$shot") > 150000 )) && break
+      sleep 5
+      xcrun simctl io $DEV screenshot "$shot" >/dev/null
+    done
+    (( $(stat -f %z "$shot") > 150000 )) || { echo "blank screenshot: $shot" >&2; exit 1; }
   done
 done
 xcrun simctl terminate $DEV $BID 2>/dev/null || true
