@@ -21,6 +21,12 @@ enum NotificationPermission: Equatable {
         default: self = .off
         }
     }
+
+    /// Read off the main actor: `UNNotificationSettings` is not `Sendable` (Swift 6.1), only this value crosses.
+    static func current() async -> NotificationPermission {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        return NotificationPermission(status: settings.authorizationStatus, alerts: settings.alertSetting)
+    }
 }
 
 /// Settings row for the expiry reminders' permission: onboarding asks only once, and a choice made there was final.
@@ -67,8 +73,7 @@ struct NotificationPermissionRow: View {
 
     /// Just allowed (here or in the system's settings): the active roles' reminders are planned at once.
     private func read() async {
-        let settings = await UNUserNotificationCenter.current().notificationSettings()
-        let now = NotificationPermission(status: settings.authorizationStatus, alerts: settings.alertSetting)
+        let now = await NotificationPermission.current()
         let granted = now == .allowed && permission != nil && permission != .allowed
         permission = now
         if granted { await store.rescheduleReminders() }
