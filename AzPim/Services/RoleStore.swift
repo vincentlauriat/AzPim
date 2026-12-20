@@ -206,7 +206,7 @@ final class RoleStore {
     private func refresh(_ account: Account) async {
         // Accounts that never had directory access offered: one silent try per launch, no window (decision 5).
         if account.mode == .msal, account.directoryAccess == .notRequested {
-            await accounts.trySilentDirectoryAccess(for: account)
+            if await accounts.trySilentDirectoryAccess(for: account) { persist() }
             guard Self.isStored(account) else { return }
         }
         let service: PIMService

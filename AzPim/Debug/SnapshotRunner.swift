@@ -140,6 +140,10 @@ enum SnapshotRunner {
         render(MainWindow(snapshot: .roles), size: NSSize(width: 990, height: 520), scheme: scheme,
                to: directory.appending(path: "window-roles-minimum-\(suffix).png"), env: env)
         env.store.focusedRoleId = nil
+        env.store.storageFailed = true
+        render(MainWindow(snapshot: .roles), size: size, scheme: scheme,
+               to: directory.appending(path: "window-roles-storage-\(suffix).png"), env: env)
+        env.store.storageFailed = false
         let ends = rows.map(\.endAt)
         rows.forEach { $0.endAt = .now - 60 }
         render(MainWindow(snapshot: .roles), size: size, scheme: scheme,

@@ -257,6 +257,8 @@ xcodegen generate >/dev/null
 # `com.apple.provenance` xattr that breaks ad-hoc codesign in CLI.
 # We sign manually below after a clean xattr scrub.
 echo "→ xcodebuild Release"
+# Xcode leaves a resource dropped from the project in the old product: start from none.
+rm -rf "$ROOT/build/Build/Products/Release/AzPim.app"
 xcodebuild -project AzPim.xcodeproj \
   -scheme AzPim \
   -configuration Release \
@@ -281,6 +283,15 @@ case "$BUILT_ARCHS" in
   *x86_64*arm64*|*arm64*x86_64*) ;;
   *) echo "✗ not a universal binary: $BUILT_ARCHS" >&2; exit 1 ;;
 esac
+
+# xcodegen adds every file of the source folders: a stray one becomes a resource (a tool's state file shipped in 1.2).
+STRAY="$(find "$APP/Contents/Resources" -mindepth 1 -maxdepth 1 ! -name AppIcon.icns ! -name Assets.car \
+  ! -name 'AzPimCore_AzPimCore.bundle' ! -name '*.lproj' ! -name Metadata.appintents)"
+if [ -n "$STRAY" ]; then
+  echo "✗ unexpected files in the app's resources (exclude them in project.yml, or allow them here):" >&2
+  echo "$STRAY" >&2
+  exit 1
+fi
 
 # Sparkle compares <sparkle:version> against the running app's CFBundleVersion
 # (a monotonically increasing build number), NOT against the marketing version.

@@ -148,6 +148,46 @@ struct FavoriteDeactivationTests {
         #expect(text.contains("Owner: ") && text.contains("Boom"))
     }
 
+    /// A shortcut stopped during the first request: the roles after it are not sent, and said so.
+    @Test func nothingMoreIsSentOnceCancelled() async throws {
+        await activate()
+        let store = harness.store, favorite = group()
+        let selection = store.favoriteDeactivation(favorite)
+        await arm.set(deactivate: .success(RequestOutcome(requestId: "d", status: .sent)), removes: false)
+        await arm.set(requestStatus: .success(.sent))
+        // Cancels the task it runs in, from inside the first request.
+        var stop: (@MainActor () -> Void)?
+        let cancel: @MainActor () -> Void = { stop?() }
+        await arm.set(duringDeactivate: { await cancel() })
+        let run = Task { await store.deactivateFavorite(favorite, confirmed: selection) }
+        stop = { run.cancel() }   // before `run` starts: both are on the main actor
+        let text = await run.value
+        #expect(await arm.deactivateCount == 1)
+        #expect(text.contains(String(localized: "not sent")))
+        #expect(store.refreshErrors[account.id]?.isEmpty != false)   // the refresh at the end is not cancelled
+        #expect(store.runningFavorites.isEmpty && store.inFlight.isEmpty)
+    }
+
+    /// Azure only accepts the requests: the second one is sent while the first is still being checked.
+    @Test func theChecksRunTogether() async throws {
+        await activate()
+        await arm.set(deactivate: .success(RequestOutcome(requestId: "d", status: .sent)), removes: false)
+        await arm.set(requestStatus: .success(.sent))
+        let arm = arm
+        var sentAtFirstCheck: Int?
+        harness.duringSleep = {
+            guard sentAtFirstCheck == nil else { return }
+            for _ in 0..<500 where await arm.deactivateCount < 2 { await Task.yield() }
+            if sentAtFirstCheck == nil { sentAtFirstCheck = await arm.deactivateCount }
+        }
+        let favorite = group()
+        let text = await harness.store.deactivateFavorite(favorite, confirmed: harness.store.favoriteDeactivation(favorite))
+        #expect(sentAtFirstCheck == 2)
+        #expect(await arm.deactivateCount == 2)
+        #expect(text.contains("Owner: ") && text.contains("Reader: "))   // neither is reported as done
+        #expect(harness.store.inFlight.isEmpty)
+    }
+
     /// The Shortcuts action lists the roles first; declined, nothing is sent. A group with no active role asks nothing.
     @Test func theIntentConfirmsFirst() async throws {
         await activate()

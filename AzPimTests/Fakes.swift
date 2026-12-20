@@ -35,6 +35,9 @@ actor FakeSource: PIMSource {
     /// Runs inside each activation (Azure applies it, then the answer is lost).
     var duringActivate: (@Sendable () async -> Void)?
     func set(duringActivate work: (@Sendable () async -> Void)?) { duringActivate = work }
+    /// Runs inside each deactivation.
+    var duringDeactivate: (@Sendable () async -> Void)?
+    func set(duringDeactivate work: (@Sendable () async -> Void)?) { duringDeactivate = work }
     /// `TokenInteraction.isBackground` of each policy read, in order (true: no sign-in window may open).
     private(set) var policyReadsInBackground: [Bool] = []
 
@@ -70,6 +73,7 @@ actor FakeSource: PIMSource {
     }
 
     func eligibilities() async throws -> [RemoteEligibility] {
+        try Task.checkCancellation()   // as URLSession
         if let refreshError { throw refreshError }
         return eligibleList
     }
@@ -103,6 +107,7 @@ actor FakeSource: PIMSource {
 
     func deactivate(_ eligibility: RemoteEligibility, principalId: String) async throws -> RequestOutcome {
         deactivateCount += 1
+        await duringDeactivate?()
         let outcome = try deactivateResult.get()
         if removeOnDeactivate { assignmentList.removeAll { $0.linkedEligibilityId == eligibility.id } }
         return outcome
@@ -323,7 +328,7 @@ final class Harness {
         store.loadTimes = .inMemory()
         store.descriptions = RoleDescriptions(url: nil)   // never the user's description cache
         store.tokenProvider = { FakeTokenProvider(mode: $0.mode, objectId: $0.objectId, tenantId: $0.tenantId) }
-        store.makeSources = { [unowned self] account, _, _ in self.sources[account.id] ?? [] }
+        store.makeSources = { [weak self] account, _, _ in self?.sources[account.id] ?? [] }
         store.sleep = { [weak self] duration in await self?.slept(duration) }
     }
 

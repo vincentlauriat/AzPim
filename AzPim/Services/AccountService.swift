@@ -128,14 +128,15 @@ final class AccountService {
     /// Existing MSAL accounts still without directory access: one silent attempt per launch, never a window.
     /// Any answer other than a token (consent missing, interaction needed, network) leaves the state and the
     /// "Enable Entra roles" button as they are.
-    func trySilentDirectoryAccess(for account: Account) async {
+    /// True when it changed the account: the caller saves.
+    func trySilentDirectoryAccess(for account: Account) async -> Bool {
         guard account.mode == .msal, account.directoryAccess == .notRequested,
               silentDirectoryTried.insert(account.id).inserted,
               let provider = try? msalProvider(for: account),
               (try? await provider.silentDirectoryAccess(tenantId: account.tenantId)) == true,
-              account.modelContext != nil, !account.isDeleted else { return }
+              account.modelContext != nil, !account.isDeleted else { return false }
         account.directoryAccess = .enabled
-        try? context.save()
+        return true
     }
 
     // MARK: - Common

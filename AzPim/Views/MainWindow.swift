@@ -67,10 +67,13 @@ struct MainWindow: View {
             }
             .navigationSplitViewColumnWidth(min: 200, ideal: 215, max: 240)
         } detail: {
-            switch snapshot ?? selection ?? .roles {
-            case .roles: RolesView()
-            case .history: HistoryView()
-            case .favorites: FavoritesView()
+            VStack(spacing: 0) {
+                if store.storageFailed { StorageBanner().padding([.horizontal, .top], 12) }
+                switch snapshot ?? selection ?? .roles {
+                case .roles: RolesView()
+                case .history: HistoryView()
+                case .favorites: FavoritesView()
+                }
             }
         }
         .background(shortcuts)

@@ -3664,6 +3664,16 @@
         }
       }
     },
+    "not sent" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non envoyée"
+          }
+        }
+      }
+    },
     "Not sent: unreadable policy" : {
       "localizations" : {
         "fr" : {
