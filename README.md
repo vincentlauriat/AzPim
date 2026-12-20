@@ -29,7 +29,7 @@
   <img src="docs/images/panel-fr-light.png" width="340" alt="The same panel in French, light appearance">
 </p>
 
-> **Status: Mac 1.2, iPhone 2.0.** AzPim for iPhone (iOS 17, iPhone only) is free on the
+> **Status: Mac 1.2.1, iPhone 2.0.** AzPim for iPhone (iOS 17, iPhone only) is free on the
 > [App Store](https://apps.apple.com/app/id6846723918); the Mac app stays a signed and notarized DMG. On the Mac: sign in with Microsoft (client ID built in, no app registration of your own) or with the Azure
 > CLI. Verified live: Entra roles, PIM groups, MFA step-up. Not verified live yet: Shortcuts run headless
 > (`shortcuts run`, Raycast), see the Shortcuts row below.
@@ -1229,7 +1229,7 @@ fixed by the next build.
 - [x] Step 3 — activate, deactivate and track from the menu bar
 - [x] Step 4 — extend, activation groups, history, several accounts, Roles window
 - [ ] Step 5 — quality: error states, accessibility, performance, security reviews (in progress)
-- [x] Step 6 — signed and notarized DMG, automatic updates (Sparkle): 1.2 is the current release (build 11), 1.1 was build 10, 1.0 was build 7; 0.9.4 was the first AzPim build
+- [x] Step 6 — signed and notarized DMG, automatic updates (Sparkle): 1.2.1 is the current release (build 12), 1.2 was build 11, 1.1 was build 10, 1.0 was build 7; 0.9.4 was the first AzPim build
 - [ ] Later — Mac App Store version
 - [x] 2.0 — AzPim for iPhone: Microsoft sign-in, adaptive layout, Live Activity, widgets, activation groups, Control Center,
   demo mode, accessibility; on the [App Store](https://apps.apple.com/app/id6846723918)
