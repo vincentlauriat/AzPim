@@ -461,7 +461,7 @@ ephemeral `URLSession` with a 20 s request timeout (`URLSessionTransport`). Each
 
 ### Azure resource roles: ARM `Microsoft.Authorization`, api-version `2020-10-01` (`ARMClient`)
 
-Base URL `https://management.azure.com`; every call adds `?api-version=2020-10-01`.
+Base URL `https://management.azure.com`; every call adds `?api-version=2020-10-01` unless stated otherwise.
 
 | Purpose | Request |
 |---|---|
@@ -473,6 +473,7 @@ Base URL `https://management.azure.com`; every call adds `?api-version=2020-10-0
 | Pending approvals | `GET /providers/Microsoft.Authorization/roleAssignmentScheduleRequests?$filter=asTarget()`, kept when the status maps to `pendingApproval` |
 | Request status | `GET {request resource id}` |
 | Cancel | `POST {request resource id}/cancel` |
+| Name of the tenant (Microsoft sign-ins, once per launch) | `GET /tenants?api-version=2022-12-01`, its `displayName` |
 
 Pending approvals use `asTarget()` rather than `asRequestor()` because, per the code comment, ARM refuses
 `asRequestor()` at the root scope. The request id is kept as the full resource id, since status and cancel need the
@@ -653,6 +654,7 @@ All keys are declared in `PreferenceKeys` (`Packages/AzPimCore/Sources/AzPimCore
 | `activation.lastTickets` | Last ticket number per role with its date; offered again only within 8 h (`TicketRecall.window`) |
 | `shortcut.quickActivate` | Palette shortcut (unset = ⌃⌥P, `none` = off) |
 | `legacy.adopted` | The AzurePim setup was carried over once |
+| `diagnostics.loadTimes` | Last 100 background refreshes: date, durations, number of roles and of policies read |
 | `sync.favorites` | Sync activation groups with iCloud (unset = on) |
 | `favoritesSync.tombstones`, `favoritesSync.accountChanged` | Local deletions waiting for iCloud; pushing held back after an iCloud account change |
 
@@ -721,7 +723,8 @@ engine is `FavoriteSyncEngine` in the core (`Packages/AzPimCore/Sources/AzPimCor
 - It deletes every `Account`, `Favorite`, `ActivationRecord`, `EligibleRole`, `ActiveAssignment` and `AppSettings`
   row, then seeds fresh settings, so onboarding shows again.
 - The Settings view then calls `store.pruneDurations()` (which runs `pruneTickets()` first), even if the deletion
-  threw. With no role left, the remembered durations, ticket systems and ticket numbers are emptied.
+  threw. With no role left, the remembered durations, ticket systems and ticket numbers are emptied. With no
+  account left, the load times are too.
 
 The store file itself stays, now empty. The panel layout keys, the link setting and the shortcut stay in
 UserDefaults. Nothing in Azure changes.
@@ -758,7 +761,8 @@ Then, once for all accounts:
 - save. A failed save is logged (error code only) and shown apart from Azure's answers (`persist`, `storageFailed`).
 
 **Diagnostics.** *Settings › Diagnostics* (both apps) shows, per account, the last complete sync and the state of each
-source, then iCloud sync and the duration of the last refresh. *Copy the report* gives the same as text, without any
+source, then iCloud sync, the duration of the last refresh and the usual one (median of the last 100 background refreshes,
+with and without policies to read: `LoadTimeLog`). *Copy the report* gives the same as text, without any
 account, organization, role or Microsoft message. `Account.lastRefreshAt` is the last refresh in which every source
 answered; after a failure the banners say that some roles may be out of date, and when the last complete sync was.
 
@@ -936,7 +940,7 @@ enforced by Microsoft on every request; AzPim cannot grant anything that PIM wou
 
 | Host | Why | When |
 |---|---|---|
-| `management.azure.com` | ARM PIM | refresh, actions |
+| `management.azure.com` | ARM PIM, name of the tenant | refresh, actions |
 | `graph.microsoft.com` | Entra roles, PIM groups | MSAL accounts with directory access |
 | `login.microsoftonline.com` | MSAL sign-in and token renewal, admin-consent link | MSAL accounts |
 | `raw.githubusercontent.com`, `github.com` (which redirects the DMG download to GitHub's asset storage) | Sparkle feed (`SUFeedURL`) and the DMG download | release builds only; `UpdaterController` does not start the updater in Debug |

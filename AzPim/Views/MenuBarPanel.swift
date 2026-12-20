@@ -160,7 +160,7 @@ struct MenuBarPanel: View {
         @Bindable var store = store
         return Picker("Account", selection: $store.accountFilter) {
             Text("All accounts (\(activeAccounts.count))").tag(UUID?.none)
-            ForEach(activeAccounts) { Text($0.tenantName ?? $0.upn).tag(UUID?.some($0.id)) }
+            ForEach(activeAccounts) { Text($0.shortLabel(among: activeAccounts)).tag(UUID?.some($0.id)) }
         }
         .labelsHidden()
         .pickerStyle(.menu)

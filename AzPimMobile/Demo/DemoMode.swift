@@ -41,6 +41,7 @@ enum DemoMode {
         store.durationMemory = .inMemory()
         store.ticketMemory = .inMemory()
         store.extendJournal = .inMemory()
+        store.loadTimes = .inMemory()
         store.descriptions = RoleDescriptions(url: nil)
         // The demo account's sources never ask for a token; the provider refuses if anything did.
         store.tokenProvider = { _ in DemoTokenProvider() }

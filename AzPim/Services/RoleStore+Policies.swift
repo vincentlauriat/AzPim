@@ -22,6 +22,7 @@ extension RoleStore {
             switch result {
             case .success(let policy):
                 policyCache.succeeded(read.roleId)
+                policiesRead += 1
                 // By id: the account, or the role, may be removed while the policies are read.
                 eligibleRole(id: read.roleId)?.policy = policy
                 return true

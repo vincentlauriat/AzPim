@@ -39,6 +39,9 @@ final class RoleStore {
     /// How long the last refresh took (`RoleStore+Diagnostics`).
     var timing: RefreshTiming?
     @ObservationIgnored private var currentTiming = RefreshTiming()
+    @ObservationIgnored var policiesRead = 0   // in this pass
+    @ObservationIgnored var loadTimes = LoadTimeMemory.defaults(.standard)
+    @ObservationIgnored var tenantNamesRead: Set<UUID> = []   // in this launch
     /// Requests waiting for an approver, per account (History Window), and the last error fetching them.
     var pending: [UUID: [RemoteRequest]] = [:]
     var pendingErrors: [UUID: String] = [:]
@@ -159,12 +162,14 @@ final class RoleStore {
         let all = storedAccounts()
         forgetRemovedAccounts(keeping: Set(all.map(\.id)))
         currentTiming = RefreshTiming()
+        policiesRead = 0
         let identities = Self.refreshOrder(all)
         await TokenInteraction.$isBackground.withValue(background) {
             await BoundedTasks.run(identities, limit: identities.count) { await self.refreshInTurn($0) } receive: { _, _ in true }
         }
         currentTiming.finished()
         timing = currentTiming
+        if background { recordLoadTime(currentTiming, policies: policiesRead) }
     }
 
     private func refreshInTurn(_ ids: [UUID]) async {
@@ -229,6 +234,8 @@ final class RoleStore {
         await refreshPolicies(of: account, service: service)
         guard Self.isStored(account) else { return }
         await refreshPending(of: account, service: service, failedSources: Set(snapshot.errors.keys))
+        guard Self.isStored(account) else { return }
+        await refreshTenantName(of: account, service: service)
     }
 
     // MARK: - Actions

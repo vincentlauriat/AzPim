@@ -11,11 +11,11 @@ public struct ActivationCoordinator {
     /// Waits before each activation of an extension: Azure may still report the old one for a few seconds.
     public static let extensionDelays = [0, 3, 6, 12]
     /// On a bad network each check can take a while too: no new one after this long.
-    static let checksLimit: Duration = .seconds(45)
-
+    private let checksLimit: Duration
     private let sleep: @Sendable (Duration) async throws -> Void
 
-    public init(sleep: @escaping @Sendable (Duration) async throws -> Void) {
+    public init(checksLimit: Duration = .seconds(45), sleep: @escaping @Sendable (Duration) async throws -> Void) {
+        self.checksLimit = checksLimit
         self.sleep = sleep
     }
 
@@ -29,7 +29,7 @@ public struct ActivationCoordinator {
             return try await source.activate(remote, principalId: principalId, input: input)
         } catch where Self.mayHaveBeenApplied(error) {
             let lost = ContinuousClock.now
-            for delay in Self.lostAnswerDelays where ContinuousClock.now - lost < Self.checksLimit {
+            for delay in Self.lostAnswerDelays where ContinuousClock.now - lost < checksLimit {
                 if delay > 0 { try? await sleep(.seconds(delay)) }
                 let rows = await listedActivations(of: remote, source: source) ?? []
                 // A minute of clock skew: the activation that was there before is at least 5 minutes old.
@@ -75,7 +75,7 @@ public struct ActivationCoordinator {
     private func confirmDeactivation(_ requestId: String?, of remote: RemoteEligibility,
                                      source: any PIMSource) async -> RequestStatus {
         let start = ContinuousClock.now
-        for delay in Self.confirmationDelays where ContinuousClock.now - start < Self.checksLimit {
+        for delay in Self.confirmationDelays where ContinuousClock.now - start < checksLimit {
             try? await sleep(.seconds(delay))
             if let requestId, let status = try? await source.status(ofRequest: requestId, action: .deactivate), status != .sent {
                 return status

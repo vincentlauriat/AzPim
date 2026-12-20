@@ -28,6 +28,13 @@ struct DiagnosticsView: View {
             if let sync = store.favoriteSync { cloudSection(sync) }
             Section {
                 if let total = store.timing?.totalText { LabeledContent("Duration of the last refresh", value: total) }
+                let log = store.loadTimes.load()
+                if let usual = log.usualTotal(readingPolicies: false) {
+                    LabeledContent("Usual duration of a refresh", value: RefreshTiming.text(.seconds(usual)))
+                }
+                if let usual = log.usualTotal(readingPolicies: true) {
+                    LabeledContent("Usual duration when policies are read", value: RefreshTiming.text(.seconds(usual)))
+                }
                 HStack {
                     Button("Check again") { Task { await store.refresh() } }.disabled(store.isRefreshing)
                     if store.isRefreshing { ProgressView().controlSize(.small) }

@@ -83,7 +83,7 @@ struct RolesSplitView: View {
             if activeAccounts.count > 1 {
                 Picker("Account", selection: $navigation.accountId) {
                     Text("All accounts").tag(UUID?.none)
-                    ForEach(activeAccounts) { Text($0.tenantName ?? $0.upn).tag(UUID?.some($0.id)) }
+                    ForEach(activeAccounts) { Text($0.shortLabel(among: activeAccounts)).tag(UUID?.some($0.id)) }
                 }
             }
         } label: {
