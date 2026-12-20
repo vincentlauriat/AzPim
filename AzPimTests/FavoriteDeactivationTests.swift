@@ -148,6 +148,25 @@ struct FavoriteDeactivationTests {
         #expect(text.contains("Owner: ") && text.contains("Boom"))
     }
 
+    /// A shortcut stopped during the first request: the roles after it are not sent, and said so.
+    @Test func nothingMoreIsSentOnceCancelled() async throws {
+        await activate()
+        let store = harness.store, favorite = group()
+        let selection = store.favoriteDeactivation(favorite)
+        await arm.set(deactivate: .success(RequestOutcome(requestId: "d", status: .sent)), removes: false)
+        await arm.set(requestStatus: .success(.sent))
+        // Cancels the task it runs in, from inside the first request.
+        var stop: (@MainActor () -> Void)?
+        let cancel: @MainActor () -> Void = { stop?() }
+        await arm.set(duringDeactivate: { await cancel() })
+        let run = Task { await store.deactivateFavorite(favorite, confirmed: selection) }
+        stop = { run.cancel() }   // before `run` starts: both are on the main actor
+        let text = await run.value
+        #expect(await arm.deactivateCount == 1)
+        #expect(text.contains(String(localized: "not sent")))
+        #expect(store.runningFavorites.isEmpty && store.inFlight.isEmpty)
+    }
+
     /// Azure only accepts the requests: the second one is sent while the first is still being checked.
     @Test func theChecksRunTogether() async throws {
         await activate()

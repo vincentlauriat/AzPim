@@ -35,6 +35,9 @@ actor FakeSource: PIMSource {
     /// Runs inside each activation (Azure applies it, then the answer is lost).
     var duringActivate: (@Sendable () async -> Void)?
     func set(duringActivate work: (@Sendable () async -> Void)?) { duringActivate = work }
+    /// Runs inside each deactivation.
+    var duringDeactivate: (@Sendable () async -> Void)?
+    func set(duringDeactivate work: (@Sendable () async -> Void)?) { duringDeactivate = work }
     /// `TokenInteraction.isBackground` of each policy read, in order (true: no sign-in window may open).
     private(set) var policyReadsInBackground: [Bool] = []
 
@@ -103,6 +106,7 @@ actor FakeSource: PIMSource {
 
     func deactivate(_ eligibility: RemoteEligibility, principalId: String) async throws -> RequestOutcome {
         deactivateCount += 1
+        await duringDeactivate?()
         let outcome = try deactivateResult.get()
         if removeOnDeactivate { assignmentList.removeAll { $0.linkedEligibilityId == eligibility.id } }
         return outcome

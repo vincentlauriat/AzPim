@@ -50,6 +50,11 @@ extension RoleStore {
         let start = Date.now
         var runs: [Task<DeactivationRun, Never>] = []
         for target in targets {
+            // The caller gave up (a shortcut was stopped): nothing more is sent, what was sent is still followed.
+            guard !Task.isCancelled else {
+                runs.append(Task { DeactivationRun(summary: .init(name: target.name, error: String(localized: "not sent"))) })
+                continue
+            }
             let (answered, answer) = AsyncStream.makeStream(of: Never.self)
             runs.append(Task {
                 defer { answer.finish() }

@@ -183,10 +183,13 @@ targets:
       - path: AzPim/Localizable.xcstrings
       # Live Activity attributes: compiled by the app and the widget extension (2.0 step 4a).
       - path: Shared/LiveActivity
+        excludes: ["**/.omc"]
       # Widget views: drawn by the extension, rendered by the Debug widget gallery (2.0 step 4b).
       - path: Shared/Widgets
+        excludes: ["**/.omc"]
       # Control Center « Run Favorite » intent: run by the app, referenced by the extension's control (2.0 step 4c).
       - path: Shared/Controls
+        excludes: ["**/.omc"]
     configFiles:
       Debug: Config/AzPim.xcconfig
       Release: Config/AzPim.xcconfig
@@ -262,9 +265,12 @@ targets:
       - path: AzPimWidgets
         excludes: ["**/*.entitlements", "Info.plist", "**/.omc"]
       - path: Shared/LiveActivity
+        excludes: ["**/.omc"]
       - path: Shared/Widgets
+        excludes: ["**/.omc"]
       - path: AzPim/Services/WidgetSnapshot.swift
       - path: Shared/Controls
+        excludes: ["**/.omc"]
       - path: AzPim/Views/Theme.swift
       - path: AzPim/Localizable.xcstrings
     settings:

@@ -245,7 +245,8 @@ public final class FavoriteSyncEngine {
         do {
             if let saveOverride { try saveOverride() } else { try context.save() }
         } catch {
-            logger.error("Favorites from iCloud not saved: \(error.localizedDescription, privacy: .public)")
+            let code = error as NSError
+            logger.error("Favorites from iCloud not saved: \(code.domain, privacy: .public) \(code.code, privacy: .public)")
             context.rollback()
             return false
         }

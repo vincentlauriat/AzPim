@@ -97,8 +97,8 @@ flowchart LR
 ## Security and privacy
 
 - Tokens never leave the Mac except to Microsoft endpoints; no AzPim server, **no telemetry**.
-- Tokens live only in memory (CLI mode) or in the MSAL Keychain cache; never logged. Logs use `os.Logger` with
-  `privacy: .private` for UPNs, tenant ids and object ids.
+- Tokens live only in memory (CLI mode) or in the MSAL Keychain cache; never logged, nor are UPNs, tenant ids
+  and object ids.
 - Hardened Runtime, no `com.apple.security.cs.*` exceptions. `Process` launches only the `az` binary chosen by the user
   or found at a known path, with an explicit argument array (no shell).
 - History retention: 90 days by default, configurable 7–365; "Delete all local data" in Settings.
@@ -115,8 +115,8 @@ flowchart LR
 - Tokens are sent only to the host of the request (paged `nextLink` to another host is refused); a CLI token whose
   object id differs from the account's is refused (another `az login` identity).
 - Dependencies pinned to exact versions (MSAL 2.17.1, Sparkle 2.10.1); CI actions pinned by commit SHA.
-- Logs (`os.Logger`) hold operation names and error codes only: no role, justification, ticket or token. History is the
-  local audit trail.
+- Logs (`os.Logger`) hold operation names, durations, counts and error codes: no account, role, justification, ticket or
+  token. History is the local audit trail.
 
 ## Performance and reliability targets
 

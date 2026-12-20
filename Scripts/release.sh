@@ -257,6 +257,8 @@ xcodegen generate >/dev/null
 # `com.apple.provenance` xattr that breaks ad-hoc codesign in CLI.
 # We sign manually below after a clean xattr scrub.
 echo "→ xcodebuild Release"
+# Xcode leaves a resource dropped from the project in the old product: start from none.
+rm -rf "$ROOT/build/Build/Products/Release/AzPim.app"
 xcodebuild -project AzPim.xcodeproj \
   -scheme AzPim \
   -configuration Release \
