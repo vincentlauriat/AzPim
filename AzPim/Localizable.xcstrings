@@ -1288,6 +1288,26 @@
         }
       }
     },
+    "Allow Notifications" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser les notifications"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisées"
+          }
+        }
+      }
+    },
     "Also assigned permanently: already held without an activation" : {
       "localizations" : {
         "fr" : {
@@ -1397,6 +1417,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AzPim n’a pas pu enregistrer ses données sur cet appareil : l’historique peut être incomplet. Vos demandes à Azure ne sont pas affectées."
+          }
+        }
+      }
+    },
+    "AzPim reminds you before an activation expires, with Extend." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AzPim vous prévient avant la fin d’une activation, avec Prolonger."
           }
         }
       }
@@ -3634,6 +3664,16 @@
         }
       }
     },
+    "Not allowed yet: no reminder before an activation expires." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore autorisées : aucun rappel avant la fin d’une activation."
+          }
+        }
+      }
+    },
     "Not checked yet" : {
       "localizations" : {
         "fr" : {
@@ -3700,6 +3740,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non connecté"
+          }
+        }
+      }
+    },
+    "Notifications" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        }
+      }
+    },
+    "Off for AzPim: no reminder before an activation expires." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivées pour AzPim : aucun rappel avant la fin d’une activation."
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les réglages"
           }
         }
       }

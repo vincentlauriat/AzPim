@@ -176,6 +176,7 @@ targets:
       - path: AzPim/Views/ErrorBanner.swift
       - path: AzPim/Views/FavoriteActivationSheet.swift
       - path: AzPim/Views/FavoriteRetryButton.swift
+      - path: AzPim/Views/NotificationPermissionRow.swift
       - path: AzPim/Views/PanelModel.swift
       - path: AzPim/Views/ResultStatusLine.swift
       - path: AzPim/Views/RoleRows.swift

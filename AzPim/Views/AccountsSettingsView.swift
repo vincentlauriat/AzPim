@@ -176,6 +176,7 @@ private struct PreferencesSection: View {
                 .onChange(of: settings.refreshIntervalMinutes) { store.restartAutoRefresh() }
             Stepper("Notify \(ISODuration.label(TimeInterval(settings.notificationLeadMinutes * 60))) before expiry",
                     value: $settings.notificationLeadMinutes, in: 5...60, step: 5)
+            NotificationPermissionRow()
             Stepper("Keep history \(settings.historyRetentionDays) days",
                     value: $settings.historyRetentionDays, in: 7...365, step: 7)
             Picker("Menu bar", selection: $settings.menuBarStyle) {

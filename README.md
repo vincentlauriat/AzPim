@@ -786,6 +786,10 @@ relying on it.
 - **A tap** opens `azpim://role?id=<eligible role id>`, which shows the role in the Roles window.
 - **Result notifications** (`result-…`) are posted only when alerts are authorized and enabled. Otherwise the panel's
   inline status (`ActionResult`) is the only feedback, never a modal.
+- **Permission.** Onboarding asks once. Afterwards, `NotificationPermissionRow` (Settings, Mac and iPhone) shows the
+  state, read again whenever the app returns: never asked offers **Allow Notifications**, denied or banners off opens
+  the app's page in the system settings, and a grant plans the active roles' reminders at once
+  (`RoleStore.rescheduleReminders`). Next versions (after Mac 1.2.1 and iPhone 2.1).
 
 **Menu bar label** (`AzPim/Views/MenuBarLabel.swift`):
 

@@ -26,6 +26,9 @@ struct MobileSettingsView: View {
                     demoSection
                 } else {
                     accountsSection
+                    Section { NotificationPermissionRow() } footer: {
+                        Text("AzPim reminds you before an activation expires, with Extend.")
+                    }
                     liveActivitySection
                     if let sync = store.favoriteSync { favoriteSyncSection(sync) }
                 }
