@@ -322,6 +322,10 @@ extension SnapshotRunner {
                    to: directory.appending(path: "settings-general-\(suffix).png"), env: env)
             render(DiagnosticsView(), size: NSSize(width: 620, height: 620), scheme: scheme,
                    to: directory.appending(path: "settings-diagnostics-\(suffix).png"), env: env)
+            let states: [NotificationPermission] = [.notAsked, .off, .allowed]
+            render(Form { ForEach(states, id: \.self) { NotificationPermissionRow(shown: $0) } }.formStyle(.grouped),
+                   size: NSSize(width: 620, height: 230), scheme: scheme,
+                   to: directory.appending(path: "settings-notifications-\(suffix).png"), env: env)
             render(AccountsSettingsView(), size: NSSize(width: 620, height: 520), scheme: scheme,
                    to: directory.appending(path: "settings-accounts-\(suffix).png"), env: env)
         }
