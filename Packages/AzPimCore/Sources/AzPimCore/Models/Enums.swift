@@ -45,6 +45,9 @@ public enum RequestStatus: String, Codable, Sendable {
     case denied
     case canceled
     case failed
+
+    /// Azure answered, and did not apply the request.
+    public var isRefusal: Bool { [.failed, .denied, .canceled].contains(self) }
 }
 
 public enum MenuBarStyle: String, Codable, Sendable, CaseIterable {
