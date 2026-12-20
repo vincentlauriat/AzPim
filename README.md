@@ -29,7 +29,7 @@
   <img src="docs/images/panel-fr-light.png" width="340" alt="The same panel in French, light appearance">
 </p>
 
-> **Status: Mac 1.1, iPhone 2.0.** AzPim for iPhone (iOS 17, iPhone only) is free on the
+> **Status: Mac 1.2, iPhone 2.0.** AzPim for iPhone (iOS 17, iPhone only) is free on the
 > [App Store](https://apps.apple.com/app/id6846723918); the Mac app stays a signed and notarized DMG. On the Mac: sign in with Microsoft (client ID built in, no app registration of your own) or with the Azure
 > CLI. Verified live: Entra roles, PIM groups, MFA step-up. Not verified live yet: Shortcuts run headless
 > (`shortcuts run`, Raycast), see the Shortcuts row below.
