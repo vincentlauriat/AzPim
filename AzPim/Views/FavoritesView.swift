@@ -28,7 +28,6 @@ struct FavoritesView: View {
                 }
                 .onMove(perform: move)
             }
-            .frame(minWidth: 200, idealWidth: 220, maxWidth: 280)
             .onDeleteCommand { confirmingDelete = favorites.first { $0.id == selection } }
             .safeAreaInset(edge: .bottom) {
                 HStack(spacing: 0) {
@@ -46,6 +45,8 @@ struct FavoritesView: View {
                 .buttonStyle(.borderless)
                 .padding(8)
             }
+            // After the inset: its bar would widen the pane around the list.
+            .frame(minWidth: 200, idealWidth: 220, maxWidth: 280)
 
             Group {
                 if let favorite = favorites.first(where: { $0.id == selection }) {

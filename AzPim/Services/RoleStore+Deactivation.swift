@@ -15,9 +15,11 @@ enum DeactivationResult: Equatable {
 // MARK: - Deactivate
 
 extension RoleStore {
-    /// Ends an activation. `done` only once Azure says it is applied or no longer lists the activation.
+    /// Ends an activation. `done` only once Azure says it is applied or no longer lists the activation. `onAnswer` runs
+    /// when Azure took the request, before the checks.
     @discardableResult
-    func deactivate(_ assignment: ActiveAssignment, refreshAfter: Bool = true) async -> DeactivationResult {
+    func deactivate(_ assignment: ActiveAssignment, refreshAfter: Bool = true,
+                    onAnswer: () -> Void = {}) async -> DeactivationResult {
         guard let account = assignment.account, let role = assignment.eligibleRole else {
             rowErrors[assignment.id] = String(localized: "This assignment is permanent and cannot be deactivated.")
             return .failed
@@ -38,6 +40,7 @@ extension RoleStore {
                 throw TokenError.consentRequired
             }
             let status = try await coordinator.deactivate(remote, principalId: account.objectId, source: source) { outcome in
+                onAnswer()
                 guard Self.isStored(record) else { return }
                 record.remoteRequestId = outcome.requestId
                 record.status = outcome.status

@@ -97,7 +97,7 @@ extension RoleStore {
         return lines.joined(separator: "\n")
     }
 
-    /// Deactivates the confirmed selection's deactivatable roles one after the other, then refreshes once; its skipped
+    /// Deactivates the confirmed selection's deactivatable roles (`deactivateInTurn`), then refreshes once; its skipped
     /// and in-progress roles are reported, never sent. Returns the summary (« 2 of 3 deactivated — Owner: … »), also the
     /// group's toast.
     @discardableResult

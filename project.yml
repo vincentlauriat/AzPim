@@ -58,6 +58,7 @@ targets:
         excludes:
           - "**/*.entitlements"
           - "Info.plist"
+          - "**/.omc"   # state files of a local tool: one shipped in the Mac 1.2 bundle
     configFiles:
       Debug: Config/AzPim.xcconfig
       Release: Config/AzPim.xcconfig
@@ -151,12 +152,14 @@ targets:
         excludes:
           - "**/*.entitlements"
           - "Info.plist"
+          - "**/.omc"   # state files of a local tool: one shipped in the Mac 1.2 bundle
       - path: AzPim/Services
         excludes:
           - DeepLinkHandler.swift
           - DockPolicy.swift
           - GlobalHotKey.swift
           - UpdaterController.swift
+          - "**/.omc"
       - path: AzPim/Intents/RoleStore+Intents.swift
       - path: AzPim/Intents/RoleStore+IntentFavorites.swift
       - path: AzPim/Debug/DemoFixtures.swift
@@ -257,7 +260,7 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: AzPimWidgets
-        excludes: ["**/*.entitlements", "Info.plist"]
+        excludes: ["**/*.entitlements", "Info.plist", "**/.omc"]
       - path: Shared/LiveActivity
       - path: Shared/Widgets
       - path: AzPim/Services/WidgetSnapshot.swift

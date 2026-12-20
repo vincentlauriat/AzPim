@@ -44,32 +44,47 @@ extension RoleStore {
         for row in activeActivations() where row.eligibleRole?.id == record.eligibleRoleId { rowErrors[row.id] = message }
     }
 
-    /// Deactivates these rows one after the other, then refreshes once. A role only accepted at first counts as done
-    /// when that refresh shows it gone.
+    /// Deactivates these rows, then refreshes once. The requests are sent one after the other; the checks of those Azure
+    /// only accepted (up to 30 s each) run together. A role still unconfirmed counts as done when the refresh shows it gone.
     func deactivateInTurn(_ targets: [(rowId: String, name: String)]) async -> [IntentSummary.Deactivation] {
-        var results: [IntentSummary.Deactivation] = [], unconfirmed: [(index: Int, roleId: String)] = []
-        var sent = false
         let start = Date.now
+        var runs: [Task<DeactivationRun, Never>] = []
         for target in targets {
-            // Read again by id: a refresh may have deleted the row since the question, or another request started.
-            guard let assignment = liveAssignment(id: target.rowId), let roleId = assignment.eligibleRole?.id else {
-                results.append(.init(name: target.name, error: String(localized: "no longer active")))
-                continue
-            }
-            guard !isBusy(assignment) else {
-                results.append(.init(name: target.name, error: String(localized: "in progress")))
-                continue
-            }
-            sent = true
-            let result = await deactivate(assignment, refreshAfter: false)
-            if result == .unconfirmed { unconfirmed.append((results.count, roleId)) }
-            results.append(.init(name: target.name, error: result == .done ? nil
-                                 : rowErrors[target.rowId] ?? String(localized: "failed")))
+            let (answered, answer) = AsyncStream.makeStream(of: Never.self)
+            runs.append(Task {
+                defer { answer.finish() }
+                return await deactivateListed(rowId: target.rowId, name: target.name) { answer.finish() }
+            })
+            for await _ in answered {}   // until Azure answered this one
         }
-        if sent { await refresh() }
-        for item in unconfirmed where history.lastRequest(of: item.roleId, [.deactivate], since: start)?.status == .provisioned {
-            results[item.index] = .init(name: results[item.index].name)
+        var ended: [DeactivationRun] = []
+        for run in runs { ended.append(await run.value) }
+        if ended.contains(where: { $0.sent }) { await refresh() }
+        return ended.map { run in
+            guard let roleId = run.unconfirmedRoleId,
+                  history.lastRequest(of: roleId, [.deactivate], since: start)?.status == .provisioned else { return run.summary }
+            return .init(name: run.summary.name)
         }
-        return results
+    }
+
+    private struct DeactivationRun {
+        var summary: IntentSummary.Deactivation
+        var sent = false
+        /// The role of a request Azure accepted without confirming it.
+        var unconfirmedRoleId: String?
+    }
+
+    private func deactivateListed(rowId: String, name: String, onAnswer: () -> Void) async -> DeactivationRun {
+        // Read again by id: a refresh may have deleted the row since the question, or another request started.
+        guard let assignment = liveAssignment(id: rowId), let roleId = assignment.eligibleRole?.id else {
+            return DeactivationRun(summary: .init(name: name, error: String(localized: "no longer active")))
+        }
+        guard !isBusy(assignment) else {
+            return DeactivationRun(summary: .init(name: name, error: String(localized: "in progress")))
+        }
+        let result = await deactivate(assignment, refreshAfter: false, onAnswer: onAnswer)
+        let error = result == .done ? nil : rowErrors[rowId] ?? String(localized: "failed")
+        return DeactivationRun(summary: .init(name: name, error: error), sent: true,
+                               unconfirmedRoleId: result == .unconfirmed ? roleId : nil)
     }
 }

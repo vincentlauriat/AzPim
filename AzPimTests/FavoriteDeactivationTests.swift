@@ -148,6 +148,26 @@ struct FavoriteDeactivationTests {
         #expect(text.contains("Owner: ") && text.contains("Boom"))
     }
 
+    /// Azure only accepts the requests: the second one is sent while the first is still being checked.
+    @Test func theChecksRunTogether() async throws {
+        await activate()
+        await arm.set(deactivate: .success(RequestOutcome(requestId: "d", status: .sent)), removes: false)
+        await arm.set(requestStatus: .success(.sent))
+        let arm = arm
+        var sentAtFirstCheck: Int?
+        harness.duringSleep = {
+            guard sentAtFirstCheck == nil else { return }
+            for _ in 0..<500 where await arm.deactivateCount < 2 { await Task.yield() }
+            if sentAtFirstCheck == nil { sentAtFirstCheck = await arm.deactivateCount }
+        }
+        let favorite = group()
+        let text = await harness.store.deactivateFavorite(favorite, confirmed: harness.store.favoriteDeactivation(favorite))
+        #expect(sentAtFirstCheck == 2)
+        #expect(await arm.deactivateCount == 2)
+        #expect(text.contains("Owner: ") && text.contains("Reader: "))   // neither is reported as done
+        #expect(harness.store.inFlight.isEmpty)
+    }
+
     /// The Shortcuts action lists the roles first; declined, nothing is sent. A group with no active role asks nothing.
     @Test func theIntentConfirmsFirst() async throws {
         await activate()

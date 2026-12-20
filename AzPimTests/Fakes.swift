@@ -323,7 +323,7 @@ final class Harness {
         store.loadTimes = .inMemory()
         store.descriptions = RoleDescriptions(url: nil)   // never the user's description cache
         store.tokenProvider = { FakeTokenProvider(mode: $0.mode, objectId: $0.objectId, tenantId: $0.tenantId) }
-        store.makeSources = { [unowned self] account, _, _ in self.sources[account.id] ?? [] }
+        store.makeSources = { [weak self] account, _, _ in self?.sources[account.id] ?? [] }
         store.sleep = { [weak self] duration in await self?.slept(duration) }
     }
 

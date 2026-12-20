@@ -84,7 +84,7 @@ flowchart LR
   TP --> MSAL[MSALTokenProvider<br/>Keychain cache]
   STORE --> DB[(SwiftData)]
   STORE --> NOTIF[NotificationScheduler<br/>UNUserNotificationCenter]
-  REFRESH[RefreshScheduler 5 min] --> STORE
+  STORE --> REFRESH[RefreshCoordinator<br/>one pass at a time; loop in RoleStore, 5 min]
 ```
 
 - `PIMService` normalizes the three sources (Azure resources, Entra roles, PIM groups) into one `EligibleRole` /
@@ -115,7 +115,8 @@ flowchart LR
 - Tokens are sent only to the host of the request (paged `nextLink` to another host is refused); a CLI token whose
   object id differs from the account's is refused (another `az login` identity).
 - Dependencies pinned to exact versions (MSAL 2.17.1, Sparkle 2.10.1); CI actions pinned by commit SHA.
-- No logging is implemented yet; History is the local audit trail.
+- Logs (`os.Logger`) hold operation names and error codes only: no role, justification, ticket or token. History is the
+  local audit trail.
 
 ## Performance and reliability targets
 
@@ -124,7 +125,7 @@ flowchart LR
 | Panel open → cached list visible | < 150 ms |
 | Background refresh of one account (3 sources) | < 3 s p50, 20 s timeout |
 | Activate button → request accepted (*Provisioned* / *PendingApproval*) | < 4 s p50 (Azure side ≈ 1–3 s) |
-| Menu bar countdown update | every 60 s, every 1 s in the last 5 minutes |
+| Menu bar countdown update | every 30 s, every 1 s in the last 5 minutes |
 | Idle CPU | < 0.5 % average; memory < 80 MB |
 | Offline | Cached data shown with "last updated" time; actions disabled |
 
@@ -135,7 +136,7 @@ beyond the local store (Azure is the source of truth).
 
 ## Environments and release
 
-- **Development:** Xcode (stable, never beta), scheme `AzPim-Debug`, test tenant = Vincent's dev tenant; Voltalia
+- **Development:** Xcode (stable, never beta), scheme `AzPim` (Debug), test tenant = Vincent's dev tenant; Voltalia
   tenant for real-world checks.
 - **No staging server** (no backend). Release channel via Sparkle: `stable` only in v1.
 - **CI:** GitHub Actions on macOS runner: build, unit tests (`swift test` for the core package), SwiftLint.

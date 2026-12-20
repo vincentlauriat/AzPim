@@ -282,6 +282,15 @@ case "$BUILT_ARCHS" in
   *) echo "✗ not a universal binary: $BUILT_ARCHS" >&2; exit 1 ;;
 esac
 
+# xcodegen adds every file of the source folders: a stray one becomes a resource (a tool's state file shipped in 1.2).
+STRAY="$(find "$APP/Contents/Resources" -mindepth 1 -maxdepth 1 ! -name AppIcon.icns ! -name Assets.car \
+  ! -name 'AzPimCore_AzPimCore.bundle' ! -name '*.lproj' ! -name Metadata.appintents)"
+if [ -n "$STRAY" ]; then
+  echo "✗ unexpected files in the app's resources (exclude them in project.yml, or allow them here):" >&2
+  echo "$STRAY" >&2
+  exit 1
+fi
+
 # Sparkle compares <sparkle:version> against the running app's CFBundleVersion
 # (a monotonically increasing build number), NOT against the marketing version.
 # If we put "0.7.0" here while the installed app reports CFBundleVersion="1",
