@@ -28,6 +28,7 @@ enum NotificationPermission: Equatable {
 struct NotificationPermissionRow: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
+    @Environment(RoleStore.self) private var store
     @State private var permission: NotificationPermission?
 
     /// `shown`: a fixed state, for the Debug snapshots (their renderer runs no task).
@@ -60,12 +61,17 @@ struct NotificationPermissionRow: View {
                 EmptyView()
             }
         }
-        .task(id: scenePhase) { if scenePhase != .background { await read() } }
+        // Read on first appear whatever the phase (a menu bar app's Settings window may open inactive), then on each return.
+        .task(id: scenePhase) { if permission == nil || scenePhase != .background { await read() } }
     }
 
+    /// Just allowed (here or in the system's settings): the active roles' reminders are planned at once.
     private func read() async {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
-        permission = NotificationPermission(status: settings.authorizationStatus, alerts: settings.alertSetting)
+        let now = NotificationPermission(status: settings.authorizationStatus, alerts: settings.alertSetting)
+        let granted = now == .allowed && permission != nil && permission != .allowed
+        permission = now
+        if granted { await store.rescheduleReminders() }
     }
 
     private func ask() {

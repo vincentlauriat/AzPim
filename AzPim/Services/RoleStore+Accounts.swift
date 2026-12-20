@@ -4,6 +4,12 @@ import SwiftData
 
 /// One account per identity: what the store reads and acts on leaves out a superseded Azure CLI account.
 extension RoleStore {
+    /// Plans the active roles' reminders now: once notifications are allowed, they need not wait for the next refresh.
+    func rescheduleReminders() async {
+        await notifications.reschedule(activations: activeActivations(), leadMinutes: accounts.settings.notificationLeadMinutes)
+        _ = persist()   // `notifiedAt`
+    }
+
     /// Live activations of the accounts in use (never superseded rows): notifications, Extend, favorites.
     func activeActivations() -> [ActiveAssignment] {
         let all = (try? context.fetch(FetchDescriptor<ActiveAssignment>(sortBy: [SortDescriptor(\.endAt)]))) ?? []
