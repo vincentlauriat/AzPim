@@ -157,6 +157,18 @@ struct RefreshExtrasTests {
         #expect(await cliSources[0].tenantNameReads == 0)
     }
 
+    /// Entra roles refused for good and a policy that cannot be read: the Azure roles load, so the name is read.
+    @Test func otherErrorsDoNotHideTheName() async throws {
+        let harness = try Harness()
+        let (account, sources) = harness.addAccount(.msal, sources: [.azureResource, .entraRole])
+        await sources[0].set(eligible: [Fixture.eligibility("e1")])
+        await sources[0].set(policy: .failure(PIMError.http(status: 403, code: nil, message: "")))
+        await sources[1].fail(with: PIMError.http(status: 403, code: nil, message: ""))
+        await sources[0].set(tenantName: .success("Contoso"))
+        await refreshWithNames(harness)
+        #expect(account.tenantName == "Contoso")
+    }
+
     @Test func aRefusedNameKeepsTheKnownOne() async throws {
         let harness = try Harness()
         let (account, sources) = harness.addAccount(.msal)

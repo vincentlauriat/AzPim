@@ -28,7 +28,7 @@ struct LoadTimeMemory {
 
 extension RoleStore {
     /// Keeps the duration of a finished background refresh. Not one the user asked for, which may include the time spent
-    /// in a sign-in window, nor one the network or the service slowed down: its waits say nothing about AzPim.
+    /// in a sign-in window, nor one slowed down by the network or by throttling: its waits say nothing about AzPim.
     func recordLoadTime(_ timing: RefreshTiming, policies: Int) {
         guard let first = timing.first, let total = timing.total, !policyReadsFailed,
               !refreshErrors.values.contains(where: { $0.values.contains(where: Self.isPassing) }) else { return }
@@ -48,13 +48,13 @@ extension RoleStore {
         }
     }
 
-    /// The organizations' names, which a Microsoft sign-in does not give: read once per launch, after a refresh that went
-    /// well, without holding it nor ever opening a sign-in window.
+    /// The organizations' names, which a Microsoft sign-in does not give: read once per launch, after a refresh that
+    /// loaded the Azure roles, without holding it nor ever opening a sign-in window.
     func readTenantNames() {
-        guard tenantNames == nil, !policyReadsFailed else { return }
+        guard tenantNames == nil else { return }
         let accounts = storedAccounts().filter {
             $0.mode == .msal && !tenantNamesRead.contains($0.id) && loadedSources[$0.id]?.contains(.azureResource) == true
-                && refreshErrors[$0.id]?.isEmpty != false
+                && refreshErrors[$0.id]?[.azureResource] == nil
         }
         guard !accounts.isEmpty else { return }
         tenantNames = Task {

@@ -762,7 +762,7 @@ Then, once for all accounts:
 
 **Diagnostics.** *Settings › Diagnostics* (both apps) shows, per account, the last complete sync and the state of each
 source, then iCloud sync, the duration of the last refresh and the usual one (median of the last 100 background refreshes,
-with and without policies to read; those slowed down by the network or the service are left out: `LoadTimeLog`). *Copy the report* gives the same as text, without any
+with and without policies to read; those slowed down by the network or by throttling are left out: `LoadTimeLog`). *Copy the report* gives the same as text, without any
 account, organization, role or Microsoft message. `Account.lastRefreshAt` is the last refresh in which every source
 answered; after a failure the banners say that some roles may be out of date, and when the last complete sync was.
 
