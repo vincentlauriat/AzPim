@@ -15,9 +15,6 @@ enum DeactivationResult: Equatable {
 // MARK: - Deactivate
 
 extension RoleStore {
-    /// Waits between the checks of a deactivation Azure accepted without confirming it (30 s in all).
-    nonisolated static let confirmationDelays = [2, 4, 8, 16]
-
     /// Ends an activation. `done` only once Azure says it is applied or no longer lists the activation.
     @discardableResult
     func deactivate(_ assignment: ActiveAssignment, refreshAfter: Bool = true) async -> DeactivationResult {
@@ -36,29 +33,18 @@ extension RoleStore {
         let record = ActivationRecord(account: account, eligibleRoleId: role.id, roleName: role.roleName,
                                       scopeName: role.scopeName, source: role.source, action: .deactivate)
         context.insert(record)
-        var pim: (any PIMSource)?
         do {
             guard let source = try PIMService(sources: sources(for: account)).source(for: remote.source) else {
                 throw TokenError.consentRequired
             }
-            pim = source
-            let outcome = try await source.deactivate(remote, principalId: account.objectId)
-            if Self.isStored(record) {
+            let status = try await coordinator.deactivate(remote, principalId: account.objectId, source: source) { outcome in
+                guard Self.isStored(record) else { return }
                 record.remoteRequestId = outcome.requestId
                 record.status = outcome.status
-                persist()   // the request id survives a quit during the checks below
+                persist()   // the request id survives a quit during the checks that follow
             }
-            var status = outcome.status
-            if status == .sent { status = await confirmDeactivation(outcome.requestId, of: remote, source: source) }
             return await finishDeactivation(record, rowId: rowId, status: status, refreshAfter: refreshAfter)
         } catch {
-            // No usable answer, or Azure no longer knows the activation: what it lists decides. It may list an
-            // activation for a few seconds after its end, so one that is still there proves nothing.
-            if Self.mayHaveBeenApplied(error), let pim {
-                let gone = await isActive(remote, source: pim) == false
-                let status = gone ? .provisioned : await confirmDeactivation(nil, of: remote, source: pim)
-                return await finishDeactivation(record, rowId: rowId, status: status, refreshAfter: refreshAfter)
-            }
             fail(record, rowId: rowId, status: .failed, message: Self.message(for: error))
             return .failed
         }
@@ -98,47 +84,6 @@ extension RoleStore {
         record.errorMessage = message
         persist()
     }
-
-    /// Asks Azure about a deactivation it only accepted, until it is decided, the activation is gone, or 30 s passed
-    /// (`sent`: still not known).
-    private func confirmDeactivation(_ requestId: String?, of remote: RemoteEligibility,
-                                     source: any PIMSource) async -> RequestStatus {
-        let start = ContinuousClock.now
-        // On a bad network each check can take a while too: no new one after 45 s.
-        for delay in Self.confirmationDelays where ContinuousClock.now - start < .seconds(45) {
-            try? await sleep(.seconds(delay))
-            if let requestId, let status = try? await source.status(ofRequest: requestId, action: .deactivate), status != .sent {
-                return status
-            }
-            if await isActive(remote, source: source) == false { return .provisioned }
-        }
-        return .sent
-    }
-
-    /// Whether Azure lists an activation of this eligibility now; nil when it could not be read.
-    private func isActive(_ remote: RemoteEligibility, source: any PIMSource) async -> Bool? {
-        await listedActivations(of: remote, source: source).map { !$0.isEmpty }
-    }
-
-    func listedActivations(of remote: RemoteEligibility, source: any PIMSource) async -> [RemoteAssignment]? {
-        guard let list = try? await source.assignments() else { return nil }
-        return list.filter {
-            $0.type == .activated && ($0.endAt ?? .distantFuture) > .now
-                && ($0.linkedEligibilityId?.lowercased() == remote.id.lowercased() || $0.matchKey == remote.matchKey)
-        }
-    }
-
-    /// Errors after which the request may have reached Azure and been applied (a write is never sent twice).
-    nonisolated static func mayHaveBeenApplied(_ error: Error) -> Bool {
-        switch error {
-        case PIMError.http(let status, let code, _):
-            if status >= 500 || code?.caseInsensitiveCompare("RoleAssignmentDoesNotExist") == .orderedSame { return true }
-        case PIMError.decoding: return true   // accepted, with an answer AzPim could not read
-        default: break
-        }
-        if let url = error as? URLError { return url.code == .timedOut || url.code == .networkConnectionLost }
-        return false
-    }
 }
 
 // MARK: - Requests confirmed by a refresh
@@ -157,7 +102,7 @@ extension RoleStore {
             // Unknown role (no longer eligible): nothing to match the activations with.
             guard account.eligibleRoles.contains(where: { $0.id == record.eligibleRoleId }) else { continue }
             let rows = live.filter { $0.eligibleRole?.id == record.eligibleRoleId }
-            let askedAgain = lastRequest(of: record.eligibleRoleId, [.activate, .extend], since: record.sentAt) != nil
+            let askedAgain = history.lastRequest(of: record.eligibleRoleId, [.activate, .extend], since: record.sentAt) != nil
             guard let date = RequestTracker.completion(of: record, activeSince: rows.map(\.startAt),
                                                        askedAgain: record.action == .deactivate && askedAgain) else { continue }
             record.completedAt = date
@@ -209,7 +154,7 @@ extension RoleStore {
             guard loadedSources[account.id]?.contains(role.source) == true,
                   refreshErrors[account.id]?[role.source] == nil else { continue }
             // One of its requests is still undecided: too early to say.
-            if lastRequest(of: role.id, [.deactivate, .extend, .activate], since: start)?.status == .sent,
+            if history.lastRequest(of: role.id, [.deactivate, .extend, .activate], since: start)?.status == .sent,
                Date.now.timeIntervalSince(start) < ActivationRecord.sentWaitSeconds { continue }
             extendJournal.set(nil, for: roleId)
             guard Date.now.timeIntervalSince(start) < 86_400,

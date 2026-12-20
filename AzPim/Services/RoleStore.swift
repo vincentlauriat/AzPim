@@ -92,6 +92,10 @@ final class RoleStore {
     /// The last write of the local store failed: history and remembered fields may be incomplete, whatever Azure answered.
     var storageFailed = false
 
+    /// The exchanges with Azure behind an action, and the stored requests (AzPimCore).
+    var coordinator: ActivationCoordinator { ActivationCoordinator(sleep: sleep) }
+    var history: HistoryService { HistoryService(context: context) }
+
     init(context: ModelContext, accounts: AccountService, notifications: NotificationScheduler) {
         self.context = context
         self.accounts = accounts
@@ -260,12 +264,12 @@ final class RoleStore {
             guard let source = try PIMService(sources: sources(for: account)).source(for: role.source) else {
                 throw TokenError.consentRequired
             }
-            let outcome = try await send(input, for: role.remote, principalId: account.objectId, source: source)
+            let outcome = try await coordinator.activate(input, for: role.remote, principalId: account.objectId, source: source)
             // The account was removed meanwhile: its role and history are gone, only Azure's answer is left.
-            guard Self.isStored(record) else { return Self.isRefusal(outcome.status) ? nil : outcome.status }
+            guard Self.isStored(record) else { return outcome.status.isRefusal ? nil : outcome.status }
             record.remoteRequestId = outcome.requestId
             // Azure answered but did not apply the request: a failure, shown on the row (the role can be activated again).
-            if Self.isRefusal(outcome.status) { throw RequestRefused(status: outcome.status) }
+            if outcome.status.isRefusal { throw RequestRefused(status: outcome.status) }
             record.status = outcome.status
             rowErrors[roleId] = nil   // a refused duplicate meanwhile left its message
             if outcome.status == .provisioned { record.completedAt = .now }
@@ -275,7 +279,7 @@ final class RoleStore {
             await refresh()
             // That refresh may have confirmed the request, or read that it was refused (said on the row).
             let final = Self.isStored(record) ? record.status : outcome.status
-            return Self.isRefusal(final) ? nil : final
+            return final.isRefusal ? nil : final
         } catch {
             let alreadyActive = ExtendPlan.isAlreadyActive(error)
             lastActivationError[roleId] = (Self.message(for: error), alreadyActive)

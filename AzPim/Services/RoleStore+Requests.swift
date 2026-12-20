@@ -35,7 +35,7 @@ extension RoleStore {
         // attempts, even when a refresh replaces it meanwhile.
         let activeSince = current.startAt
         // The justification and the duration of the request that made this activation, never an older one.
-        let records = activationRecords(of: role, since: activeSince)
+        let records = history.requests(behindActivationOf: roleId, since: activeSince, supersession: supersession())
         let made = records.first { $0.status == .provisioned }
         // Only a request Azure has not confirmed yet: nothing to reuse safely, and no other justification is sent.
         if made == nil, records.contains(where: { $0.status == .sent }) {
@@ -54,24 +54,6 @@ extension RoleStore {
         case .reactivate(let input):
             return await reactivate(role, input: input)
         }
-    }
-
-    /// The accepted or still unconfirmed activations and extensions of this role sent since the activation started
-    /// (5 minutes of clock skew allowed), latest first, under any account the role's account supersedes. Extend is
-    /// refused for approval roles, so an accepted request starts at about the time it was sent.
-    private func activationRecords(of role: EligibleRole, since activeSince: Date) -> [ActivationRecord] {
-        let supersession = supersession()
-        let provisioned = RequestStatus.provisioned.rawValue, sent = RequestStatus.sent.rawValue
-        let descriptor = FetchDescriptor<ActivationRecord>(predicate: #Predicate {
-            $0.statusRaw == provisioned || $0.statusRaw == sent
-        })
-        let earliest = activeSince.addingTimeInterval(-300)
-        return ((try? context.fetch(descriptor)) ?? [])
-            .filter {
-                ($0.action == .activate || $0.action == .extend) && $0.requestedDuration != nil && $0.sentAt >= earliest
-                    && supersession.resolve(eligibleRoleId: $0.eligibleRoleId, source: $0.source) == role.id
-            }
-            .sorted { $0.sentAt > $1.sentAt }
     }
 
     /// An active row is busy while its own request runs, or while its role is extended: keyed on the eligible role,
@@ -119,17 +101,16 @@ extension RoleStore {
     /// are retried leave no record: History shows one extension, plus the last refusal if every attempt failed.
     private func activateAgain(_ roleId: String, input: ActivationInput) async -> RequestStatus? {
         var status: RequestStatus?
-        let delays = [0, 3, 6, 12]
-        for (attempt, delay) in delays.enumerated() {
-            if delay > 0 { try? await sleep(.seconds(delay)) }
+        await coordinator.activateAgain { isLast in
             // Read again by id: a refresh may have removed the role during the deactivation.
             guard let role = eligibleRole(id: roleId) else {
                 rowErrors[roleId] = String(localized: "This role is no longer eligible.")
-                return nil
+                status = nil
+                return false
             }
             status = await activate(role, input: input, fromPanel: false, action: .extend, refreshAfter: false,
-                                    discardIfAlreadyActive: attempt < delays.count - 1)
-            if status != nil || lastActivationError[roleId]?.alreadyActive != true { break }
+                                    discardIfAlreadyActive: !isLast)
+            return status == nil && lastActivationError[roleId]?.alreadyActive == true
         }
         return status
     }
@@ -249,20 +230,10 @@ extension RoleStore {
         return FavoriteOutcome(text: text, results: results)
     }
 
-    /// The request of this role still waiting for its outcome, if any (`ActivationRecord.isWaiting`), including one
-    /// sent for the same eligibility through an Azure CLI account the role's account has since superseded.
-    /// Only undecided records are fetched (the sheet asks on every clock tick). `now`: the store clock in views, so a
-    /// sent request stops blocking once its 15-minute window is over.
+    /// The request of this role still waiting for its outcome, if any (`HistoryService`). `now`: the store clock in
+    /// views, so a sent request stops blocking once its 15-minute window is over.
     func waitingRequest(for role: EligibleRole, at now: Date = .now) -> ActivationRecord? {
-        let supersession = supersession()
-        let pending = RequestStatus.pendingApproval.rawValue, sent = RequestStatus.sent.rawValue
-        let descriptor = FetchDescriptor<ActivationRecord>(predicate: #Predicate {
-            $0.statusRaw == pending || $0.statusRaw == sent
-        })
-        let records = (try? context.fetch(descriptor)) ?? []
-        return records.first {
-            $0.isWaiting(at: now) && supersession.resolve(eligibleRoleId: $0.eligibleRoleId, source: $0.source) == role.id
-        }
+        history.waitingRequest(for: role.id, at: now, supersession: supersession())
     }
 
     func favorite(named name: String) -> Favorite? {
@@ -369,20 +340,7 @@ extension RoleStore {
 
     /// Deletes history older than the retention setting (pending requests are kept).
     func purgeHistory() {
-        let records = (try? context.fetch(FetchDescriptor<ActivationRecord>())) ?? []
-        Retention.markAbandoned(records)
-        let expired = Retention.expired(records, days: accounts.settings.historyRetentionDays)
-        for record in expired {
-            context.delete(record)
-        }
-        // A justification is kept only while a record still holds it (TRD: deleted with history).
-        let removed = Set(expired.map(\.id))
-        let kept = records.filter { !removed.contains($0.id) }
-        for role in (try? context.fetch(FetchDescriptor<EligibleRole>())) ?? [] where role.lastJustification != nil {
-            if !kept.contains(where: { $0.eligibleRoleId == role.id && $0.justification == role.lastJustification }) {
-                role.lastJustification = nil
-            }
-        }
+        history.purge(olderThan: accounts.settings.historyRetentionDays)
         pruneDurations()
     }
 }

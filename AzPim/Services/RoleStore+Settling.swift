@@ -5,17 +5,10 @@ import SwiftData
 // What a request became once the refresh that followed it was read: the answer to the request alone can be out of date.
 
 extension RoleStore {
-    /// The last request of these kinds sent for a role since `date`.
-    func lastRequest(of roleId: String, _ actions: Set<ActivationAction>, since date: Date) -> ActivationRecord? {
-        let descriptor = FetchDescriptor<ActivationRecord>(predicate: #Predicate { $0.eligibleRoleId == roleId && $0.sentAt >= date },
-                                                           sortBy: [SortDescriptor(\.sentAt, order: .reverse)])
-        return ((try? context.fetch(descriptor)) ?? []).first { actions.contains($0.action) }
-    }
-
     /// The status of an activation sent since `date`, after a refresh. Listed as active: provisioned, even when its
     /// answer was lost. Refused since: nil, with the reason on the row. Otherwise what Azure answered.
     func settledStatus(_ status: RequestStatus?, of roleId: String, since date: Date) -> RequestStatus? {
-        let record = lastRequest(of: roleId, [.activate, .extend], since: date)
+        let record = history.lastRequest(of: roleId, [.activate, .extend], since: date)
         // A minute of clock skew: the activation that was there before is at least 5 minutes old.
         if activeActivations().contains(where: {
             $0.eligibleRole?.id == roleId && $0.startAt > date.addingTimeInterval(-60)
@@ -30,7 +23,7 @@ extension RoleStore {
             return .provisioned
         }
         guard let status, let record else { return status }
-        return Self.isRefusal(record.status) ? nil : record.status
+        return record.status.isRefusal ? nil : record.status
     }
 
     /// The results of a group run, as the refresh that followed it left them.
@@ -40,28 +33,6 @@ extension RoleStore {
             results[item.index] = .init(roleName: results[item.index].roleName, status: status, error: rowErrors[item.roleId])
         }
     }
-
-    /// Sends an activation. When its answer is lost, Azure's list says whether it was applied, for 14 s; else the error.
-    func send(_ input: ActivationInput, for remote: RemoteEligibility, principalId: String,
-              source: any PIMSource) async throws -> RequestOutcome {
-        let start = Date.now
-        do {
-            return try await source.activate(remote, principalId: principalId, input: input)
-        } catch where Self.mayHaveBeenApplied(error) {
-            // On a bad network each read can take a while too: no new one after 45 s.
-            let lost = ContinuousClock.now
-            for delay in [0, 2, 4, 8] where ContinuousClock.now - lost < .seconds(45) {
-                if delay > 0 { try? await sleep(.seconds(delay)) }
-                let rows = await listedActivations(of: remote, source: source) ?? []
-                if rows.contains(where: { $0.startAt > start.addingTimeInterval(-60) }) {
-                    return RequestOutcome(requestId: nil, status: .provisioned)
-                }
-            }
-            throw error
-        }
-    }
-
-    nonisolated static func isRefusal(_ status: RequestStatus) -> Bool { [.failed, .denied, .canceled].contains(status) }
 
     /// A request accepted, then refused: said on the role's row, since no approver's decision is announced.
     func showRefusal(_ record: ActivationRecord) {
@@ -96,7 +67,7 @@ extension RoleStore {
                                  : rowErrors[target.rowId] ?? String(localized: "failed")))
         }
         if sent { await refresh() }
-        for item in unconfirmed where lastRequest(of: item.roleId, [.deactivate], since: start)?.status == .provisioned {
+        for item in unconfirmed where history.lastRequest(of: item.roleId, [.deactivate], since: start)?.status == .provisioned {
             results[item.index] = .init(name: results[item.index].name)
         }
         return results
