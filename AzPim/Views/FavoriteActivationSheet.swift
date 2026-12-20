@@ -120,13 +120,13 @@ struct FavoriteActivationSheet: View {
     private func roleLine(_ role: EligibleRole, tenant: Bool) -> String {
         let line = "\(role.displayRoleName) — \(role.displayScopeName)"
         guard tenant, let account = role.account else { return line }
-        return "\(line) · \(account.tenantName ?? account.tenantId)"
+        return "\(line) · \(account.organizationLabel())"
     }
 
     /// The tenant's display name, from one of its roles' accounts.
     private func tenantName(_ tenant: String) -> String {
         let account = roles.compactMap(\.account).first { TicketRecall.tenantKey($0.tenantId) == tenant }
-        return account.map { $0.tenantName ?? $0.tenantId } ?? tenant
+        return account?.organizationLabel() ?? tenant
     }
 
     private func send() async {

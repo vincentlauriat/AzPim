@@ -111,30 +111,59 @@ struct RefreshExtrasTests {
         #expect(entries.allSatisfy { $0.first <= $0.total })
     }
 
-    /// A Microsoft sign-in gives no organization name: read once per launch. The Azure CLI gives it.
-    @Test func theOrganizationNameIsReadOnce() async throws {
+    /// Time spent waiting for the network, or policies that could not be read, would look like a slower AzPim.
+    @Test func slowedRefreshesAreLeftOut() async throws {
+        let harness = try Harness()
+        let (account, sources) = harness.addAccount(.msal, sources: [.azureResource, .entraRole])
+        await sources[0].set(eligible: [Fixture.eligibility("e1")])
+        await sources[0].set(policy: .failure(URLError(.timedOut)))
+        await harness.refresh()
+        await sources[0].set(policy: .success(RolePolicy()))
+        await sources[1].fail(with: URLError(.timedOut))
+        await harness.refresh()
+        #expect(harness.store.loadTimes.load().entries.isEmpty)
+        // Refused for good: the rest of the refresh still counts.
+        await sources[1].fail(with: PIMError.http(status: 403, code: nil, message: ""))
+        await harness.refresh()
+        #expect(harness.store.loadTimes.load().entries.count == 1)
+
+        harness.context.delete(account)
+        try harness.context.save()
+        harness.store.pruneDurations()
+        #expect(harness.store.loadTimes.load().entries.isEmpty)
+    }
+
+    private func refreshWithNames(_ harness: Harness) async {
+        await harness.refresh()
+        await harness.store.tenantNames?.value
+    }
+
+    /// A Microsoft sign-in gives no organization name: read once per launch, again only while the network is at fault.
+    @Test(arguments: [URLError(.timedOut) as any Error, CancellationError(), PIMError.throttled(retryAfter: nil),
+                      PIMError.http(status: 503, code: nil, message: "")])
+    func theOrganizationNameIsReadOnce(failure: any Error) async throws {
         let harness = try Harness()
         let (microsoft, sources) = harness.addAccount(.msal, objectId: "a")
         let (cli, cliSources) = harness.addAccount(.azureCLI, objectId: "b", sortOrder: 1)
         cli.upn = "other@test"
-        await sources[0].set(tenantName: .failure(CancellationError()))
-        await harness.refresh()
+        await sources[0].set(tenantName: .failure(failure))
+        await refreshWithNames(harness)
         #expect(microsoft.tenantName == nil)
         await sources[0].set(tenantName: .success("Contoso"))
-        await harness.refresh()
-        await harness.refresh()
+        await refreshWithNames(harness)
+        await refreshWithNames(harness)
         #expect(microsoft.tenantName == "Contoso")
-        #expect(await sources[0].tenantNameReads == 2)   // the stopped one, then the answer
+        #expect(await sources[0].tenantNameReads == 2)
         #expect(await cliSources[0].tenantNameReads == 0)
     }
 
-    @Test func anUnreadableNameKeepsTheKnownOne() async throws {
+    @Test func aRefusedNameKeepsTheKnownOne() async throws {
         let harness = try Harness()
         let (account, sources) = harness.addAccount(.msal)
         account.tenantName = "Contoso"
         await sources[0].set(tenantName: .failure(PIMError.http(status: 403, code: nil, message: "")))
-        await harness.refresh()
-        await harness.refresh()
+        await refreshWithNames(harness)
+        await refreshWithNames(harness)
         #expect(account.tenantName == "Contoso")
         #expect(await sources[0].tenantNameReads == 1)
         #expect(harness.store.refreshErrors[account.id]?.isEmpty == true)

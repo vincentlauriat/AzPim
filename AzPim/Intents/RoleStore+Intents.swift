@@ -216,7 +216,7 @@ extension RoleStore {
     }
 
     static func accountLine(_ account: Account?) -> String {
-        account.map { String(localized: "\($0.upn) (tenant \($0.tenantName ?? $0.tenantId))") }
+        account.map { String(localized: "\($0.upn) (tenant \($0.organizationLabel()))") }
             ?? String(localized: "unknown account")
     }
 

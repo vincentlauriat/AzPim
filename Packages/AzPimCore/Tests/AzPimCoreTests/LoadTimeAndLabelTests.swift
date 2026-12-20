@@ -26,8 +26,22 @@ struct LoadTimeLogTests {
 }
 
 struct AccountLabelTests {
-    private func account(_ upn: String, _ tenantName: String?) -> Account {
-        Account(mode: .msal, upn: upn, objectId: upn, tenantId: "t", tenantName: tenantName)
+    private func account(_ upn: String, _ tenantName: String?, tenantId: String = "t") -> Account {
+        Account(mode: .msal, upn: upn, objectId: upn, tenantId: tenantId, tenantName: tenantName)
+    }
+
+    /// A ticket typed for one organization must not go to its namesake.
+    @Test func organizationsOfTheSameNameAreToldApart() {
+        let first = account("a@x", "Default Directory", tenantId: "11111111-aaaa")
+        let same = account("b@x", "Default Directory", tenantId: "11111111-AAAA")
+        let other = account("a@x", "Default Directory", tenantId: "22222222-bbbb"), unnamed = account("c@x", nil, tenantId: "33333333")
+        #expect(first.organizationLabel(among: [first, same, unnamed]) == "Default Directory")
+        #expect(unnamed.organizationLabel(among: [first, unnamed]) == "33333333")
+        #expect([first, other].map { $0.organizationLabel(among: [first, other]) }
+                == ["Default Directory (11111111)", "Default Directory (22222222)"])
+        // The same person in both: the sign-in name would not tell them apart.
+        #expect([first, other].map { $0.shortLabel(among: [first, other]) }
+                == ["Default Directory (11111111)", "Default Directory (22222222)"])
     }
 
     @Test func theOrganizationNamesAnAccountUnlessAnotherHasTheSame() {

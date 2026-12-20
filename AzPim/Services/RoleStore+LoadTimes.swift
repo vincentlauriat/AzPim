@@ -28,27 +28,55 @@ struct LoadTimeMemory {
 
 extension RoleStore {
     /// Keeps the duration of a finished background refresh. Not one the user asked for, which may include the time spent
-    /// in a sign-in window, nor one that reached nothing.
+    /// in a sign-in window, nor one the network or the service slowed down: its waits say nothing about AzPim.
     func recordLoadTime(_ timing: RefreshTiming, policies: Int) {
-        guard let first = timing.first, let total = timing.total, !isOffline else { return }
+        guard let first = timing.first, let total = timing.total, !policyReadsFailed,
+              !refreshErrors.values.contains(where: { $0.values.contains(where: Self.isPassing) }) else { return }
         let accounts = storedAccounts(), supersession = supersession(accounts)
+        guard !accounts.isEmpty else { return }   // all removed meanwhile
         let roles = accounts.filter { !supersession.isRetired($0.id) }.map(\.eligibleRoles.count).reduce(0, +)
         var log = loadTimes.load()
         log.add(LoadTime(date: .now, first: first / .seconds(1), total: total / .seconds(1), roles: roles, policies: policies))
         loadTimes.save(log)
     }
 
-    /// The organization's name, which a Microsoft sign-in does not give: read once per launch, kept when it cannot be.
-    func refreshTenantName(of account: Account, service: PIMService) async {
+    /// The network or the service for now, not an answer about the account.
+    private static func isPassing(_ kind: ErrorKind) -> Bool {
+        switch kind {
+        case .offline, .timedOut, .throttled: true
+        default: false
+        }
+    }
+
+    /// The organizations' names, which a Microsoft sign-in does not give: read once per launch, after a refresh that went
+    /// well, without holding it nor ever opening a sign-in window.
+    func readTenantNames() {
+        guard tenantNames == nil, !policyReadsFailed else { return }
+        let accounts = storedAccounts().filter {
+            $0.mode == .msal && !tenantNamesRead.contains($0.id) && loadedSources[$0.id]?.contains(.azureResource) == true
+                && refreshErrors[$0.id]?.isEmpty != false
+        }
+        guard !accounts.isEmpty else { return }
+        tenantNames = Task {
+            await TokenInteraction.$isBackground.withValue(true) {
+                for account in accounts where Self.isStored(account) { await readTenantName(of: account) }
+            }
+            tenantNames = nil
+        }
+    }
+
+    private func readTenantName(of account: Account) async {
         let id = account.id, tenantId = account.tenantId
-        guard account.mode == .msal, let source = service.source(for: .azureResource),
-              refreshErrors[id]?[.azureResource] == nil, tenantNamesRead.insert(id).inserted else { return }
+        guard let source = try? PIMService(sources: sources(for: account)).source(for: .azureResource) else { return }
         do {
-            guard let name = try await source.tenantName(of: tenantId), Self.isStored(account) else { return }
-            if account.tenantName != name { account.tenantName = name }
+            let name = try await source.tenantName(of: tenantId)
+            tenantNamesRead.insert(id)
+            guard let name, Self.isStored(account), account.tenantName != name else { return }
+            account.tenantName = name
+            persist()
         } catch {
-            // Stopped, not answered: the next refresh asks again.
-            if Self.isCancellation(error) { tenantNamesRead.remove(id) }
+            // The next refresh asks again, unless Azure said no.
+            if case PIMError.http(let status, _, _) = error, status < 500, status != 429 { tenantNamesRead.insert(id) }
         }
     }
 }

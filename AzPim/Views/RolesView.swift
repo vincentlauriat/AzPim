@@ -67,7 +67,8 @@ struct RolesView: View {
     }
 
     private var split: some View {
-        HSplitView {
+        let accounts = activeAccounts   // once, not for each cell
+        return HSplitView {
             Table(rows, selection: $selection) {
                 // The role name gets the room; a long scope is cut in the middle instead.
                 TableColumn("Role") { row in
@@ -79,7 +80,7 @@ struct RolesView: View {
                 TableColumn("State") { row in StateBadge(row: row, now: store.now) }
                     .width(min: 120, ideal: 150)
                 // Always present: conditional table columns need macOS 14.4.
-                TableColumn("Account") { row in Text(row.account?.shortLabel(among: activeAccounts) ?? "") }
+                TableColumn("Account") { row in Text(row.account?.shortLabel(among: accounts) ?? "") }
                     .width(min: 56, ideal: 80)
             }
             .contextMenu(forSelectionType: RoleRow.ID.self) { ids in

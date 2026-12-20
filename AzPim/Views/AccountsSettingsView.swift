@@ -120,7 +120,7 @@ private struct AccountRow: View {
                 .background(Circle().fill(.quaternary))
             VStack(alignment: .leading, spacing: 2) {
                 Text(account.upn).foregroundStyle(replaced ? .secondary : .primary)
-                Text(account.tenantName ?? account.tenantId).font(.caption).foregroundStyle(.secondary)
+                Text(account.organizationLabel()).font(.caption).foregroundStyle(.secondary)
                 if !replaced, let sync = store.syncText(account) {
                     Text(sync).font(.caption)
                         .foregroundStyle(store.staleSince(account) == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Theme.warning))

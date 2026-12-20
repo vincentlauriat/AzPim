@@ -15,7 +15,7 @@ struct PaletteRow: Identifiable {
         let eligible = model.eligible.map { role in
             let entry = PaletteEntry(id: role.id, kind: .eligible, name: role.displayRoleName, scope: role.displayScopeName,
                                      types: types(role.source) + [role.roleName, role.scopeName],
-                                     tenant: role.account?.tenantName ?? "",
+                                     tenant: model.hasSeveralAccounts ? role.account?.tenantName ?? "" : "",
                                      account: model.hasSeveralAccounts ? role.account?.upn ?? "" : "")
             return PaletteRow(entry: entry, role: role, assignment: nil)
         }
@@ -23,7 +23,7 @@ struct PaletteRow: Identifiable {
             let item = row.assignment
             let entry = PaletteEntry(id: item.id, kind: .active, name: item.displayRoleName, scope: item.displayScopeName,
                                      types: types(item.source) + [item.roleName, item.scopeName],
-                                     tenant: item.account?.tenantName ?? "",
+                                     tenant: model.hasSeveralAccounts ? item.account?.tenantName ?? "" : "",
                                      account: model.hasSeveralAccounts ? item.account?.upn ?? "" : "")
             return PaletteRow(entry: entry, role: item.eligibleRole, assignment: item)
         }

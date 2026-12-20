@@ -145,7 +145,7 @@ struct MobileSettingsView: View {
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
         return VStack(alignment: .leading, spacing: 6) {
             Text(account.upn).font(.body.weight(.medium)).lineLimit(large ? nil : 1).truncationMode(.middle)
-            Text(account.tenantName ?? account.tenantId).font(.footnote).foregroundStyle(.secondary)
+            Text(account.organizationLabel()).font(.footnote).foregroundStyle(.secondary)
             if let sync = store.syncText(account) {
                 Text(sync).font(.footnote)
                     .foregroundStyle(store.staleSince(account) == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Theme.warning))
