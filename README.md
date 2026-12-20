@@ -212,7 +212,7 @@ ticket and maximum duration.
 
 # Technical description
 
-Everything below is read from the code of this repository (1.2, build 11). Paths are relative to the repository root.
+Everything below is read from the code of this repository (1.2.1, build 12). Paths are relative to the repository root.
 Type and function names are the ones in the sources. Where the design documents ([TRD.md](TRD.md),
 [BackendSchema.md](BackendSchema.md)) say otherwise, the code wins, and this section follows the code.
 
@@ -995,7 +995,7 @@ framework: History is the local audit trail.
 - **`Info.plist`.** It is also generated, from the `info.properties` block of `project.yml`: bundle id
   `fr.vincentlauriat.azpim`, versions, `LSUIElement`, `AzPimClientID`, Sparkle keys, URL schemes. Add plist keys
   there; editing `AzPim/Info.plist` by hand is lost at the next `xcodegen generate`.
-- **Versions.** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` live in `project.yml` (1.2, build 11).
+- **Versions.** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` live in `project.yml` (1.2.1, build 12).
 - **Schemes and targets.** The `AzPim` scheme builds the app, tests `AzPimTests` in Debug and archives in Release.
 
 **Tests:**
