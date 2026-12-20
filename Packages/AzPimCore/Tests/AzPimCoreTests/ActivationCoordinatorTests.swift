@@ -38,6 +38,12 @@ private actor ScriptedSource: PIMSource {
     func cancel(request id: String) async throws {}
 }
 
+@MainActor
+private final class Log {
+    var events: [String] = []
+    func add(_ event: String) { events.append(event) }
+}
+
 private final class Waits: @unchecked Sendable { var all: [Duration] = [] }
 
 @MainActor
@@ -140,6 +146,32 @@ struct ActivationCoordinatorTests {
         let stillThere = ScriptedSource(.failure(URLError(.networkConnectionLost)), lists: [[active(since: .distantPast)]])
         #expect(try await deactivate(stillThere) == .sent)
         #expect(await stillThere.writes == 1)
+    }
+
+    /// The app may quit during the checks: the caller has the request id before the first wait. A lost answer has none.
+    @Test func theAnswerIsHandedOverBeforeTheChecks() async throws {
+        let log = Log()
+        let coordinator = ActivationCoordinator(sleep: { _ in await log.add("wait") })
+        _ = try await coordinator.deactivate(role, principalId: "p", source: ScriptedSource(outcome(.sent))) { answer in
+            log.events.append(answer.requestId ?? "none")
+        }
+        #expect(log.events == ["r", "wait"])
+
+        log.events = []
+        let lost = ScriptedSource(.failure(PIMError.decoding("x")), lists: [[active(since: .distantPast)], []])
+        let status = try await coordinator.deactivate(role, principalId: "p", source: lost) { _ in log.events.append("answer") }
+        #expect(status == .provisioned)
+        #expect(log.events == ["wait"])
+    }
+
+    /// Nothing is asked any more once the time for the checks is over.
+    @Test func theChecksStopAfterTheirLimit() async throws {
+        let coordinator = ActivationCoordinator(checksLimit: .zero, sleep: { [waits] in waits.all.append($0) })
+        let source = ScriptedSource(outcome(.sent))
+        #expect(try await coordinator.deactivate(role, principalId: "p", source: source) { _ in } == .sent)
+        let lost = ScriptedSource(.failure(PIMError.decoding("x")), lists: [[active(since: .now)]])
+        await #expect(throws: PIMError.self) { try await coordinator.activate(input, for: role, principalId: "p", source: lost) }
+        #expect(waits.all.isEmpty)
     }
 
     @Test func aRefusedDeactivationThrows() async {

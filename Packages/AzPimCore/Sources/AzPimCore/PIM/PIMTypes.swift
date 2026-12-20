@@ -207,10 +207,13 @@ public protocol PIMSource: Sendable {
     /// Microsoft's description of a role (a PIM group's own description: `scope` is the group id). Nil: this source
     /// cannot tell.
     func roleDescription(roleDefinitionId: String, scope: String) async throws -> RoleDescriptionInfo?
+    /// Name of the organization behind a tenant id. Nil: unknown, or this source cannot tell.
+    func tenantName(of tenantId: String) async throws -> String?
 }
 
 public extension PIMSource {
     func roleDescription(roleDefinitionId: String, scope: String) async throws -> RoleDescriptionInfo? { nil }
+    func tenantName(of tenantId: String) async throws -> String? { nil }
 }
 
 enum PIMDates {

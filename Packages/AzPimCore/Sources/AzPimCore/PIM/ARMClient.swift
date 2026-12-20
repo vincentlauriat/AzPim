@@ -100,6 +100,13 @@ public struct ARMClient: PIMSource {
 
     static let roleDefinitionsAPIVersion = "2022-04-01"
 
+    /// From the tenants the user belongs to (`GET /tenants`), with the Azure token AzPim already has.
+    public func tenantName(of tenantId: String) async throws -> String? {
+        let tenants = try await client.list(Self.url("/tenants", apiVersion: "2022-12-01"))
+        let name = tenants.first { ($0["tenantId"] as? String)?.lowercased() == tenantId.lowercased() }?["displayName"] as? String
+        return name?.trimmingCharacters(in: .whitespaces).isEmpty == false ? name : nil
+    }
+
     private func send(_ eligibility: RemoteEligibility, _ properties: [String: Any],
                       action: ActivationAction) async throws -> RequestOutcome {
         let name = UUID().uuidString.lowercased()

@@ -24,6 +24,8 @@ public enum PreferenceKeys {
     public static let quickActivateShortcut = "shortcut.quickActivate"
     /// Settings › Sync favorites with iCloud (unset = on). Not copied from AzurePim, which had no sync.
     public static let favoritesSync = "sync.favorites"
+    /// Durations of the last refreshes (`LoadTimeLog`, JSON). Not copied from AzurePim either.
+    public static let loadTimes = "diagnostics.loadTimes"
 
     public static let all: [String] = [allowLinkActivation, panelShowActive, panelShowPermanent,
                                        panelShowFavorites, panelShowEligible, panelShowPermanentGroup,

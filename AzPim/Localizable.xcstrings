@@ -5138,6 +5138,26 @@
         }
       }
     },
+    "Usual duration of a refresh" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée habituelle d’une actualisation"
+          }
+        }
+      }
+    },
+    "Usual duration when policies are read" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée habituelle avec lecture des stratégies"
+          }
+        }
+      }
+    },
     "Version" : {
       "localizations" : {
         "fr" : {

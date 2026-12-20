@@ -22,13 +22,16 @@ extension RoleStore {
             switch result {
             case .success(let policy):
                 policyCache.succeeded(read.roleId)
+                policiesRead += 1
                 // By id: the account, or the role, may be removed while the policies are read.
                 eligibleRole(id: read.roleId)?.policy = policy
                 return true
             case .failure(let error) where Self.isCancellation(error):
+                policyReadsFailed = true
                 return false   // nothing learnt about the policy: read at the next refresh
             case .failure(let error):
                 policyCache.failed(read.roleId, error: error)
+                policyReadsFailed = true
                 if case PIMError.throttled = error { return false }
                 return true
             }

@@ -134,7 +134,7 @@ struct EligibleRolesCard: View {
         let roles = model.eligible.filter { $0.account.map { ids.contains($0.id) } == true }
         if showHeader && !(searching && roles.isEmpty) {
             HStack {
-                SectionLabel(text: tenantAccounts.first.map { $0.tenantName ?? $0.tenantId } ?? tenant)
+                SectionLabel(text: tenantAccounts.first?.organizationLabel(among: accounts) ?? tenant)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
             }

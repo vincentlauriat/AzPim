@@ -33,11 +33,13 @@ enum RoleRows {
     /// The rows matching the filters (nil: any source, any account; empty search: every row).
     static func filter(_ rows: [RoleRow], source: RoleSource?, accountId: UUID?, state: RoleStateFilter,
                        search: String) -> [RoleRow] {
-        rows.filter { row in
+        // The account is searched only when it tells rows apart: « con » would match every role of Contoso.
+        let severalAccounts = Set(rows.compactMap { $0.account?.id }).count > 1
+        return rows.filter { row in
             (source == nil || row.source == source)
                 && (accountId == nil || row.account?.id == accountId)
                 && state.matches(row)
-                && (search.isEmpty || row.searchText.localizedCaseInsensitiveContains(search))
+                && (search.isEmpty || row.searchText(withAccount: severalAccounts).localizedCaseInsensitiveContains(search))
         }
     }
 }
@@ -74,8 +76,9 @@ struct RoleRow: Identifiable {
     var displayRoleName: String { DisplayName.role(roleName, source: source) }
     var displayScopeName: String { DisplayName.scope(scopeName, source: source) }
     /// Raw and displayed names, so « Owner » and « Propriétaire » both match.
-    var searchText: String {
-        [roleName, scopeName, displayRoleName, displayScopeName, account?.upn ?? "", account?.tenantName ?? ""].joined(separator: " ")
+    func searchText(withAccount: Bool) -> String {
+        ([roleName, scopeName, displayRoleName, displayScopeName] + (withAccount ? [account?.upn ?? "", account?.tenantName ?? ""] : []))
+            .joined(separator: " ")
     }
 }
 

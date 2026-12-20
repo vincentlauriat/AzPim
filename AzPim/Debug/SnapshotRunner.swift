@@ -37,8 +37,14 @@ enum SnapshotRunner {
         store.durationMemory = .inMemory()   // never the user's preferences
         store.ticketMemory = .inMemory()
         store.extendJournal = .inMemory()
+        store.loadTimes = .inMemory()
         store.descriptions = RoleDescriptions(url: nil)   // never the user's description cache
         store.snapshotRefreshed(at: frozenRefresh)   // "Updated 09:41" in every render
+        var loads = LoadTimeLog()
+        for (total, policies) in [(5.4, 12), (1.2, 0)] {
+            loads.add(LoadTime(date: frozenRefresh, first: 0.8, total: total, roles: 12, policies: policies))
+        }
+        store.loadTimes.save(loads)
         return Env(container: demo, accounts: accounts, store: store)
     }
 
@@ -64,6 +70,7 @@ enum SnapshotRunner {
         store.durationMemory = .inMemory()   // never the user's preferences
         store.ticketMemory = .inMemory()
         store.extendJournal = .inMemory()
+        store.loadTimes = .inMemory()
         store.descriptions = RoleDescriptions(url: nil)   // never the user's description cache
         return Env(container: memory, accounts: accounts, store: store)
     }

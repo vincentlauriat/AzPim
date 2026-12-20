@@ -46,7 +46,7 @@ extension RoleStore {
         let single = needs.ticketTenants.count == 1
         for tenant in needs.ticketTenants {
             let role = roles.map(\.role).first { $0.requiresTicket && TicketRecall.tenantKey($0.account?.tenantId ?? "") == tenant }
-            let name = role?.account.map { $0.tenantName ?? $0.tenantId } ?? tenant
+            let name = role?.account?.organizationLabel() ?? tenant
             var system = single ? Self.trimmed(request.ticketSystem) : ""
             if system.isEmpty { system = role.map(ticketSystem(for:)) ?? "" }
             if system.isEmpty { system = try await Self.answer(ask, .ticketSystem(tenant: name), else: .ticketSystemRequired) }

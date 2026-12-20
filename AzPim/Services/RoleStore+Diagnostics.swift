@@ -5,24 +5,25 @@ import os
 /// How long a refresh took, the time spent in a sign-in window included. Durations only, never who or what.
 struct RefreshTiming: Equatable {
     private static let log = Logger(subsystem: "fr.vincentlauriat.azpim", category: "Refresh")
-    private let start = ContinuousClock.now
+    /// Stops while the device sleeps.
+    private let start = SuspendingClock.now
     /// Until the first account was loaded (its roles show before its policies are read).
     private(set) var first: Duration?
     private(set) var total: Duration?
 
-    mutating func accountLoaded() { if first == nil { first = ContinuousClock.now - start } }
+    mutating func accountLoaded() { if first == nil { first = SuspendingClock.now - start } }
 
     mutating func finished() {
-        let total = ContinuousClock.now - start
+        let total = SuspendingClock.now - start
         self.total = total
         Self.log.info("Refresh: \(total.description, privacy: .public)")
     }
 
     /// « 2.3 sec », nil while running.
-    var totalText: String? {
-        total.map {
-            $0.formatted(.units(allowed: [.seconds], width: .abbreviated, fractionalPart: .show(length: 1)).locale(AppLanguage.locale))
-        }
+    var totalText: String? { total.map(Self.text) }
+
+    static func text(_ duration: Duration) -> String {
+        duration.formatted(.units(allowed: [.seconds], width: .abbreviated, fractionalPart: .show(length: 1)).locale(AppLanguage.locale))
     }
 }
 
@@ -132,6 +133,13 @@ extension RoleStore {
             lines += RoleSource.allCases.map { "  \($0.rawValue): \(state(of: $0, for: account).code)" }
         }
         if let total = timing?.total { lines.append("Last refresh: \(total)") }
+        let log = loadTimes.load()
+        if let last = log.entries.last {
+            let seconds = { (value: Double?) in value.map { String(format: "%.1f s", $0) } ?? "none" }
+            lines.append("Background refreshes kept: \(log.entries.count), \(last.roles) roles; median: "
+                         + "first roles \(seconds(log.usualFirst)), end \(seconds(log.usualTotal(readingPolicies: false))), "
+                         + "end when policies are read \(seconds(log.usualTotal(readingPolicies: true)))")
+        }
         if let sync = favoriteSync {
             lines.append("iCloud: \(sync.status), account \(sync.hasCloudAccount ? "signed in" : "unknown"), "
                          + "read \(sync.lastPull.map(iso.string) ?? "never"), written \(sync.lastPush.map(iso.string) ?? "never"), "

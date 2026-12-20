@@ -39,6 +39,12 @@ final class RoleStore {
     /// How long the last refresh took (`RoleStore+Diagnostics`).
     var timing: RefreshTiming?
     @ObservationIgnored private var currentTiming = RefreshTiming()
+    /// Policies read in this pass, and whether a read failed.
+    @ObservationIgnored var policiesRead = 0
+    @ObservationIgnored var policyReadsFailed = false
+    @ObservationIgnored var loadTimes = LoadTimeMemory.defaults(.standard)
+    @ObservationIgnored var tenantNamesRead: Set<UUID> = []   // in this launch
+    @ObservationIgnored var tenantNames: Task<Void, Never>?
     /// Requests waiting for an approver, per account (History Window), and the last error fetching them.
     var pending: [UUID: [RemoteRequest]] = [:]
     var pendingErrors: [UUID: String] = [:]
@@ -159,12 +165,15 @@ final class RoleStore {
         let all = storedAccounts()
         forgetRemovedAccounts(keeping: Set(all.map(\.id)))
         currentTiming = RefreshTiming()
+        policiesRead = 0
+        policyReadsFailed = false
         let identities = Self.refreshOrder(all)
         await TokenInteraction.$isBackground.withValue(background) {
             await BoundedTasks.run(identities, limit: identities.count) { await self.refreshInTurn($0) } receive: { _, _ in true }
         }
         currentTiming.finished()
         timing = currentTiming
+        if background { recordLoadTime(currentTiming, policies: policiesRead) }
     }
 
     private func refreshInTurn(_ ids: [UUID]) async {
@@ -191,6 +200,7 @@ final class RoleStore {
         await notifications.reschedule(activations: activeActivations(), leadMinutes: accounts.settings.notificationLeadMinutes)
         persist()   // after reschedule: it records `notifiedAt`
         await reportInterruptedExtensions()
+        readTenantNames()
     }
 
     private func refresh(_ account: Account) async {

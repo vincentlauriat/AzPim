@@ -1,6 +1,6 @@
 # AzPim — Feuille de route macOS et iOS
 
-> **Avancement au 19 décembre 2026.** Fiabilité : PR #77, fusionnée. Performances et fonctionnalités 1.2 / 2.2 : PR #78, fusionnée. Maintenabilité : PolicyCache, RefreshCoordinator et RequestTracker extraits dans AzPimCore (PR #79, fusionnée) ; ActivationCoordinator et HistoryService restent à faire. Rien n’est publié. Les essais réels (Azure, deux tenants, iPhone) restent à faire.
+> **Avancement au 20 décembre 2026.** Tout ce qui ne demande pas d’essai réel est fait : fiabilité (PR #77), performances et fonctionnalités 1.2 / 2.2 (#78, #82), maintenabilité (#79, #81, #82). Rien n’est publié. Restent les essais réels (Azure, deux tenants, synchronisation iCloud, iPhone) et la mesure du temps d’ouverture du panneau.
 
 Audit du 19 décembre 2026 sur la révision `e15fe8f`. Les versions proposées ci-dessous restent indicatives. Le fichier local `TODOS.md` (non versionné) suit les opérations de publication et les essais manuels en cours.
 
@@ -136,6 +136,6 @@ Conserver les acquis du projet, notamment AzPimCore partagé, les clients ARM et
 | Application / RoleStore | État observable et coordination avec les vues |
 | Application / NotificationScheduler | Intégration aux notifications du système |
 
-- [ ] Couvrir chaque comportement par des tests avant son extraction, puis vérifier la parité macOS et iOS.
-- [ ] Étendre les tests d’intégration aux erreurs partielles, aux changements de compte et aux conflits iCloud.
-- [ ] Suivre les temps de chargement dans la durée et documenter les diagnostics de synchronisation.
+- [x] Couvrir chaque comportement par des tests avant son extraction, puis vérifier la parité macOS et iOS.
+- [x] Étendre les tests d’intégration aux erreurs partielles, aux changements de compte et aux conflits iCloud.
+- [x] Suivre les temps de chargement dans la durée et documenter les diagnostics de synchronisation.

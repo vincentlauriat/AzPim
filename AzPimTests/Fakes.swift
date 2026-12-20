@@ -119,6 +119,14 @@ actor FakeSource: PIMSource {
     }
 
     func cancel(request id: String) async throws {}
+
+    private var tenantNameResult: Result<String?, Error> = .success(nil)
+    private(set) var tenantNameReads = 0
+    func set(tenantName result: Result<String?, Error>) { tenantNameResult = result }
+    func tenantName(of tenantId: String) async throws -> String? {
+        tenantNameReads += 1
+        return try tenantNameResult.get()
+    }
 }
 
 // MARK: - Fixtures
@@ -312,6 +320,7 @@ final class Harness {
         store.durationMemory = .inMemory()   // never the user's preferences
         store.ticketMemory = .inMemory()
         store.extendJournal = .inMemory()
+        store.loadTimes = .inMemory()
         store.descriptions = RoleDescriptions(url: nil)   // never the user's description cache
         store.tokenProvider = { FakeTokenProvider(mode: $0.mode, objectId: $0.objectId, tenantId: $0.tenantId) }
         store.makeSources = { [unowned self] account, _, _ in self.sources[account.id] ?? [] }

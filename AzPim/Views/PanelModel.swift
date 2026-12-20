@@ -19,7 +19,7 @@ struct PanelModel {
     /// Eligible roles left out because they are already held, per account.
     let heldEligibleCount: [UUID: Int]
     let supersession: Supersession
-    /// The sign-in name is searched only when it tells accounts apart: « admin@… » would match every role.
+    /// The account is searched only when it tells accounts apart: « admin@… » would match every role.
     let hasSeveralAccounts: Bool
 
     /// `accounts`: the accounts shown (retired ones already left out); superseded rows of the others are left out too.
@@ -72,7 +72,8 @@ struct PanelModel {
     /// No row at all (after a search).
     var isEmpty: Bool { activations.isEmpty && permanents.isEmpty && eligible.isEmpty }
 
-    /// The rows matching the panel search: role name, scope or group name, role type, tenant name, account when there are several.
+    /// The rows matching the panel search: role name, scope or group name, role type, and the account
+    /// (organization, sign-in name) when there are several.
     func filtered(by query: String) -> PanelModel {
         guard !RoleSearch.isEmpty(query) else { return self }
         let matches = { (name: String, scope: String, source: RoleSource, account: Account?) in
@@ -80,7 +81,8 @@ struct PanelModel {
             RoleSearch.matches(query, fields: [name, scope, DisplayName.role(name, source: source),
                                                DisplayName.scope(scope, source: source), TypeTag.text(source),
                                                PanelRoleType.allCases.first { $0.source == source }?.title ?? "",
-                                               account?.tenantName ?? "", hasSeveralAccounts ? account?.upn ?? "" : ""])
+                                               hasSeveralAccounts ? account?.tenantName ?? "" : "",
+                                               hasSeveralAccounts ? account?.upn ?? "" : ""])
         }
         var copy = self
         copy.activations = activations.filter { row in
