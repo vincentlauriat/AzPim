@@ -201,9 +201,9 @@
     "zh": "啟用群組"
    },
    "p": {
-    "en": "Activate the roles of your morning deploy in one click, or from a link: <code>azpim://activate?favorite=…</code>",
-    "fr": "Activez les rôles de votre déploiement du matin en un clic, ou par un lien : <code>azpim://activate?favorite=…</code>",
-    "zh": "一鍵啟用早晨部署所需的角色，或透過連結：<code>azpim://activate?favorite=…</code>"
+    "en": "Activate the roles of your morning deploy in one click, or from a link: <code>azpim://activate?favorite=…</code>. On the Mac, Retry failed roles sends again only the ones that failed.",
+    "fr": "Activez les rôles de votre déploiement du matin en un clic, ou par un lien : <code>azpim://activate?favorite=…</code>. Sur Mac, « Réessayer les rôles en échec » ne renvoie que ceux qui ont échoué.",
+    "zh": "一鍵啟用早晨部署所需的角色，或透過連結：<code>azpim://activate?favorite=…</code>。在 Mac 上，「重試失敗的角色」只會重新送出失敗的角色。"
    }
   },
   {
@@ -216,6 +216,18 @@
     "en": "Every request, pending approvals (even from the portal) with Cancel, CSV export.",
     "fr": "Chaque demande, les approbations en attente (même depuis le portail) avec Annuler, export CSV.",
     "zh": "每一筆申請、待核准項目（包括從入口網站送出的）可取消，並可匯出 CSV。"
+   }
+  },
+  {
+   "h": {
+    "en": "Diagnostics",
+    "fr": "Diagnostic",
+    "zh": "診斷"
+   },
+   "p": {
+    "en": "On the Mac, Settings shows what each account can read, its last complete sync and usual load times, with a report to copy that names no account, organization or role. Accounts load side by side.",
+    "fr": "Sur Mac, les réglages montrent ce que chaque compte peut lire, sa dernière synchronisation complète et les temps de chargement habituels, avec un rapport à copier qui ne nomme ni compte, ni organisation, ni rôle. Les comptes se chargent en parallèle.",
+    "zh": "在 Mac 上，設定會顯示每個帳號可讀取的內容、上次完整同步與平常的載入時間，並可複製一份不含帳號、組織或角色名稱的報告。各帳號並行載入。"
    }
   },
   {

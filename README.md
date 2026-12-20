@@ -29,7 +29,7 @@
   <img src="docs/images/panel-fr-light.png" width="340" alt="The same panel in French, light appearance">
 </p>
 
-> **Status: Mac 1.1, iPhone 2.0.** AzPim for iPhone (iOS 17, iPhone only) is free on the
+> **Status: Mac 1.2, iPhone 2.0.** AzPim for iPhone (iOS 17, iPhone only) is free on the
 > [App Store](https://apps.apple.com/app/id6846723918); the Mac app stays a signed and notarized DMG. On the Mac: sign in with Microsoft (client ID built in, no app registration of your own) or with the Azure
 > CLI. Verified live: Entra roles, PIM groups, MFA step-up. Not verified live yet: Shortcuts run headless
 > (`shortcuts run`, Raycast), see the Shortcuts row below.
@@ -83,7 +83,7 @@ about to end in the middle of a deployment. AzPim keeps all of it one click away
 | **Activation groups in iCloud** | Activation groups (name, order, roles, durations, justifications) sync with AzPim for iPhone 2.1 or later (not on the App Store yet) through your own iCloud account; on by default, *Settings › General › Sync activation groups with iCloud*. |
 | **Shortcuts** | *Activate Role*, *Run Activation Group*, *Deactivate Activation Group*, *List Active Roles* and *Deactivate All Roles* actions for Shortcuts, Siri and Spotlight (and Raycast or Alfred through `shortcuts run`). Every request is confirmed, missing justifications and tickets are asked, and the same setting as links turns activation off (*Deactivate All Roles* and *Deactivate Activation Group* are not gated by it: it only removes access, after its own confirmation). A shortcut started by `shortcuts run` or Raycast still shows the confirmation; with no UI to show it, it fails without sending anything (to be verified live). |
 | **History** | Every request, pending approvals (including ones sent from the portal) with **Cancel**, CSV export, median time to activate. |
-| **Diagnostics** (next version) | What each account can read, the last complete sync, iCloud sync, and a report to copy that names nobody. *Retry failed roles* sends again only the roles of an activation group that failed. |
+| **Diagnostics** (Mac 1.2; iPhone: next version) | What each account can read, the last complete sync, iCloud sync, and a report to copy that names nobody. *Retry failed roles* sends again only the roles of an activation group that failed. |
 | **Roles window** | Search and filter every role, see its policy: maximum duration, justification, ticket, MFA, approval. |
 | **Several accounts and tenants** | One panel, filter per account; an activation group spanning tenants shows each role's tenant. |
 | **Three PIM sources** | Azure resource roles, Entra roles and PIM for Groups. *Sign in with Microsoft* (recommended at onboarding) brings all three; the Azure CLI covers Azure roles only. |
@@ -1229,7 +1229,7 @@ fixed by the next build.
 - [x] Step 3 — activate, deactivate and track from the menu bar
 - [x] Step 4 — extend, activation groups, history, several accounts, Roles window
 - [ ] Step 5 — quality: error states, accessibility, performance, security reviews (in progress)
-- [x] Step 6 — signed and notarized DMG, automatic updates (Sparkle): 1.1 is the current release (build 10), 1.0 was build 7; 0.9.4 was the first AzPim build
+- [x] Step 6 — signed and notarized DMG, automatic updates (Sparkle): 1.2 is the current release (build 11), 1.1 was build 10, 1.0 was build 7; 0.9.4 was the first AzPim build
 - [ ] Later — Mac App Store version
 - [x] 2.0 — AzPim for iPhone: Microsoft sign-in, adaptive layout, Live Activity, widgets, activation groups, Control Center,
   demo mode, accessibility; on the [App Store](https://apps.apple.com/app/id6846723918)

@@ -1,6 +1,6 @@
 # AzPim — Feuille de route macOS et iOS
 
-> **Avancement au 20 décembre 2026.** Tout ce qui ne demande pas d’essai réel est fait : fiabilité (PR #77), performances et fonctionnalités 1.2 / 2.2 (#78, #82), maintenabilité (#79, #81, #82). Rien n’est publié. Restent les essais réels (Azure, deux tenants, synchronisation iCloud, iPhone) et la mesure du temps d’ouverture du panneau.
+> **Avancement au 20 décembre 2026.** Tout ce qui ne demande pas d’essai réel est fait : fiabilité (PR #77), performances et fonctionnalités 1.2 / 2.2 (#78, #82), maintenabilité (#79, #81, #82). macOS 1.2 (build 11) est publiée et regroupe les versions 1.1.1 et 1.2 prévues ci-dessous, après les essais réels de Vincent. iOS 2.2 attend la mise en ligne de la 2.1. Reste la mesure du temps d’ouverture du panneau.
 
 Audit du 19 décembre 2026 sur la révision `e15fe8f`. Les versions proposées ci-dessous restent indicatives. Le fichier local `TODOS.md` (non versionné) suit les opérations de publication et les essais manuels en cours.
 
@@ -77,10 +77,10 @@ Des sauvegardes silencieuses dans [RoleStore](AzPim/Services/RoleStore.swift#L26
 ### Validation avant publication
 
 - [x] Relancer les suites du cœur et de l’application avec les nouveaux tests de régression, SwiftLint et les contrôles de publication.
-- [ ] Vérifier sur Azure la désactivation et Extend avec un rôle Reader, puis la désactivation d’un groupe. Contrôler les statuts, les tentatives et l’historique.
-- [ ] Vérifier avec deux comptes de tenants différents l’isolation des rôles, des erreurs et des résultats.
-- [ ] Tester sur Mac et iPhone une modification simultanée du même groupe, puis la convergence après désactivation et réactivation de la synchronisation iCloud.
-- [ ] Vérifier sur iPhone physique les rappels et la reprise d’une prolongation interrompue.
+- [x] (confirmé par Vincent le 20 décembre 2026, sans relevé détaillé) Vérifier sur Azure la désactivation et Extend avec un rôle Reader, puis la désactivation d’un groupe. Contrôler les statuts, les tentatives et l’historique.
+- [x] (confirmé par Vincent le 20 décembre 2026, sans relevé détaillé) Vérifier avec deux comptes de tenants différents l’isolation des rôles, des erreurs et des résultats.
+- [x] (confirmé par Vincent le 20 décembre 2026, sans relevé détaillé) Tester sur Mac et iPhone une modification simultanée du même groupe, puis la convergence après désactivation et réactivation de la synchronisation iCloud.
+- [x] (confirmé par Vincent le 20 décembre 2026, sans relevé détaillé) Vérifier sur iPhone physique les rappels et la reprise d’une prolongation interrompue.
 
 ## macOS 1.2 et iOS 2.2 — Performances et expérience utilisateur
 
