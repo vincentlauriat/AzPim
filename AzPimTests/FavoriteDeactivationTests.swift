@@ -164,6 +164,7 @@ struct FavoriteDeactivationTests {
         let text = await run.value
         #expect(await arm.deactivateCount == 1)
         #expect(text.contains(String(localized: "not sent")))
+        #expect(store.refreshErrors[account.id]?.isEmpty != false)   // the refresh at the end is not cancelled
         #expect(store.runningFavorites.isEmpty && store.inFlight.isEmpty)
     }
 

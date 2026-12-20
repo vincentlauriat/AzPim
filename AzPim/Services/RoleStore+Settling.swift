@@ -64,7 +64,8 @@ extension RoleStore {
         }
         var ended: [DeactivationRun] = []
         for run in runs { ended.append(await run.value) }
-        if ended.contains(where: { $0.sent }) { await refresh() }
+        // In its own task: in a cancelled one every read would fail and show as an error.
+        if ended.contains(where: { $0.sent }) { await Task { await refresh() }.value }
         return ended.map { run in
             guard let roleId = run.unconfirmedRoleId,
                   history.lastRequest(of: roleId, [.deactivate], since: start)?.status == .provisioned else { return run.summary }

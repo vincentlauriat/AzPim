@@ -73,6 +73,7 @@ actor FakeSource: PIMSource {
     }
 
     func eligibilities() async throws -> [RemoteEligibility] {
+        try Task.checkCancellation()   // as URLSession
         if let refreshError { throw refreshError }
         return eligibleList
     }
