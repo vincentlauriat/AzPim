@@ -706,6 +706,11 @@ engine is `FavoriteSyncEngine` in the core (`Packages/AzPimCore/Sources/AzPimCor
 - **Push.** From the activation-group editing funnel (`saveFavorites`), after each refresh's reconcile and at start: local
   activation groups newer than iCloud's copy, and local deletions (recorded even while sync is off, so they do not come back).
   An activation group with an item that has no portable key yet (written before 2.1, role not seen again) waits for it.
+- **Names.** After a refresh (never after a pull, whose roles may be older than the record), `pushRenamed` compares each
+  group's item names (key, role, scope) with its iCloud copy; a group otherwise in step whose names differ is nudged
+  (`modifiedAt` + 1 ms, so a real edit made meanwhile on the other device still wins) and pushed. A device without the
+  role (its account signed in on the other device only) shows these stored names, with a note that it cannot run them
+  here; items without stored names (written before 2.1) show « No longer eligible ».
 - **Lifecycle.** The `didChangeExternally` observer is registered before `synchronize()`, on the main queue. Pulls at
   launch, on every external change and (iPhone) on foreground. Toggle off: no observing, no pushing, local and iCloud
   data left as they are; on again: a merge. An iCloud **account change** (a different account identity, compared with
