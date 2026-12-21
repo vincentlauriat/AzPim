@@ -1,0 +1,55 @@
+name: Latest Xcode
+
+# Early warning only: the newest stable Xcode on the runner builds and tests what CI checks on the pinned Xcode 16.4.
+# Not run on pull requests and not required: a failure here says what the next toolchain will reject.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: latest-xcode-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  latest-xcode:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      # The highest Xcode_<version>.app, betas and release candidates left out.
+      - name: Select the newest stable Xcode
+        run: |
+          XCODE_APP="$(ls -d /Applications/Xcode_*.app | grep -Eiv 'beta|rc|release_candidate' \
+            | sed -E 's/.*Xcode_([0-9.]+)\.app/\1 &/' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1 | cut -d' ' -f2)"
+          test -n "$XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+          swift --version
+
+      - name: Install tools
+        run: brew install xcodegen
+
+      - name: Core tests
+        run: swift test --parallel --package-path Packages/AzPimCore
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build Mac app
+        run: |
+          xcodebuild -project AzPim.xcodeproj -scheme AzPim -configuration Debug \
+            -destination 'platform=macOS' -derivedDataPath build/DD -clonedSourcePackagesDirPath SourcePackages \
+            CODE_SIGNING_ALLOWED=NO build
+
+      - name: Build iOS app
+        run: |
+          xcodebuild -project AzPim.xcodeproj -scheme AzPimMobile -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DD-iOS-app \
+            -clonedSourcePackagesDirPath SourcePackages CODE_SIGNING_ALLOWED=NO build
