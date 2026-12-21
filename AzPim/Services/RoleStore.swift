@@ -151,8 +151,9 @@ final class RoleStore {
         if snapshotFrozen { return }
         #endif
         await refreshes.run(background: TokenInteraction.isBackground) { background in
+            let started = Date.now
             await refreshAccounts(background: background)
-            await finishPass()
+            await finishPass(started: started)
         }
     }
 
@@ -192,10 +193,11 @@ final class RoleStore {
         }
     }
 
-    private func finishPass() async {
+    /// `started`: roles fetched since then were read from Azure in this pass (a source that failed keeps older ones).
+    private func finishPass(started: Date) async {
         if !isOffline { lastOnline = .now }
         lastRefresh = .now
-        reconcileFavorites()
+        reconcileFavorites(namesReadSince: started)
         purgeHistory()
         await notifications.reschedule(activations: activeActivations(), leadMinutes: accounts.settings.notificationLeadMinutes)
         persist()   // after reschedule: it records `notifiedAt`

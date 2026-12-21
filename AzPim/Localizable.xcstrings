@@ -3674,6 +3674,16 @@
         }
       }
     },
+    "Not available on this device: sign in with its account here, or the role is no longer eligible." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponible sur cet appareil : connectez-vous ici avec son compte, ou ce rôle n’est plus éligible."
+          }
+        }
+      }
+    },
     "Not checked yet" : {
       "localizations" : {
         "fr" : {

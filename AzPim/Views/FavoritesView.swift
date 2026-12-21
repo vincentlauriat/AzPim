@@ -177,10 +177,13 @@ private struct FavoriteEditor: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(role?.displayRoleName ?? String(localized: "No longer eligible"))
+                    Text(role?.displayRoleName ?? item.unresolvedTitle.name)
                         .foregroundStyle(role == nil ? .secondary : .primary)
-                    Text(role?.displayScopeName ?? item.eligibleRoleId).font(.caption).foregroundStyle(.secondary)
+                    Text(role?.displayScopeName ?? item.unresolvedTitle.scope).font(.caption).foregroundStyle(.secondary)
                         .lineLimit(1).truncationMode(.middle)
+                    if role == nil, let note = item.unresolvedNote {
+                        Text(note).font(.caption).foregroundStyle(Theme.caption)
+                    }
                 }
                 Spacer()
                 Button {
