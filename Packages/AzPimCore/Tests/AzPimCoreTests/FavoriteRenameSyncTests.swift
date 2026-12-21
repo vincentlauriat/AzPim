@@ -34,11 +34,12 @@ struct FavoriteRenameSyncTests {
 
         func favorites() -> [Favorite] { (try? context.fetch(FetchDescriptor<Favorite>())) ?? [] }
 
-        /// As the app's refresh: Azure's names, then the groups whose names changed are nudged and pushed.
-        func refresh(roleName: String) {
-            role.roleName = roleName
+        /// As the app's refresh: Azure's names, then the groups whose names changed are nudged and pushed. `failed`: the
+        /// role's source did not answer, its cached name stays and is not trusted.
+        func refresh(roleName: String, failed: Bool = false) {
+            if !failed { role.roleName = roleName }
             FavoriteResolution.reconcile(favorites(), roles: [role])
-            sync.pushRenamed()
+            sync.pushRenamed(readFresh: failed ? [] : Set([role.roleKey].compactMap { $0 }))
         }
     }
 
@@ -114,6 +115,18 @@ struct FavoriteRenameSyncTests {
         settle(mac, phone)
         #expect(phone.favorites().first?.items.first?.roleName == "Reader v2")
         #expect(phone.favorites().first?.items.first?.duration == "PT3H")
+    }
+
+    /// The iPhone's source fails while it still holds the old name: it must not send it over the Mac's new one.
+    @Test func aCachedNameIsNeverSentBack() throws {
+        let (mac, phone) = try pair(edited: .now.addingTimeInterval(-3600))
+        mac.refresh(roleName: "Reader v2")
+        settle(mac, phone)
+        let writes = phone.cloud.writes
+        phone.refresh(roleName: "Reader v2", failed: true)
+        settle(mac, phone)
+        #expect(phone.cloud.writes == writes)
+        #expect(mac.favorites().first?.items.first?.roleName == "Reader v2")
     }
 
     @Test func nudgeAddsOneMillisecond() {
