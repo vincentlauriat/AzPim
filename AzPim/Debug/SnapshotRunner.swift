@@ -268,6 +268,7 @@ extension SnapshotRunner {
             let favorite = ((try? context.fetch(FetchDescriptor<Favorite>())) ?? []).first { $0.name == "Morning deploy" }
             render(FavoritesView(initialSelection: favorite?.id), size: NSSize(width: 900, height: 520), scheme: scheme,
                    to: directory.appending(path: "favorite-editor-\(suffix).png"), env: env)
+            renderElsewhere(favorite, env: env, scheme: scheme, to: directory.appending(path: "favorite-elsewhere-\(suffix).png"))
         }
         renderFavoriteSheets(env: env, directory: directory, defaults: defaults, roles: [ticket, fresh].compactMap { $0 })
     }

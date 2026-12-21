@@ -218,7 +218,8 @@ struct FavoriteDetailScreen: View {
     }
 }
 
-/// A role of the favorite: source square, name and scope (or « No longer eligible »), its duration, and Remove.
+/// A role of the favorite: source square, name and scope (or the names stored with it, else « No longer eligible »),
+/// its duration, and Remove.
 private struct FavoriteItemRow: View {
     @Environment(RoleStore.self) private var store
     @ScaledMetric(relativeTo: .body) private var badgeSize: CGFloat = 30
@@ -233,8 +234,11 @@ private struct FavoriteItemRow: View {
                     SourceBadge(source: role.source, size: min(badgeSize, 52))
                     RoleTitle(name: role.displayRoleName, scope: role.displayScopeName)
                 } else {
-                    RoleTitle(name: String(localized: "No longer eligible"), scope: item.eligibleRoleId)
-                        .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 4) {
+                        RoleTitle(name: item.unresolvedTitle.name, scope: item.unresolvedTitle.scope)
+                        if let note = item.unresolvedNote { Text(note).font(.caption).foregroundStyle(Theme.caption) }
+                    }
+                    .foregroundStyle(.secondary)
                 }
             }
             .accessibilityElement(children: .combine)

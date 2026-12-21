@@ -45,3 +45,20 @@ extension RemoteRequest {
     var displayRoleName: String { DisplayName.role(roleName, source: source) }
     var displayScopeName: String { DisplayName.scope(scopeName, source: source) }
 }
+
+extension FavoriteItem {
+    /// An item whose role is not on this device (its account is not signed in here, or the role is no longer eligible):
+    /// the names stored with it, synced from the device that resolved it, else « No longer eligible » and its id (an item
+    /// written before 2.1 whose role was never seen again).
+    var unresolvedTitle: (name: String, scope: String) {
+        let source = source.flatMap(RoleSource.init(rawValue:)) ?? .azureResource
+        guard let roleName else { return (String(localized: "No longer eligible"), eligibleRoleId) }
+        return (DisplayName.role(roleName, source: source), scopeName.map { DisplayName.scope($0, source: source) } ?? "")
+    }
+
+    /// Shown under an unresolved item that has stored names: they alone cannot tell which of the two it is.
+    var unresolvedNote: String? {
+        guard roleName != nil else { return nil }
+        return String(localized: "Not available on this device: sign in with its account here, or the role is no longer eligible.")
+    }
+}

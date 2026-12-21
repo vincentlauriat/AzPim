@@ -69,6 +69,9 @@ public struct FavoriteRecordItem: Codable, Equatable, Sendable {
     public var duration: String
     public var justification: String?
 
+    /// What the other device shows for an item whose role it lacks (`FavoriteSyncEngine.pushRenamed`).
+    var names: [String?] { [roleKey, roleName, scopeName] }
+
     public init(roleKey: String, roleName: String?, scopeName: String?, source: String?, duration: String,
                 justification: String?) {
         self.roleKey = roleKey

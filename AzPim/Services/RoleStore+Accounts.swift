@@ -72,15 +72,16 @@ extension RoleStore {
     }
 
     /// After each refresh and each iCloud pull: favorite items get their portable key and display fallbacks, and items found only by key
-    /// point at the local role of the account in use, so the views' id lookups find them. Not an edit (no
-    /// `modifiedAt` bump); items whose role is not on this device are kept.
-    func reconcileFavorites() {
+    /// point at the local role of the account in use, so the views' id lookups find them. Items whose role is not on
+    /// this device are kept. `syncNames` (after a refresh only: the roles were just read from Azure): groups whose names
+    /// differ from their iCloud copy are sent again (`FavoriteSyncEngine.pushRenamed`), so the other device shows them.
+    func reconcileFavorites(syncNames: Bool = false) {
         let favorites = (try? context.fetch(FetchDescriptor<Favorite>())) ?? []
         guard !favorites.isEmpty else { return }
         let roles = (try? context.fetch(FetchDescriptor<EligibleRole>())) ?? []
         FavoriteResolution.reconcile(favorites, roles: roles) { resolvedRole(id: $0.id) ?? $0 }
         // Favorites written before 2.1 now carry their roles' portable keys: they can go to iCloud (review L1).
-        favoriteSync?.push()
+        if syncNames { favoriteSync?.pushRenamed() } else { favoriteSync?.push() }
     }
 
     /// PIM sources of one account, acting only with a token of that account's own identity.

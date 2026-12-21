@@ -195,7 +195,7 @@ final class RoleStore {
     private func finishPass() async {
         if !isOffline { lastOnline = .now }
         lastRefresh = .now
-        reconcileFavorites()
+        reconcileFavorites(syncNames: true)
         purgeHistory()
         await notifications.reschedule(activations: activeActivations(), leadMinutes: accounts.settings.notificationLeadMinutes)
         persist()   // after reschedule: it records `notifiedAt`

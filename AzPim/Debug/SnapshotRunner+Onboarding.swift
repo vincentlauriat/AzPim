@@ -1,5 +1,6 @@
 #if DEBUG
 import AppKit
+import AzPimCore
 import SwiftUI
 
 extension SnapshotRunner {
@@ -17,6 +18,21 @@ extension SnapshotRunner {
                        to: directory.appending(path: "onboarding-\(name)-\(suffix).png"), env: env)
             }
         }
+    }
+
+    /// The group editor with a role this device does not have (its account is signed in on the other device only):
+    /// the names that came with it, and why it cannot run here. The item is taken out again after the render.
+    static func renderElsewhere(_ favorite: Favorite?, env: Env, scheme: ColorScheme, to url: URL) {
+        guard let favorite else { return }
+        let saved = favorite.items
+        var item = FavoriteItem(eligibleRoleId: "other-device|sched-9", duration: "PT1H")
+        item.roleKey = "tenant-b|object-1|entrarole|rd-secreader|/"
+        item.roleName = "Security Reader"
+        item.scopeName = "Directory"
+        item.source = RoleSource.entraRole.rawValue
+        favorite.items = saved + [item]
+        render(FavoritesView(initialSelection: favorite.id), size: NSSize(width: 900, height: 620), scheme: scheme, to: url, env: env)
+        favorite.items = saved
     }
 }
 #endif

@@ -10,8 +10,9 @@ import SwiftData
 /// - Pull (launch, external change, foreground): records newer than the local copy are applied by id (the row is
 ///   updated, never inserted twice) with their remote `modifiedAt`, so applying never causes a push back. Deletions
 ///   newer than the local copy delete it. Then `onApplied` (the app reconciles the items and refreshes the widgets).
-/// - Push (after every local edit, after each reconcile, at start): local favorites newer than their remote copy, and the
-///   local deletions (kept in `defaults` even while sync is off, so a favorite deleted meanwhile does not come back).
+/// - Push (after every local edit, after each reconcile, at start): local favorites newer than their remote copy (an
+///   edit, or names a refresh changed: `pushRenamed`), and the local deletions (kept in `defaults` even while sync
+///   is off, so a favorite deleted meanwhile does not come back).
 ///   A favorite with an item that has no portable key yet (written before 2.1, role not seen again) waits for it.
 /// - Records of a later wire version are neither applied nor overwritten.
 /// - iCloud account change: local favorites are kept and the new account's favorites merged in, but nothing local is
@@ -55,11 +56,11 @@ public final class FavoriteSyncEngine {
     public private(set) var lastPull: Date?
     public private(set) var lastPush: Date?
 
-    @ObservationIgnored fileprivate let store: (any FavoriteSyncStore)?
-    @ObservationIgnored fileprivate let context: ModelContext
+    @ObservationIgnored let store: (any FavoriteSyncStore)?
+    @ObservationIgnored let context: ModelContext
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let now: () -> Date
-    @ObservationIgnored private var observing = false
+    @ObservationIgnored private(set) var observing = false
     /// The last push stopped short of the limits.
     @ObservationIgnored private var quotaExceeded = false
     /// iCloud reported a quota violation: shown until sync is turned off (iCloud never says it is resolved).
@@ -177,7 +178,7 @@ public final class FavoriteSyncEngine {
         }
     }
 
-    private var accountChanged: Bool { defaults.bool(forKey: Self.accountChangedKey) }
+    var accountChanged: Bool { defaults.bool(forKey: Self.accountChangedKey) }
 
     private func updateStatus() {
         if store == nil {

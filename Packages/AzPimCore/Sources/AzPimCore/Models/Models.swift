@@ -212,7 +212,8 @@ public final class Favorite {
     public var sortOrder: Int
     public var items: [FavoriteItem]
     /// Last local edit (name, order, items), for last-writer-wins when favorites sync. Favorites from before 2.1 get
-    /// the epoch at migration: never edited since. Not bumped by `FavoriteResolution` (a rewrite, not an edit).
+    /// the epoch at migration: never edited since. Not bumped by `FavoriteResolution` (a rewrite, not an edit); nudged
+    /// by 1 ms when a refresh found names its iCloud copy lacks (`nudge`, `FavoriteSyncEngine.pushRenamed`).
     public var modifiedAt: Date = Date(timeIntervalSince1970: 0)
 
     public init(name: String, items: [FavoriteItem], sortOrder: Int = 0) {
@@ -221,6 +222,12 @@ public final class Favorite {
         self.items = items
         self.sortOrder = sortOrder
         self.modifiedAt = .now
+    }
+
+    /// Names refreshed from Azure, to be synced: 1 ms after the last edit, not now. A real edit made meanwhile on
+    /// another device (its wall clock) still wins; two devices nudging the same edit tie, and the push skips the tie.
+    public func nudge() {
+        modifiedAt = FavoriteRecord.date(FavoriteRecord.milliseconds(modifiedAt) + 1)
     }
 }
 
