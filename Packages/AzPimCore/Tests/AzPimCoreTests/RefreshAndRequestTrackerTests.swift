@@ -73,8 +73,20 @@ struct RequestTrackerTests {
         #expect(RequestTracker.completion(of: request, activeSince: [], askedAgain: false, now: now) == now)
         #expect(RequestTracker.completion(of: request, activeSince: [old], askedAgain: true, now: now) == nil)
         #expect(RequestTracker.completion(of: request, activeSince: [new], askedAgain: true, now: now) == now)
-        // Not on the dates alone.
+        // Not on the dates alone, within the clock skew.
         #expect(RequestTracker.completion(of: request, activeSince: [new], askedAgain: false, now: now) == nil)
+    }
+
+    @Test func aDeactivationIsDoneOnceAnotherActivationStartedWellAfterIt() {
+        // Its answer was lost, then the role was activated again from the portal: this app asked for nothing since.
+        let request = record(.deactivate, age: 3600)
+        let later = request.sentAt.addingTimeInterval(RequestTracker.clockSkew + 60)
+        #expect(RequestTracker.completion(of: request, activeSince: [later], askedAgain: false, now: now) == now)
+        let withinSkew = request.sentAt.addingTimeInterval(RequestTracker.clockSkew - 60)
+        #expect(RequestTracker.completion(of: request, activeSince: [withinSkew], askedAgain: false, now: now) == nil)
+        // The old activation still listed next to the new one: not done.
+        let old = request.sentAt.addingTimeInterval(-3600)
+        #expect(RequestTracker.completion(of: request, activeSince: [old, later], askedAgain: false, now: now) == nil)
     }
 
     @Test func anActivationIsDoneOnceListedSinceItWasSent() {

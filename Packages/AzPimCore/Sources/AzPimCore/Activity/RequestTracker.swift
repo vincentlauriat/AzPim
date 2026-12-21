@@ -25,9 +25,12 @@ public enum RequestTracker {
     public static func completion(of record: ActivationRecord, activeSince starts: [Date], askedAgain: Bool,
                                   now: Date = .now) -> Date? {
         if record.action == .deactivate {
-            // One that started later is another activation, if one was asked for since (never on the dates alone: this
-            // device's clock may be wrong).
-            return starts.contains { !askedAgain || $0 <= record.sentAt } ? nil : now
+            // The activation it ended is at least 5 minutes older than the request (Azure ends no younger one): one that
+            // started more than the clock skew after it is another, asked for here or elsewhere (the portal). Within the
+            // skew, only if this app asked for one since: this device's clock may be wrong.
+            return starts.contains {
+                $0 <= record.sentAt.addingTimeInterval(clockSkew) && (!askedAgain || $0 <= record.sentAt)
+            } ? nil : now
         }
         // An activation being extended is older than the clock skew. The date is when the role became active, not when a
         // refresh noticed.
