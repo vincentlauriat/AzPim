@@ -22,7 +22,7 @@ extension RoleStore {
             }
             return .provisioned
         }
-        guard let status, let record else { return status }
+        guard status != nil, let record else { return status }
         return record.status.isRefusal ? nil : record.status
     }
 

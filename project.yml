@@ -76,8 +76,8 @@ targets:
         SWIFT_STRICT_CONCURRENCY: complete
         # Writes the .stringsdata the String Catalog check reads (Scripts/check-localizations.py).
         SWIFT_EMIT_LOC_STRINGS: YES
-        MARKETING_VERSION: "1.2.1"
-        CURRENT_PROJECT_VERSION: "12"
+        MARKETING_VERSION: "1.2.2"
+        CURRENT_PROJECT_VERSION: "13"
         MACOSX_DEPLOYMENT_TARGET: "14.0"
         ARCHS: "$(ARCHS_STANDARD)"
         ENABLE_HARDENED_RUNTIME: YES
