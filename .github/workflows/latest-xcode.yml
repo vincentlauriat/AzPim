@@ -1,0 +1,56 @@
+name: Latest Xcode
+
+# Early warning only: core tests and Debug builds of both apps on the newest stable Xcode (CI is pinned to 16.4).
+# Not run on pull requests and not required: a failure here says what a newer toolchain rejects.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: latest-xcode-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  latest-xcode:
+    # GitHub has one image per major Xcode: move to the next label when Xcode 28 is out.
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      # Links are resolved first: Xcode_27.3.app can point to a release candidate.
+      - name: Select the newest stable Xcode
+        run: |
+          XCODE_APP="$(for app in /Applications/Xcode_*.app; do realpath "$app"; done \
+            | grep -E '/Xcode_[0-9.]+\.app$' | sort -uV | tail -1)"
+          test -n "$XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+          swift --version
+
+      - name: Install tools
+        run: brew install xcodegen
+
+      - name: Core tests
+        run: swift test --parallel --package-path Packages/AzPimCore
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build Mac app
+        run: |
+          xcodebuild -project AzPim.xcodeproj -scheme AzPim -configuration Debug \
+            -destination 'platform=macOS' -derivedDataPath build/DD -clonedSourcePackagesDirPath SourcePackages \
+            CODE_SIGNING_ALLOWED=NO build
+
+      - name: Build iOS app
+        run: |
+          xcodebuild -project AzPim.xcodeproj -scheme AzPimMobile -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DD-iOS-app \
+            -clonedSourcePackagesDirPath SourcePackages CODE_SIGNING_ALLOWED=NO build
