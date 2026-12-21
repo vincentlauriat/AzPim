@@ -6,6 +6,20 @@
     <description>AzPim release feed</description>
     <language>en</language>
     <item>
+      <title>v1.2.2</title>
+      <link>https://github.com/vincentlauriat/AzPim/releases/tag/v1.2.2</link>
+      <pubDate>Mon, 21 Dec 2026 15:49:27 +0100</pubDate>
+      <sparkle:version>13</sparkle:version>
+      <sparkle:shortVersionString>1.2.2</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:informationalUpdate><sparkle:belowVersion>6</sparkle:belowVersion></sparkle:informationalUpdate>
+      <sparkle:releaseNotesLink>https://github.com/vincentlauriat/AzPim/releases/tag/v1.2.2</sparkle:releaseNotesLink>
+      <enclosure
+        url="https://github.com/vincentlauriat/AzPim/releases/download/v1.2.2/AzPim-1.2.2.dmg"
+        type="application/octet-stream"
+        sparkle:edSignature="iqc8OXrDyHqanSVihYNEnQGBbl4ZLcPG57QKOmXXfJYCP+2jFba3fsf/brm4cJCBkJlRT2HyhzGU/clbz/Y+Aw==" length="9001984" />
+    </item>
+    <item>
       <title>v1.2.1</title>
       <link>https://github.com/vincentlauriat/AzPim/releases/tag/v1.2.1</link>
       <pubDate>Sun, 20 Dec 2026 18:25:24 +0100</pubDate>
