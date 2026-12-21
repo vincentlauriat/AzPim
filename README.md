@@ -126,10 +126,10 @@ Your iPhone keeps the time. Free on the [App Store](https://apps.apple.com/app/i
 <p align="center">
   <img src="docs/images/iphone-roles-en.webp" width="220" alt="iPhone panel: the role that ends first as a large dial with Extend and Deactivate, other active roles as small cards">
   <img src="docs/images/iphone-eligible-en.webp" width="220" alt="Activation groups as chips and eligible roles grouped by source">
-  <img src="docs/images/iphone-detail-en.webp" width="220" alt="A role's detail with Extend, Deactivate, Add to activation group and its policy">
+  <img src="docs/images/iphone-detail-en.webp" width="220" alt="A role's detail with Extend, Deactivate, Add to activation group and what the role allows">
 </p>
 
-Implementation details are in [Build, tests and CI](#12-build-tests-and-ci) under *iPhone app (2.0)*.
+Implementation details are in [Build, tests and CI](#12-build-tests-and-ci) under *iPhone app (2.1)*.
 
 ## Install
 
@@ -1056,7 +1056,7 @@ AZPIM_SNAPSHOT=/tmp/shots build/Build/Products/Debug/AzPim.app/Contents/MacOS/Az
 newest stable Xcode on GitHub's `xcode-27` runner runs the core tests and builds both apps. It is an early warning about
 newer toolchains, not a required check.
 
-**iPhone app (2.0).** The `AzPimMobile` target (iOS 17, iPhone, bundle id
+**iPhone app (2.1).** The `AzPimMobile` target (iOS 17, iPhone, bundle id
 `fr.vincentlauriat.azpim.ios`) compiles the Mac app's platform-neutral code from `AzPim/` (store, services,
 Activation Sheet, theme) with its own compact UI in `AzPimMobile/`. macOS-only lines (Azure CLI, AppKit, pasteboard)
 are behind `#if os(macOS)`; macOS-only files (hot key, deep links, Sparkle, menu bar, windows) are not in the target.
@@ -1215,7 +1215,7 @@ fixed by the next build.
 | Path | Content |
 |---|---|
 | `AzPim/` | SwiftUI app: `AzPimApp.swift`, `Services/` (stores, MSAL, notifications, hot key, deep links, updater), `Intents/` (App Intents), `Views/`, `Debug/` (snapshot mode), String Catalogs, entitlements |
-| `AzPimMobile/` | iPhone app (2.0): compact SwiftUI UI, demo mode; shares the store and services of `AzPim/` |
+| `AzPimMobile/` | iPhone app (2.1): compact SwiftUI UI, demo mode; shares the store and services of `AzPim/` |
 | `AzPimWidgets/` | iPhone widget extension: Live Activity, *Active roles* and *Activation groups* widgets, *Run Activation Group* control; draws only, no store, token or network code |
 | `Shared/` | Compiled by both the iPhone app and `AzPimWidgets`: Live Activity attributes (`LiveActivity/`), widget views (`Widgets/`), the *Run Activation Group* intent (`Controls/`) |
 | `AzPimTests/` | Unit tests hosted in the Debug app (`RoleStore` with fakes) |
