@@ -1053,8 +1053,8 @@ AZPIM_SNAPSHOT=/tmp/shots build/Build/Products/Debug/AzPim.app/Contents/MacOS/Az
   8. an unsigned Release build that checks `SUFeedURL`, `SUPublicEDKey` and a universal `x86_64` + `arm64` binary.
 
 **Latest Xcode** (`.github/workflows/latest-xcode.yml`, on `main`, every Monday and on demand, never on PRs): the
-newest stable Xcode on the `macos-15` runner runs the core tests and builds both apps. It is an early warning for the
-next toolchain, not a required check.
+newest stable Xcode on GitHub's `xcode-27` runner runs the core tests and builds both apps. It is an early warning about
+newer toolchains, not a required check.
 
 **iPhone app (2.0).** The `AzPimMobile` target (iOS 17, iPhone, bundle id
 `fr.vincentlauriat.azpim.ios`) compiles the Mac app's platform-neutral code from `AzPim/` (store, services,
