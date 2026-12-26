@@ -1,6 +1,6 @@
 # AzPim — Feuille de route macOS et iOS
 
-> **Avancement au 21 décembre 2026.** Tout ce qui ne demande pas d’essai réel est fait : fiabilité (PR #77), performances et fonctionnalités 1.2 / 2.2 (#78, #82), maintenabilité (#79, #81, #82). macOS 1.2 (build 11) est publiée et regroupe les versions 1.1.1 et 1.2 prévues ci-dessous (corrections en 1.2.1, build 12, et 1.2.2, build 13), après les essais réels de Vincent. iOS 2.1 est en ligne ; iOS 2.2 est la prochaine version. Reste la mesure du temps d’ouverture du panneau.
+> **Avancement au 26 décembre 2026.** Tout ce qui ne demande pas d’essai réel est fait : fiabilité (PR #77), performances et fonctionnalités 1.2 / 2.2 (#78, #82), maintenabilité (#79, #81, #82). macOS 1.2 (build 11) est publiée et regroupe les versions 1.1.1 et 1.2 prévues ci-dessous (corrections en 1.2.1, build 12, et 1.2.2, build 13), après les essais réels de Vincent. iOS 2.1 est en ligne ; iOS 2.2 est la prochaine version. Reste la mesure du temps d’ouverture du panneau.
 
 Audit du 19 décembre 2026 sur la révision `e15fe8f`. Les versions proposées ci-dessous restent indicatives. Le fichier local `TODOS.md` (non versionné) suit les opérations de publication et les essais manuels en cours.
 
