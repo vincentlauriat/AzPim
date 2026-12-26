@@ -518,7 +518,7 @@
         "zh": "images/iphone-roles-en.webp"
        },
        "w": 600,
-       "h": 1303,
+       "h": 1305,
        "alt": {
         "en": "The iPhone panel: the active role that ends first as a large dial with Extend and Deactivate, then the other active roles as small cards.",
         "fr": "Le panneau iPhone : le rôle actif qui finit le premier en grand cadran avec Prolonger et Désactiver, puis les autres rôles actifs en petites cartes.",
@@ -537,7 +537,7 @@
         "zh": "images/iphone-eligible-en.webp"
        },
        "w": 600,
-       "h": 1304,
+       "h": 1305,
        "alt": {
         "en": "Activation groups as chips, then eligible roles grouped by source (Entra, Azure, PIM groups), each with an Activate button.",
         "fr": "Les groupes d'activation en pastilles, puis les rôles activables groupés par source (Entra, Azure, groupes PIM), chacun avec un bouton Activer.",
@@ -556,35 +556,35 @@
         "zh": "images/iphone-detail-en.webp"
        },
        "w": 600,
-       "h": 1303,
+       "h": 1305,
        "alt": {
-        "en": "A role's detail: time left, Extend, Deactivate, Add to activation group, then its source, account, scope and policy.",
-        "fr": "Le détail d'un rôle : temps restant, Prolonger, Désactiver, Ajouter à un groupe d'activation, puis sa source, son compte, son étendue et sa politique.",
-        "zh": "角色詳細資料：剩餘時間、延長、停用、加入啟用群組，以及來源、帳號、範圍與原則。"
+        "en": "A role's detail: time left, Extend, Deactivate, Add to activation group, then its source, account, scope and description.",
+        "fr": "Le détail d'un rôle : temps restant, Prolonger, Désactiver, Ajouter à un groupe d'activation, puis sa source, son compte, son étendue et sa description.",
+        "zh": "角色詳細資料：剩餘時間、延長、停用、加入啟用群組，以及來源、帳號、範圍與說明。"
        },
        "caption": {
-        "en": "A role's detail and its policy.",
-        "fr": "Le détail d'un rôle et sa politique.",
-        "zh": "角色詳細資料及其原則。"
+        "en": "A role's detail and what it allows.",
+        "fr": "Le détail d'un rôle et ce qu'il permet.",
+        "zh": "角色詳細資料及其用途說明。"
        }
       },
       {
        "src": {
-        "en": "images/iphone-favorite-en.webp",
-        "fr": "images/iphone-favorite-fr.webp",
-        "zh": "images/iphone-favorite-en.webp"
+        "en": "images/iphone-group-en.webp",
+        "fr": "images/iphone-group-fr.webp",
+        "zh": "images/iphone-group-en.webp"
        },
        "w": 600,
-       "h": 1304,
+       "h": 1305,
        "alt": {
-        "en": "Run an activation group: the chooser opened by the Control Center control lists the activation groups and their role counts.",
-        "fr": "Lancer un groupe d'activation : le sélecteur ouvert par la commande du Centre de contrôle liste les groupes d'activation et leur nombre de rôles.",
-        "zh": "執行啟用群組：由控制中心控制項開啟的選擇器，列出各個啟用群組及其角色數。"
+        "en": "An activation group: its roles, each with its own duration, then Deactivate activation group and Delete activation group.",
+        "fr": "Un groupe d'activation : ses rôles, chacun avec sa durée, puis Désactiver et Supprimer le groupe d'activation.",
+        "zh": "啟用群組：其中的角色各有時長，下方為停用與刪除啟用群組。"
        },
        "caption": {
-        "en": "Run Activation Group, from the Control Center control (iOS 18).",
-        "fr": "Lancer un groupe d'activation, depuis la commande du Centre de contrôle (iOS 18).",
-        "zh": "從控制中心控制項執行啟用群組（iOS 18）。"
+        "en": "An activation group: one duration per role, and Deactivate for the whole group.",
+        "fr": "Un groupe d'activation : une durée par rôle, et Désactiver pour tout le groupe.",
+        "zh": "啟用群組：每個角色各有時長，並可一次停用整個群組。"
        }
       }
      ]

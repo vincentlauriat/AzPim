@@ -29,7 +29,7 @@
   <img src="docs/images/panel-fr-light.png" width="340" alt="The same panel in French, light appearance">
 </p>
 
-> **Status: Mac 1.2.2, iPhone 2.0.** AzPim for iPhone (iOS 17, iPhone only) is free on the
+> **Status: Mac 1.2.2, iPhone 2.1.** AzPim for iPhone (iOS 17, iPhone only) is free on the
 > [App Store](https://apps.apple.com/app/id6846723918); the Mac app stays a signed and notarized DMG. On the Mac: sign in with Microsoft (client ID built in, no app registration of your own) or with the Azure
 > CLI. Verified live: Entra roles, PIM groups, MFA step-up. Not verified live yet: Shortcuts run headless
 > (`shortcuts run`, Raycast), see the Shortcuts row below.
@@ -80,7 +80,7 @@ about to end in the middle of a deployment. AzPim keeps all of it one click away
 | **Deactivate** | End a role as soon as you are done (Azure refuses it in the first 5 minutes; the button says so). |
 | **Expiry notifications** | A reminder before the end, with an **Extend** button. |
 | **Activation groups** | Activate several roles in one click, from the panel or `azpim://activate?favorite=<name>` (always confirmed). *Deactivate activation group* (a chip's context menu, the Activation groups window) ends, after a confirmation, every role of the group active now. |
-| **Activation groups in iCloud** | Activation groups (name, order, roles, durations, justifications) sync with AzPim for iPhone 2.1 or later (not on the App Store yet) through your own iCloud account; on by default, *Settings › General › Sync activation groups with iCloud*. |
+| **Activation groups in iCloud** | Activation groups (name, order, roles, durations, justifications) sync with AzPim for iPhone 2.1 or later through your own iCloud account; on by default, *Settings › General › Sync activation groups with iCloud*. |
 | **Shortcuts** | *Activate Role*, *Run Activation Group*, *Deactivate Activation Group*, *List Active Roles* and *Deactivate All Roles* actions for Shortcuts, Siri and Spotlight (and Raycast or Alfred through `shortcuts run`). Every request is confirmed, missing justifications and tickets are asked, and the same setting as links turns activation off (*Deactivate All Roles* and *Deactivate Activation Group* are not gated by it: it only removes access, after its own confirmation). A shortcut started by `shortcuts run` or Raycast still shows the confirmation; with no UI to show it, it fails without sending anything (to be verified live). |
 | **History** | Every request, pending approvals (including ones sent from the portal) with **Cancel**, CSV export, median time to activate. |
 | **Diagnostics** (Mac 1.2; iPhone: next version) | What each account can read, the last complete sync, iCloud sync, and a report to copy that names nobody. *Retry failed roles* sends again only the roles of an activation group that failed. |
@@ -126,10 +126,10 @@ Your iPhone keeps the time. Free on the [App Store](https://apps.apple.com/app/i
 <p align="center">
   <img src="docs/images/iphone-roles-en.webp" width="220" alt="iPhone panel: the role that ends first as a large dial with Extend and Deactivate, other active roles as small cards">
   <img src="docs/images/iphone-eligible-en.webp" width="220" alt="Activation groups as chips and eligible roles grouped by source">
-  <img src="docs/images/iphone-detail-en.webp" width="220" alt="A role's detail with Extend, Deactivate, Add to activation group and its policy">
+  <img src="docs/images/iphone-detail-en.webp" width="220" alt="A role's detail with Extend, Deactivate, Add to activation group and what the role allows">
 </p>
 
-Implementation details are in [Build, tests and CI](#12-build-tests-and-ci) under *iPhone app (2.0)*.
+Implementation details are in [Build, tests and CI](#12-build-tests-and-ci) under *iPhone app (2.1)*.
 
 ## Install
 
@@ -1056,7 +1056,7 @@ AZPIM_SNAPSHOT=/tmp/shots build/Build/Products/Debug/AzPim.app/Contents/MacOS/Az
 newest stable Xcode on GitHub's `xcode-27` runner runs the core tests and builds both apps. It is an early warning about
 newer toolchains, not a required check.
 
-**iPhone app (2.0).** The `AzPimMobile` target (iOS 17, iPhone, bundle id
+**iPhone app (2.1).** The `AzPimMobile` target (iOS 17, iPhone, bundle id
 `fr.vincentlauriat.azpim.ios`) compiles the Mac app's platform-neutral code from `AzPim/` (store, services,
 Activation Sheet, theme) with its own compact UI in `AzPimMobile/`. macOS-only lines (Azure CLI, AppKit, pasteboard)
 are behind `#if os(macOS)`; macOS-only files (hot key, deep links, Sparkle, menu bar, windows) are not in the target.
@@ -1215,7 +1215,7 @@ fixed by the next build.
 | Path | Content |
 |---|---|
 | `AzPim/` | SwiftUI app: `AzPimApp.swift`, `Services/` (stores, MSAL, notifications, hot key, deep links, updater), `Intents/` (App Intents), `Views/`, `Debug/` (snapshot mode), String Catalogs, entitlements |
-| `AzPimMobile/` | iPhone app (2.0): compact SwiftUI UI, demo mode; shares the store and services of `AzPim/` |
+| `AzPimMobile/` | iPhone app (2.1): compact SwiftUI UI, demo mode; shares the store and services of `AzPim/` |
 | `AzPimWidgets/` | iPhone widget extension: Live Activity, *Active roles* and *Activation groups* widgets, *Run Activation Group* control; draws only, no store, token or network code |
 | `Shared/` | Compiled by both the iPhone app and `AzPimWidgets`: Live Activity attributes (`LiveActivity/`), widget views (`Widgets/`), the *Run Activation Group* intent (`Controls/`) |
 | `AzPimTests/` | Unit tests hosted in the Debug app (`RoleStore` with fakes) |
@@ -1247,6 +1247,7 @@ fixed by the next build.
 - [ ] Later — Mac App Store version
 - [x] 2.0 — AzPim for iPhone: Microsoft sign-in, adaptive layout, Live Activity, widgets, activation groups, Control Center,
   demo mode, accessibility; on the [App Store](https://apps.apple.com/app/id6846723918)
+- [x] 2.1 — AzPim for iPhone: activation groups in sync with the Mac through iCloud, *Deactivate activation group*, *About this role*, app language
 
 ## License
 
