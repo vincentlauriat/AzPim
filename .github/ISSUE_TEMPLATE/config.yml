@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Aide / Support
+    url: https://vincentlauriat.github.io/AzPim/support.html
+    about: Connexion, consentement administrateur et questions courantes.
+  - name: Faille de sécurité / Security vulnerability
+    url: https://github.com/vincentlauriat/AzPim/security/advisories/new
+    about: À signaler en privé, jamais dans une issue. / Report privately, never in an issue.
+  - name: Suivi du projet / Project board
+    url: https://github.com/users/vincentlauriat/projects/4
+    about: Ce qui est prévu et en cours.

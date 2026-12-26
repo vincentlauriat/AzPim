@@ -2,7 +2,9 @@
 
 > **Avancement au 26 décembre 2026.** Tout ce qui ne demande pas d’essai réel est fait : fiabilité (PR #77), performances et fonctionnalités 1.2 / 2.2 (#78, #82), maintenabilité (#79, #81, #82). macOS 1.2 (build 11) est publiée et regroupe les versions 1.1.1 et 1.2 prévues ci-dessous (corrections en 1.2.1, build 12, et 1.2.2, build 13), après les essais réels de Vincent. iOS 2.1 est en ligne ; iOS 2.2 est la prochaine version. Reste la mesure du temps d’ouverture du panneau.
 
-Audit du 19 décembre 2026 sur la révision `e15fe8f`. Les versions proposées ci-dessous restent indicatives. Le fichier local `TODOS.md` (non versionné) suit les opérations de publication et les essais manuels en cours.
+**Suivi en cours** — Le travail restant est dans les [issues](https://github.com/vincentlauriat/AzPim/issues), réparties par [thème](https://github.com/vincentlauriat/AzPim/milestones) et suivies dans le [tableau AzPim](https://github.com/users/vincentlauriat/projects/4). Prochaine version : [iPhone 2.2](https://github.com/vincentlauriat/AzPim/issues/105).
+
+Audit du 19 décembre 2026 sur la révision `e15fe8f`. Les versions proposées ci-dessous restent indicatives. Les essais manuels et les opérations de publication sont suivis dans les issues.
 
 **Priorité immédiate — fiabiliser la désactivation et la prolongation (Extend).** Une demande refusée peut apparaître comme réussie dans l’historique et déclencher une tentative de réactivation. Les constats proviennent de la lecture du code. Leur reproduction sur Azure reste à faire.
 
@@ -96,7 +98,7 @@ La [lecture des politiques](AzPim/Services/RoleStore.swift#L208) est séquentiel
 
 Estimations théoriques à 200 ms par rôle, sans limitation de débit ni surcoût. Ces valeurs ne proviennent pas de mesures sur Azure.
 
-- [ ] (fait sur source simulée, reste le temps d’ouverture du panneau et Azure réel) Mesurer avant et après modification le temps d’ouverture du panneau, le délai avant le premier rôle visible et la durée totale, avec et sans cache.
+- [ ] ([#104](https://github.com/vincentlauriat/AzPim/issues/104), fait sur source simulée, reste le temps d’ouverture du panneau et Azure réel) Mesurer avant et après modification le temps d’ouverture du panneau, le délai avant le premier rôle visible et la durée totale, avec et sans cache.
 - [x] Tester une limite initiale de quatre lectures réseau simultanées. Respecter les réponses HTTP 429 et le délai de reprise indiqué par le service.
 - [x] Conserver le cache de 24 heures, la temporisation après erreur et les écritures SwiftData sur le MainActor.
 - [x] Afficher progressivement les résultats par compte tout en sérialisant les authentifications interactives.

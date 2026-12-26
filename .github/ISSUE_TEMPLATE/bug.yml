@@ -1,0 +1,55 @@
+name: Signaler un problème / Bug report
+description: Quelque chose ne fonctionne pas comme prévu. English is welcome.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ce dépôt est public : masquez noms d'organisation, adresses e-mail, identifiants (tenant, abonnement, utilisateur, groupe), jetons, justifications et numéros de ticket, dans le texte comme dans les captures.
+        *This repository is public: remove organization names, email addresses, identifiers (tenant, subscription, user, group), tokens, justifications and ticket numbers, from text and screenshots.*
+
+        Une faille de sécurité ? [Signalez-la en privé / Report it privately](https://github.com/vincentlauriat/AzPim/security/advisories/new).
+  - type: dropdown
+    id: app
+    attributes:
+      label: Application / App
+      options: [Mac, iPhone, Widget ou Live Activity, Raccourcis / Shortcuts]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: 1.2.2
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Version de macOS ou d'iOS / OS version
+  - type: dropdown
+    id: signin
+    attributes:
+      label: Connexion / Sign-in
+      options: [Microsoft, Azure CLI, Les deux / Both, Mode démo / Demo mode]
+  - type: dropdown
+    id: role
+    attributes:
+      label: Type de rôle / Role type
+      options: [Ressource Azure / Azure resource, Rôle Entra / Entra role, Groupe PIM / PIM group, Plusieurs ou aucun / Several or none]
+  - type: textarea
+    id: actual
+    attributes:
+      label: Que se passe-t-il ? / What happens?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Qu'attendiez-vous ? / What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour le reproduire, captures / Steps, screenshots

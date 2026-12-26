@@ -57,7 +57,7 @@
 
 **Maintenance**
 [Releasing](#releasing) · [Rollback and withdrawal](#rollback-and-withdrawal) · [Project layout](#project-layout) ·
-[Roadmap](#roadmap) · [License](#license)
+[Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
 
 ## Why
 
@@ -1218,6 +1218,7 @@ fixed by the next build.
 | `AzPimMobile/` | iPhone app (2.1): compact SwiftUI UI, demo mode; shares the store and services of `AzPim/` |
 | `AzPimWidgets/` | iPhone widget extension: Live Activity, *Active roles* and *Activation groups* widgets, *Run Activation Group* control; draws only, no store, token or network code |
 | `Shared/` | Compiled by both the iPhone app and `AzPimWidgets`: Live Activity attributes (`LiveActivity/`), widget views (`Widgets/`), the *Run Activation Group* intent (`Controls/`) |
+| `.github/` | CI, issue forms, pull request template, automatic labels, Dependabot |
 | `AzPimTests/` | Unit tests hosted in the Debug app (`RoleStore` with fakes) |
 | `Packages/AzPimCore/` | UI-free logic: `Auth/` (token providers, `az` runner, JWT claims), `PIM/` (ARM and Graph clients, HTTP client, errors), `Models/` (SwiftData schema, validation, supersession, preferences, deep links), `Activity/` (durations, tickets, quick activation, Extend, activation groups, intents), `Resources/` (core strings), tests |
 | `Config/AzPim.xcconfig` | `AZPIM_CLIENT_ID` (optional git-ignored `AzPim.local.xcconfig` override) |
@@ -1238,16 +1239,26 @@ fixed by the next build.
 
 ## Roadmap
 
+Open work is in the [issues](https://github.com/vincentlauriat/AzPim/issues) and on the
+[project board](https://github.com/users/vincentlauriat/projects/4); [ROADMAP.md](ROADMAP.md) (in French) keeps the audit
+and what was done.
+
 - [x] Step 1 — project setup
 - [x] Step 2 — data and sign-in (Azure CLI, Microsoft sign-in)
 - [x] Step 3 — activate, deactivate and track from the menu bar
 - [x] Step 4 — extend, activation groups, history, several accounts, Roles window
 - [ ] Step 5 — quality: error states, accessibility, performance, security reviews (in progress)
 - [x] Step 6 — signed and notarized DMG, automatic updates (Sparkle): 1.2.2 is the current release (build 13), 1.2.1 was build 12, 1.2 was build 11, 1.1 was build 10, 1.0 was build 7; 0.9.4 was the first AzPim build
-- [ ] Later — Mac App Store version
+- [ ] Later — Mac App Store version ([#113](https://github.com/vincentlauriat/AzPim/issues/113))
 - [x] 2.0 — AzPim for iPhone: Microsoft sign-in, adaptive layout, Live Activity, widgets, activation groups, Control Center,
   demo mode, accessibility; on the [App Store](https://apps.apple.com/app/id6846723918)
 - [x] 2.1 — AzPim for iPhone: activation groups in sync with the Mac through iCloud, *Deactivate activation group*, *About this role*, app language
+
+## Contributing
+
+Bug reports and ideas are welcome, in French or English: [open an issue](https://github.com/vincentlauriat/AzPim/issues/new/choose).
+How to build, test and send a change is in [CONTRIBUTING.md](CONTRIBUTING.md). Report a vulnerability privately, as
+described in [SECURITY.md](SECURITY.md).
 
 ## License
 

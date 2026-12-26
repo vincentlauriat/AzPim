@@ -1,0 +1,22 @@
+name: Proposer une amélioration / Feature request
+description: Une idée ou un besoin. English is welcome.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: Application / App
+      options: [Mac, iPhone, Les deux / Both]
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: Quel besoin ? / What do you need?
+      description: La situation et ce qui manque aujourd'hui, sans nom d'organisation. / The situation and what is missing today, without any organization name.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Solution imaginée / Proposed solution
