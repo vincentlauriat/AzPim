@@ -1,0 +1,23 @@
+enhancement:
+  - head-branch: ['^feat/']
+bug:
+  - head-branch: ['^fix/']
+# The iPhone app also compiles most of AzPim/: add `iphone` by hand when a shared change matters there.
+mac:
+  - changed-files:
+      - any-glob-to-any-file: ['AzPim/**', 'AzPimTests/**']
+iphone:
+  - changed-files:
+      - any-glob-to-any-file: ['AzPimMobile/**', 'AzPimWidgets/**', 'Shared/**', 'AppStore/**', 'AzPim/Services/LiveActivityPlan.swift', 'AzPim/Services/WidgetSnapshot*.swift']
+core:
+  - changed-files:
+      - any-glob-to-any-file: 'Packages/AzPimCore/**'
+sync:
+  - changed-files:
+      - any-glob-to-any-file: ['**/*Sync*', 'Packages/AzPimCore/Sources/AzPimCore/Sync/**']
+ci:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**', 'Scripts/**']
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ['docs/**', '*.md']
