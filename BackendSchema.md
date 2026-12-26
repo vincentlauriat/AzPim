@@ -20,7 +20,7 @@ this document describes the **local SwiftData store** on the user's Mac and the 
 |---|---|---|---|---|
 | id | UUID | yes | generated | primary key |
 | mode | enum `azureCLI` \| `msal` | yes | — | |
-| upn | String | yes | — | e.g. `v.lauriat-adm@voltalia.com` |
+| upn | String | yes | — | e.g. `v.admin@contoso.com` |
 | objectId | String (GUID) | yes | — | principal id used in requests |
 | tenantId | String (GUID) | yes | — | |
 | tenantName | String | no | nil | display name |

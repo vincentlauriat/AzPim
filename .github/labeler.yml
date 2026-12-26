@@ -8,7 +8,7 @@ mac:
       - any-glob-to-any-file: ['AzPim/**', 'AzPimTests/**']
 iphone:
   - changed-files:
-      - any-glob-to-any-file: ['AzPimMobile/**', 'AzPimWidgets/**', 'Shared/**', 'AppStore/**']
+      - any-glob-to-any-file: ['AzPimMobile/**', 'AzPimWidgets/**', 'Shared/**', 'AppStore/**', 'AzPim/Services/LiveActivityPlan.swift', 'AzPim/Services/WidgetSnapshot*.swift']
 core:
   - changed-files:
       - any-glob-to-any-file: 'Packages/AzPimCore/**'

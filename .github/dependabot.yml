@@ -1,4 +1,5 @@
-# GitHub Actions only: MSAL and Sparkle are pinned by revision in project.yml, which Dependabot cannot read.
+# GitHub Actions only: MSAL and Sparkle are pinned by revision in project.yml, which Dependabot cannot read,
+# and the DMG tools (Scripts/dmgbuild-requirements.txt) are updated by hand, with a test DMG.
 version: 2
 updates:
   - package-ecosystem: github-actions
