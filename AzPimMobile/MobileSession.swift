@@ -39,6 +39,7 @@ final class MobileSession {
 
     func exitDemo() {
         guard isDemo else { return }
+        current.store.stop()
         let fresh = Services(container: user.container, accounts: user.accounts, store: user.store,
                              liveActivity: user.liveActivity, widgetSnapshots: user.widgetSnapshots,
                              navigation: MobileNavigation())

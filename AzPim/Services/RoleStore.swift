@@ -7,6 +7,8 @@ import SwiftData
 @Observable
 final class RoleStore {
     let context: ModelContext
+    /// Held for `context`: a context used after its container is gone stops the app (« Exit demo » drops the rest).
+    private let container: ModelContainer
     let accounts: AccountService
     let notifications: NotificationScheduler
     private var autoRefresh: Task<Void, Never>?
@@ -34,7 +36,7 @@ final class RoleStore {
     private(set) var now = Date.now
     private var clock: Task<Void, Never>?
     /// End date of the last expired activation that already triggered a refresh.
-    @ObservationIgnored private var refreshedForExpiry: Date?
+    @ObservationIgnored var refreshedForExpiry: Date?
     @ObservationIgnored var policyCache = PolicyCache()
     /// How long the last refresh took (`RoleStore+Diagnostics`).
     var timing: RefreshTiming?
@@ -104,6 +106,7 @@ final class RoleStore {
 
     init(context: ModelContext, accounts: AccountService, notifications: NotificationScheduler) {
         self.context = context
+        container = context.container
         self.accounts = accounts
         self.notifications = notifications
         tokenProvider = { try accounts.provider(for: $0) }
@@ -119,14 +122,25 @@ final class RoleStore {
         // Rows that expired before launch are handled by the launch refresh, not by a second one.
         refreshedForExpiry = expiredActivationEnd()
         clock = Task { [weak self] in
-            while !Task.isCancelled {
-                guard let self else { return }
-                self.now = .now
-                let next = self.refreshAfterExpiry()
-                let interval: Double = next.map { $0.timeIntervalSinceNow <= 300 ? 1 : 30 } ?? 30
-                try? await self.sleep(.seconds(interval))
-            }
+            // The store is not held during the wait.
+            while !Task.isCancelled, let (interval, sleep) = self?.tick() { try? await sleep(interval) }
         }
+    }
+
+    /// One tick of the clock: how long to wait for the next one, and with what.
+    private func tick() -> (Duration, @Sendable (Duration) async throws -> Void) {
+        now = .now
+        let next = refreshAfterExpiry()
+        return (.seconds(next.map { $0.timeIntervalSinceNow <= 300 ? 1 : 30 } ?? 30), sleep)
+    }
+
+    /// Ends the clock and the refresh loop: the demo's store, once left.
+    func stop() {
+        clock?.cancel()
+        clock = nil
+        autoRefreshGeneration += 1
+        autoRefresh?.cancel()
+        autoRefresh = nil
     }
 
     func startAutoRefresh(after delay: TimeInterval = 0) {
@@ -318,28 +332,6 @@ extension RoleStore {
         if !input.justification.isEmpty { role.lastJustification = input.justification }
         if duration { rememberDuration(input.duration, for: role) }   // the Activation Sheet only
         rememberTicket(input, for: role)   // the sheet and the grouped favorite sheet
-    }
-}
-
-// MARK: - Expiry
-
-extension RoleStore {
-    /// Refreshes once when a cached activation has just expired, so the panel, the favorites and Extend
-    /// stop relying on it (Azure is the source of truth). Returns the next expiry still to come (one fetch per tick).
-    fileprivate func refreshAfterExpiry() -> Date? {
-        let activated = ((try? context.fetch(FetchDescriptor<ActiveAssignment>())) ?? []).filter { $0.assignmentType == .activated }
-        let now = Date.now
-        let expired = activated.compactMap(\.endAt).filter { $0 <= now }.max()
-        if let expired, expired != refreshedForExpiry {
-            refreshedForExpiry = expired
-            Task { await TokenInteraction.$isBackground.withValue(true) { await self.refresh() } }
-        }
-        return activated.compactMap(\.endAt).filter { $0 > now }.min()
-    }
-
-    fileprivate func expiredActivationEnd() -> Date? {
-        let all = (try? context.fetch(FetchDescriptor<ActiveAssignment>())) ?? []
-        return all.filter { $0.assignmentType == .activated }.compactMap(\.endAt).filter { $0 <= .now }.max()
     }
 }
 

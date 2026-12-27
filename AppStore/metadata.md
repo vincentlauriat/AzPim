@@ -1,4 +1,4 @@
-# AzPim for iPhone — App Store metadata (draft, 2.1)
+# AzPim for iPhone — App Store metadata (draft, 2.2)
 
 App Store Connect: app "AzPim", Apple ID 6846723918, bundle `fr.vincentlauriat.azpim.ios`, SKU AZPIM-IOS.
 Primary language en-US, localization fr-FR. Price: free, all territories.
@@ -58,18 +58,25 @@ A Microsoft Entra ID work or school account with at least one eligible PIM role 
 
 AzPim is also available for Mac. Not affiliated with Microsoft. Azure, Entra and Microsoft are trademarks of Microsoft.
 
-**What's New** (2.1):
-ACTIVATION GROUPS, IN SYNC WITH YOUR MAC
-• Favorites are now called activation groups. The ones you already have are kept.
-• They sync with AzPim for Mac (1.1 or later) through your own iCloud: roles, durations, justifications and order. Turn it off in Settings.
-• Deactivate activation group ends the group's active roles in one action: touch and hold the group, or open it.
+**What's New** (2.2):
+WHEN A ROLE FAILS
+• Retry failed roles: after an activation group runs, send again only the roles that failed. The others are left alone.
+• Deactivate and Extend now wait for Azure's confirmation, and AzPim tells you when a request is refused or not confirmed yet.
 
-KNOW WHAT A ROLE DOES
-• "About this role" explains the role before you activate it.
+SEE WHAT WORKS
+• Diagnostics, in Settings: what each account can read, the last complete sync and iCloud sync. The report you can copy names no account, organization or role.
+• When some roles could not be read, AzPim says so and shows when the last complete sync was.
+• A new line in Settings shows whether notifications are allowed, so you do not miss the end of a role.
 
 ALSO NEW
-• When no role is active, your activation groups and eligible roles come first.
-• Choose the app's language in Settings: System, English or Français. It applies the next time you open AzPim.
+• Accounts load side by side: each one shows as soon as it answers.
+• Export your history as a CSV file.
+• Organization names appear with your accounts.
+• A role of a synced activation group that is not available on this iPhone keeps its name.
+
+FIXED
+• AzPim no longer quits when you tap one of its notifications.
+• AzPim no longer quits shortly after you leave the demo.
 
 ## Français (fr-FR)
 
@@ -116,46 +123,54 @@ Un compte Microsoft Entra ID professionnel ou scolaire avec au moins un rôle PI
 
 AzPim existe aussi pour Mac. Sans lien avec Microsoft. Azure, Entra et Microsoft sont des marques de Microsoft.
 
-**Nouveautés** (2.1) :
-DES GROUPES D’ACTIVATION, SYNCHRONISÉS AVEC VOTRE MAC
-• Les favoris s’appellent désormais groupes d’activation. Ceux que vous avez déjà sont conservés.
-• Ils se synchronisent avec AzPim pour Mac (1.1 ou version ultérieure) via votre propre iCloud : rôles, durées, justifications et ordre. Désactivable dans les Réglages.
-• « Désactiver le groupe d’activation » met fin aux rôles actifs du groupe en une seule action : touchez le groupe de façon prolongée, ou ouvrez-le.
+**Nouveautés** (2.2) :
+QUAND UN RÔLE ÉCHOUE
+• Réessayer les rôles en échec : après le lancement d’un groupe d’activation, renvoyez seulement les rôles en échec, sans toucher aux autres.
+• Désactiver et Prolonger attendent désormais la confirmation d’Azure, et AzPim vous dit quand une demande est refusée ou pas encore confirmée.
 
-SAVOIR CE QUE FAIT UN RÔLE
-• « À propos de ce rôle » explique le rôle avant que vous ne l’activiez.
+VOIR CE QUI FONCTIONNE
+• Diagnostic, dans les Réglages : ce que chaque compte peut lire, la dernière synchronisation complète et la synchronisation iCloud. Le rapport à copier ne nomme ni compte, ni organisation, ni rôle.
+• Quand certains rôles n’ont pas pu être lus, AzPim le dit et affiche la date de la dernière synchronisation complète.
+• Une nouvelle ligne des Réglages indique si les notifications sont autorisées, pour ne pas manquer la fin d’un rôle.
 
 ET AUSSI
-• Quand aucun rôle n’est actif, vos groupes d’activation et vos rôles activables passent en premier.
-• Choisissez la langue de l’app dans les Réglages : Système, English ou Français. Le choix s’applique à la prochaine ouverture d’AzPim.
+• Les comptes se chargent en parallèle : chacun s’affiche dès qu’il répond.
+• Exportez votre historique en fichier CSV.
+• Le nom de l’organisation apparaît avec vos comptes.
+• Un rôle d’un groupe d’activation synchronisé qui n’est pas disponible sur cet iPhone garde son nom.
 
-## Screenshots (2.1)
+CORRIGÉ
+• AzPim ne se ferme plus quand vous touchez l’une de ses notifications.
+• AzPim ne se ferme plus peu après votre sortie de la démo.
+
+## Screenshots (taken for 2.1, unchanged in 2.2)
 
 `AppStore/screenshots/` (1206 × 2622, 6.3"), made by `Scripts/appstore-screenshots.sh`. Order for both languages:
 roles, eligible, favoritedetail (activation group), detail, activate, history.
 
-## Submission checklist (2.1)
+## Submission checklist (2.2)
 
-1. Vincent's live tests pass (TODOS.md, "Now") and Vincent says go.
-2. App Store Connect: create version 2.1, select build 5.
-3. Paste What's New, the description and the review notes; replace the screenshots, in en-US and fr-FR.
-4. App Privacy: no change (see below). Support and privacy pages already describe the sync.
-5. Submit. Once live, update lauriat.fr, the README, the project page and the Mac 1.1 release notes.
+1. Vincent tries build 6 on his iPhone (TestFlight) and says go.
+2. App Store Connect: create version 2.2, select build 6.
+3. Paste What's New and the review notes, in en-US and fr-FR. Description and screenshots: no change.
+4. App Privacy: no change (see below).
+5. Submit. Once live, update lauriat.fr, the README and the project page (Diagnostics is no longer Mac only).
 
 ## App Review notes (en)
 
 AzPim activates Microsoft Entra Privileged Identity Management (PIM) roles. Using it for real needs a Microsoft Entra ID tenant with PIM licences (Entra ID P2) and an account with eligible roles, which cannot be shared safely.
 
 To review the full app without an account, tap "Try the demo" on the welcome screen. The demo runs entirely on the device on fictional data (Contoso): nothing is sent to Microsoft and nothing is kept. A "Demo · fictional data" strip stays at the bottom of the main screens. You can:
-1. New in 2.1, to try first: open the Contributor role to read "About this role"; then touch and hold the "Morning deploy" activation group (or open it from the star) and choose "Deactivate activation group": it ends Contributor, the group's active role.
-2. Activate an eligible role (e.g. Global Reader): choose a duration, enter a justification, tap Activate; after about 2 seconds the role is active with a countdown.
-3. Extend or Deactivate any other role that was already active when the demo started (Reader, License Administrator, the SQL admins group).
-4. Open History, Activation groups (star) and Settings.
-5. Leave with Settings › Exit demo.
+1. New in 2.2: Settings › Diagnostics shows what the demo account can read; "Check again" and "Copy the report" work. "Retry failed roles" only appears when Azure refuses a role of an activation group, which the demo does not simulate.
+2. Open the Contributor role to read "About this role"; then touch and hold the "Morning deploy" activation group (or open it from the star) and choose "Deactivate activation group": it ends Contributor, the group's active role.
+3. Activate an eligible role (e.g. Global Reader): choose a duration, enter a justification, tap Activate; after about 2 seconds the role is active with a countdown.
+4. Extend or Deactivate any other role that was already active when the demo started (Reader, License Administrator, the SQL admins group).
+5. Open History (the share icon at the top exports a CSV file), Activation groups (star) and Settings.
+6. Leave with Settings › Exit demo. In 2.1 the app quit about 30 seconds after this step; 2.2 fixes it.
 
 Note: like Microsoft Azure itself, AzPim refuses to deactivate or extend a role within 5 minutes of its activation (the card says so). This is Azure's rule, reproduced faithfully in the demo; use the roles that were already active to try Extend and Deactivate right away.
 
-Widgets, the Live Activity and notifications are turned off in the demo; they show real activations only.
+Widgets, the Live Activity and notifications (and their line in Settings) are turned off in the demo; they are for real activations only.
 
 The iCloud sync of activation groups uses the user's own iCloud key-value storage and is off in the demo.
 

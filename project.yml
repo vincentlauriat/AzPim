@@ -208,8 +208,8 @@ targets:
         SWIFT_VERSION: "6.0"
         SWIFT_STRICT_CONCURRENCY: complete
         SWIFT_EMIT_LOC_STRINGS: YES
-        MARKETING_VERSION: "2.1"
-        CURRENT_PROJECT_VERSION: "5"
+        MARKETING_VERSION: "2.2"
+        CURRENT_PROJECT_VERSION: "6"
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         CODE_SIGN_ENTITLEMENTS: AzPimMobile/AzPimMobile.entitlements
         # Debug (simulator): ad-hoc signed so the keychain group entitlement applies (MSAL cache).
@@ -283,8 +283,8 @@ targets:
         SWIFT_EMIT_LOC_STRINGS: YES
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
-        MARKETING_VERSION: "2.1"
-        CURRENT_PROJECT_VERSION: "5"
+        MARKETING_VERSION: "2.2"
+        CURRENT_PROJECT_VERSION: "6"
       # Release: same as the app (Xcode-managed signing).
       configs:
         Release:

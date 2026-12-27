@@ -113,7 +113,7 @@ public enum IntentSummary {
     public static func deactivated(_ results: [Deactivation], locale: Locale? = nil) -> String {
         let done = results.filter { $0.error == nil }.count
         var text = L10n.string("\(done) of \(results.count) deactivated", locale: locale)
-        let failures = results.compactMap { result in result.error.map { "\(result.name): \($0)" } }
+        let failures = results.compactMap { result in result.error.map { L10n.string("\(result.name): \($0)", locale: locale) } }
         if !failures.isEmpty { text += " — " + failures.joined(separator: "; ") }
         return text
     }

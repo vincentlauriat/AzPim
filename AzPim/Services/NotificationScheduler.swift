@@ -204,25 +204,42 @@ final class NotificationScheduler: NSObject, UNUserNotificationCenterDelegate {
         return await post(LocalNotification(id: Self.resultPrefix + UUID().uuidString, title: title, body: body, roleId: roleId))
     }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification)
-        async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+    // The completion handler versions, not the async ones: Swift calls the handler of an async method off the main thread,
+    // and UIKit then stops the app (tap on a notification, iPhone 2.1).
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                            withCompletionHandler completionHandler:
+                                                @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound])
     }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
-                                            didReceive response: UNNotificationResponse) async {
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
         let action = response.actionIdentifier
         let roleId = response.notification.request.content.userInfo[Self.roleKey] as? String
         let title = response.notification.request.content.title
+        let handled = MainThreadHandler(call: completionHandler)
+        Task { @MainActor in
+            await handle(action: action, roleId: roleId, title: title)
+            handled.call()
+        }
+    }
+
+    /// The system's handler: not `Sendable`, called once, on the main actor.
+    private struct MainThreadHandler: @unchecked Sendable {
+        let call: () -> Void
+    }
+
+    private func handle(action: String, roleId: String?, title: String) async {
         switch action {
         case Self.extendAction:
-            // Awaited here: the system treats the response as handled when this method returns.
+            // Awaited: the system treats the response as handled once its handler is called.
             guard let roleId else { return }
             await extend(roleId: roleId, title: title)
         case Self.dismissAction, UNNotificationDismissActionIdentifier:
             break
         default:
-            await MainActor.run { onOpen?(roleId) }
+            onOpen?(roleId)
         }
     }
 

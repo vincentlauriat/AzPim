@@ -20,7 +20,8 @@ import UIKit
 /// `favorite` (the favorite chooser that the Control Center control « Run Favorite » opens).
 /// `widgets` (writes the widgets' snapshot to the App Group, then shows the widgets drawn from it: `WidgetGallery`).
 /// `favorites` (the Favorites screen), `favoritedetail` (« Morning deploy » pushed in it), `favoritesempty` (no favorite:
-/// the Favorites screen's empty state).
+/// the Favorites screen's empty state). `retry` (« Morning deploy » after a run that Azure refused for one role: its
+/// « Retry failed roles » button really runs, on the demo tenant).
 /// `AZPIM_ORIENTATION=landscape` turns the app to landscape at launch (the regular layout on a Max).
 @MainActor
 enum MobileDemo {
@@ -38,7 +39,8 @@ enum MobileDemo {
             for favorite in (try? store.context.fetch(FetchDescriptor<Favorite>())) ?? [] { store.context.delete(favorite) }
             try? store.context.save()
         }
-        store.snapshotFrozen = true
+        if screen == "retry" { refuseOneRole(in: store) }
+        store.snapshotFrozen = screen != "retry"
         store.snapshotRefreshed(at: .now)
         Task { @MainActor in store.start() }   // the countdown clock (the refresh loop does nothing when frozen)
         return demo
@@ -57,7 +59,7 @@ enum MobileDemo {
         case "fold": MobileNavigation(selection: named("Contributor")?.id, activating: named("Global Reader"))
         case "favorite": choosingFavorite()
         case "favorites", "favoritesempty": showingFavorites(nil)
-        case "favoritedetail":
+        case "favoritedetail", "retry":
             showingFavorites(morningDeploy(in: store, adding: [named("License Administrator"), named("Reader")])?.id)
         default: MobileNavigation()
         }
@@ -78,7 +80,20 @@ enum MobileDemo {
         return favorite
     }
 
-    /// `favorites`, `favoritedetail`, `favoritesempty`: the Favorites screen, with this favorite's detail pushed.
+    /// `retry`: a run of « Morning deploy » where Contributor was already active and Global Reader was refused.
+    private static func refuseOneRole(in store: RoleStore) {
+        let roles = (try? store.context.fetch(FetchDescriptor<EligibleRole>())) ?? []
+        guard let refused = roles.first(where: { $0.roleName == "Global Reader" }),
+              let favorite = morningDeploy(in: store, adding: [refused]) else { return }
+        store.favoriteToast = (favorite.id, FavoriteRun.summary([
+            .init(roleName: "Contributor", status: .provisioned),
+            .init(roleName: "Global Reader", status: nil, error: ErrorKind.timedOut.message)
+        ]))
+        store.favoriteRetry = FavoriteRetry(favoriteId: favorite.id, roleIds: [refused.id],
+                                            answers: FavoriteAnswers(justification: "Morning deploy"))
+    }
+
+    /// `favorites`, `favoritedetail`, `retry`, `favoritesempty`: the Favorites screen, with this favorite's detail pushed.
     private static func showingFavorites(_ id: UUID?) -> MobileNavigation {
         let navigation = MobileNavigation()
         navigation.showFavorites = true

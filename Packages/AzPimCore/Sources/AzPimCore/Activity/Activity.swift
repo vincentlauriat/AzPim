@@ -125,7 +125,7 @@ public enum FavoriteRun {
         let failures = results.filter { !$0.succeeded }
         if !failures.isEmpty {
             let failed = L10n.string("failed", locale: locale)
-            text += " — " + failures.map { "\($0.roleName): \($0.error ?? failed)" }.joined(separator: "; ")
+            text += " — " + failures.map { L10n.string("\($0.roleName): \($0.error ?? failed)", locale: locale) }.joined(separator: "; ")
         }
         return text
     }

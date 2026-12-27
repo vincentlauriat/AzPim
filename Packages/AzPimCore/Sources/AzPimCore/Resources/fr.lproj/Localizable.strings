@@ -8,6 +8,7 @@
 "%@ — the approver denied the request." = "%@ — l’approbateur a refusé la demande.";
 "%@ — the request was canceled or revoked." = "%@ — la demande a été annulée ou révoquée.";
 "%@ — the role is active." = "%@ — le rôle est actif.";
+"%@: %@" = "%1$@ : %2$@";
 "%lld of %lld activated" = "Activés : %1$lld sur %2$lld";
 "%lld of %lld deactivated" = "Désactivés : %1$lld sur %2$lld";
 "%lld pending" = "%lld en attente";

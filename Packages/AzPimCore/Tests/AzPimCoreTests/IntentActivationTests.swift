@@ -68,7 +68,7 @@ struct IntentActivationTests {
     @Test func summariesInFrench() {
         let french = Locale(identifier: "fr_FR")
         let text = IntentSummary.deactivated([.init(name: "Owner"), .init(name: "Reader", error: "refusé")], locale: french)
-        #expect(text == "Désactivés\u{a0}: 1 sur 2 — Reader: refusé")
+        #expect(text == "Désactivés\u{a0}: 1 sur 2 — Reader\u{00A0}: refusé")
         let now = Date(timeIntervalSince1970: 0)
         let line = IntentSummary.activeLine(name: "Contributor", scope: "Prod", endAt: now.addingTimeInterval(42 * 60),
                                             now: now, locale: french)
