@@ -42,3 +42,25 @@ extension RoleStore {
         await TokenInteraction.$isBackground.withValue(true) { await refresh() }
     }
 }
+
+// MARK: - Expiry
+
+extension RoleStore {
+    /// Refreshes once when a cached activation has just expired, so the panel, the favorites and Extend
+    /// stop relying on it (Azure is the source of truth). Returns the next expiry still to come (one fetch per tick).
+    func refreshAfterExpiry() -> Date? {
+        let activated = ((try? context.fetch(FetchDescriptor<ActiveAssignment>())) ?? []).filter { $0.assignmentType == .activated }
+        let now = Date.now
+        let expired = activated.compactMap(\.endAt).filter { $0 <= now }.max()
+        if let expired, expired != refreshedForExpiry {
+            refreshedForExpiry = expired
+            Task { await TokenInteraction.$isBackground.withValue(true) { await self.refresh() } }
+        }
+        return activated.compactMap(\.endAt).filter { $0 > now }.min()
+    }
+
+    func expiredActivationEnd() -> Date? {
+        let all = (try? context.fetch(FetchDescriptor<ActiveAssignment>())) ?? []
+        return all.filter { $0.assignmentType == .activated }.compactMap(\.endAt).filter { $0 <= .now }.max()
+    }
+}

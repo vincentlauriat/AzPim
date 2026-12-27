@@ -74,6 +74,10 @@ ALSO NEW
 • Organization names appear with your accounts.
 • A role of a synced activation group that is not available on this iPhone keeps its name.
 
+FIXED
+• AzPim no longer quits when you tap one of its notifications.
+• AzPim no longer quits shortly after you leave the demo.
+
 ## Français (fr-FR)
 
 **Nom** : AzPim
@@ -135,6 +139,10 @@ ET AUSSI
 • Le nom de l’organisation apparaît avec vos comptes.
 • Un rôle d’un groupe d’activation synchronisé qui n’est pas disponible sur cet iPhone garde son nom.
 
+CORRIGÉ
+• AzPim ne se ferme plus quand vous touchez l’une de ses notifications.
+• AzPim ne se ferme plus peu après avoir quitté la démo.
+
 ## Screenshots (taken for 2.1, unchanged in 2.2)
 
 `AppStore/screenshots/` (1206 × 2622, 6.3"), made by `Scripts/appstore-screenshots.sh`. Order for both languages:
@@ -157,12 +165,12 @@ To review the full app without an account, tap "Try the demo" on the welcome scr
 2. Open the Contributor role to read "About this role"; then touch and hold the "Morning deploy" activation group (or open it from the star) and choose "Deactivate activation group": it ends Contributor, the group's active role.
 3. Activate an eligible role (e.g. Global Reader): choose a duration, enter a justification, tap Activate; after about 2 seconds the role is active with a countdown.
 4. Extend or Deactivate any other role that was already active when the demo started (Reader, License Administrator, the SQL admins group).
-5. Open History (Export CSV is at the top), Activation groups (star) and Settings.
-6. Leave with Settings › Exit demo.
+5. Open History (the share icon at the top exports a CSV file), Activation groups (star) and Settings.
+6. Leave with Settings › Exit demo. In 2.1 the app quit about 30 seconds after this step; 2.2 fixes it.
 
 Note: like Microsoft Azure itself, AzPim refuses to deactivate or extend a role within 5 minutes of its activation (the card says so). This is Azure's rule, reproduced faithfully in the demo; use the roles that were already active to try Extend and Deactivate right away.
 
-Widgets, the Live Activity and notifications are turned off in the demo; they show real activations only.
+Widgets, the Live Activity and notifications (and their line in Settings) are turned off in the demo; they are for real activations only.
 
 The iCloud sync of activation groups uses the user's own iCloud key-value storage and is off in the demo.
 
