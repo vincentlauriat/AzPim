@@ -64,7 +64,8 @@ struct NotificationPermissionRow: View {
                     Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(Theme.active)
                 }
             case nil:
-                EmptyView()
+                // A row, not EmptyView: a list draws nothing for an empty view, and the task below would never run.
+                LabeledContent("Notifications") { ProgressView().controlSize(.small) }
             }
         }
         // Read on first appear whatever the phase (a menu bar app's Settings window may open inactive), then on each return.

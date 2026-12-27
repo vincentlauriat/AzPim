@@ -60,7 +60,7 @@ struct LocalizationTests {
         let summary = FavoriteRun.summary([.init(roleName: "Reader", status: .provisioned),
                                            .init(roleName: "Owner", status: .sent),
                                            .init(roleName: "Contributor", status: nil)], locale: french)
-        #expect(summary == "Activés\u{00A0}: 1 sur 3, 1 envoyée, pas encore confirmée — Contributor: échec")
+        #expect(summary == "Activés\u{00A0}: 1 sur 3, 1 envoyée, pas encore confirmée — Contributor\u{00A0}: échec")
     }
 
     @Test func positionalArgumentsKeepTheirOrder() {
