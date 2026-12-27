@@ -13,7 +13,7 @@
 | **Identity / M365 admin** | Entra admin using eligible directory roles (Application Administrator, Cloud Application Administrator…) and PIM groups | Activate directory roles without the 6-click portal path, see pending approvals |
 | **Consultant / MSP** | Works across several customer tenants | One place for every tenant and account, clear separation between them |
 
-Audience: anyone with a Microsoft work account, at Voltalia and outside. Free app.
+Audience: anyone with a Microsoft work account, in any organization. Free app.
 
 ## Problem and current solution
 
@@ -94,8 +94,8 @@ Today users rely on the Entra portal (*PIM → My roles*), browser bookmarks, or
 ## Open questions
 
 1. **Name and trademark.** "Azure" is a Microsoft trademark; Microsoft's guidelines discourage it in third-party product names. *Decision (2026-11-21):* renamed from AzurePim to **AzPim** before 0.9.4, technical identifiers included (bundle id, URL scheme, repository). The Entra app registration is also named "AzPim", since Entra rejects display names containing "Azure".
-2. **Publisher tenant of the multi-tenant app registration.** *Assumption:* a tenant owned by Vincent (personal or free Microsoft 365 developer tenant), not Voltalia's. *Recommendation:* use a dedicated dev tenant so the app identity does not depend on an employer.
-3. **Voltalia consent.** *Assumption:* the Voltalia Entra admin is asked to grant admin consent to the multi-tenant app; alternative is a Voltalia-owned single-tenant registration. Drafts in `docs/admin-consent/`. *Recommendation:* ask for consent first; fall back to a Voltalia registration if policy forbids third-party multi-tenant apps.
+2. **Publisher tenant of the multi-tenant app registration.** *Assumption:* a tenant owned by Vincent (personal or free Microsoft 365 developer tenant), not an employer's. *Recommendation:* use a dedicated dev tenant so the app identity does not depend on an employer.
+3. **Work tenant consent.** *Assumption:* the Entra admin of the work tenant is asked to grant admin consent to the multi-tenant app; alternative is a single-tenant registration owned by that organization. Drafts in `docs/admin-consent/`. *Recommendation:* ask for consent first; fall back to that registration if policy forbids third-party multi-tenant apps.
 4. **License.** *Assumption:* MIT, public GitHub repository. *Recommendation:* MIT.
 5. **Both sign-in modes in v1.** Resolved contradiction: Entra roles need admin consent per tenant, so v1 must stay fully useful for Azure resource roles without it; the Entra section degrades to the **Admin consent helper**.
 6. **Success metric measurability.** Resolved contradiction: no feature measured activation time, so **Activation timing** was added.

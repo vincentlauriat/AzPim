@@ -136,7 +136,7 @@ beyond the local store (Azure is the source of truth).
 
 ## Environments and release
 
-- **Development:** Xcode (stable, never beta), scheme `AzPim` (Debug), test tenant = Vincent's dev tenant; Voltalia
+- **Development:** Xcode (stable, never beta), scheme `AzPim` (Debug), test tenant = Vincent's dev tenant; a work
   tenant for real-world checks.
 - **No staging server** (no backend). Release channel via Sparkle: `stable` only in v1.
 - **CI:** GitHub Actions on macOS runner: build, unit tests (`swift test` for the core package), SwiftLint.

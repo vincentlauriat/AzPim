@@ -22,7 +22,7 @@ Names of features, screens and entities are those of `PRD.md`, `AppFlow.md` and 
 | T2.1 SwiftData schema | agent | BackendSchema | `@Model` Account, EligibleRole, ActiveAssignment, Favorite, ActivationRecord, AppSettings; `VersionedSchema` v1; seed AppSettings | Unit tests create/read each entity; validation rules tested | T1.1 |
 | T2.2 TokenProvider protocol | agent | TRD | `TokenProvider` in `AzPimCore`, `Resource` enum (arm, graph), `AccessToken`, error types incl. `claimsChallenge` | Protocol + mock provider used by tests | T1.1 |
 | T2.3 AzureCLITokenProvider | agent | TRD, Open question 8 | `az` discovery (known paths, user override), `Process` with argument array, JSON parsing, tenant selection, `az account show` for UPN/tenant | Test against real `az` returns ARM token; missing `az` / expired session map to typed errors | T2.2 |
-| T2.4 MSALTokenProvider | agent | TRD, T1.5 | Interactive + silent sign-in, multi-account, incremental directory scopes, claims challenge re-auth, sign-out | Sign-in with a Voltalia and a dev-tenant account; silent token after relaunch | T2.2, T1.3, T1.5 |
+| T2.4 MSALTokenProvider | agent | TRD, T1.5 | Interactive + silent sign-in, multi-account, incremental directory scopes, claims challenge re-auth, sign-out | Sign-in with a work and a dev-tenant account; silent token after relaunch | T2.2, T1.3, T1.5 |
 | T2.5 Onboarding and Accounts Settings | agent | AppFlow (First use, Accounts Settings) | Onboarding (3 pages), Accounts Settings (add/remove, mode badge, Entra status) | Acceptance criteria 4 and 5 pass | T2.3, T2.4, T2.1 |
 
 **Checkpoint 2:** both sign-in modes add an Account; relaunch keeps them; criteria 4 and 5 verified by hand.
@@ -73,7 +73,7 @@ Names of features, screens and entities are those of `PRD.md`, `AppFlow.md` and 
 | Task | Owner | Inputs | Deliverable | Done criterion | Depends on |
 |---|---|---|---|---|---|
 | T6.1 Test plan run | Vincent + agent | PRD acceptance criteria | Checklist filled on a clean Mac account (CLI only, MSAL only, both) | All criteria green | Step 5 |
-| T6.2 Admin consent at Voltalia | Vincent → Voltalia Entra admin | `docs/admin-consent/email-voltalia-admin.md` | Consent granted (or Voltalia registration as fallback) | Entra roles load in Voltalia tenant | T1.5 |
+| T6.2 Admin consent in the work tenant | Vincent → tenant Entra admin | `docs/admin-consent/` template | Consent granted (or single-tenant registration as fallback) | Entra roles load in the work tenant | T1.5 |
 | T6.3 Publisher verification | Vincent | MPN account | Verified publisher on the app registration | "Verified" badge on consent screen | T1.5 |
 | T6.4 Release pipeline | agent | `macos-app-release` skill | `Scripts/release.sh`, `dmgbuild` layout, Sparkle appcast, GitHub release, README with screenshots | Notarization `Accepted` on this DMG, `stapler validate` and `spctl` pass | Step 5 |
 | T6.5 Update test | agent | Sparkle | Install v1.0.0, publish v1.0.1, update end-to-end | Sparkle updates without manual action | T6.4 |
