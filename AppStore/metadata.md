@@ -141,7 +141,7 @@ ET AUSSI
 
 CORRIGÉ
 • AzPim ne se ferme plus quand vous touchez l’une de ses notifications.
-• AzPim ne se ferme plus peu après avoir quitté la démo.
+• AzPim ne se ferme plus peu après votre sortie de la démo.
 
 ## Screenshots (taken for 2.1, unchanged in 2.2)
 

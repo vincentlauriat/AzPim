@@ -41,4 +41,26 @@ struct StoreLifetimeTests {
         for _ in 0..<100 where released != nil { try await Task.sleep(for: .milliseconds(20)) }
         #expect(released == nil)
     }
+
+    @Test func stopEndsTheClockAndTheRefreshLoop() async throws {
+        let store = try orphanStore()
+        let waits = Counter()
+        store.sleep = { _ in
+            await waits.add()
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        store.start()
+        for _ in 0..<200 where await waits.count < 6 { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(await waits.count >= 6)   // both loops turn
+        store.stop()
+        try await Task.sleep(for: .milliseconds(50))
+        let stopped = await waits.count
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(await waits.count == stopped)
+    }
+}
+
+private actor Counter {
+    private(set) var count = 0
+    func add() { count += 1 }
 }
