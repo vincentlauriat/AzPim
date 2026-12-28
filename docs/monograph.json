@@ -201,9 +201,9 @@
     "zh": "啟用群組"
    },
    "p": {
-    "en": "Activate the roles of your morning deploy in one click, or from a link: <code>azpim://activate?favorite=…</code>. <i>Retry failed roles</i> sends again only the ones that failed.",
-    "fr": "Activez les rôles de votre déploiement du matin en un clic, ou par un lien : <code>azpim://activate?favorite=…</code>. « Réessayer les rôles en échec » ne renvoie que ceux qui ont échoué.",
-    "zh": "一鍵啟用早晨部署所需的角色，或透過連結：<code>azpim://activate?favorite=…</code>。「重試失敗的角色」只會重新送出失敗的角色。"
+    "en": "Activate the roles of your morning deploy in one click, or on the Mac from a link: <code>azpim://activate?favorite=…</code>. <i>Retry failed roles</i> sends again only the ones that failed.",
+    "fr": "Activez les rôles de votre déploiement du matin en un clic, ou sur Mac par un lien : <code>azpim://activate?favorite=…</code>. « Réessayer les rôles en échec » ne renvoie que ceux qui ont échoué.",
+    "zh": "一鍵啟用早晨部署所需的角色，或在 Mac 上透過連結：<code>azpim://activate?favorite=…</code>。「重試失敗的角色」只會重新送出失敗的角色。"
    }
   },
   {
