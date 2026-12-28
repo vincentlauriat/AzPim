@@ -1,4 +1,4 @@
-# AzPim for iPhone — App Store metadata (draft, 2.2)
+# AzPim for iPhone — App Store metadata (2.2, live since 2026-12-28)
 
 App Store Connect: app "AzPim", Apple ID 6846723918, bundle `fr.vincentlauriat.azpim.ios`, SKU AZPIM-IOS.
 Primary language en-US, localization fr-FR. Price: free, all territories.
