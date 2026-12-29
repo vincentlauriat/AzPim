@@ -5,32 +5,42 @@ import SwiftData
 import SwiftUI
 import Testing
 
+/// Roles to measure with; nil (every ordinary test run) skips the measurement.
+private let measuredRoles = ProcessInfo.processInfo.environment["AZPIM_MEASURE"].flatMap { Int($0) }
+
 /// Not a check: how long the menu bar panel takes to open, on a store on disk with fictional roles (issue #104).
-/// Skipped unless asked for, optimized as the released app:
-/// `TEST_RUNNER_AZPIM_MEASURE=1 xcodebuild test -project AzPim.xcodeproj -scheme AzPim -only-testing:AzPimTests/PanelOpeningMeasurement
+/// Estimates: the main thread's work until the panel is laid out and drawn, not what the screen shows.
+/// Skipped unless asked for with a number of roles. « cold », the first opening after a launch, needs one run per value.
+/// Optimized as the released app:
+/// `TEST_RUNNER_AZPIM_MEASURE=100 xcodebuild test -project AzPim.xcodeproj -scheme AzPim -only-testing:AzPimTests/PanelOpeningMeasurement
 /// SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule`
 @MainActor
-@Suite(.serialized, .enabled(if: ProcessInfo.processInfo.environment["AZPIM_MEASURE"] != nil))
+@Suite(.serialized, .enabled(if: measuredRoles != nil))
 struct PanelOpeningMeasurement {
     private static let runs = 7
+    /// Never the user's preferences (a collapsed group would hide rows): the panel's defaults.
+    private static let suiteName = "fr.vincentlauriat.azpim.measure"
 
-    @Test(arguments: [17, 50, 100, 300])
-    func opening(roles: Int) async throws {
+    @Test func opening() async throws {
+        let roles = try #require(measuredRoles)
+        let defaults = try #require(UserDefaults(suiteName: Self.suiteName))
+        defaults.removePersistentDomain(forName: Self.suiteName)
+        defer { defaults.removePersistentDomain(forName: Self.suiteName) }
         let folder = FileManager.default.temporaryDirectory.appending(path: "azpim-measure-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appending(path: "measure.store")
         try Self.fill(url, roles: roles)
         var first: [Time] = [], again: [Time] = [], tick: [Time] = []
-        // The first pass also loads fonts and symbols: reported apart, as the first opening after a launch.
+        // The first pass also loads fonts and symbols (« cold »): reported apart.
         for _ in 0...Self.runs {
-            let panel = try Panel(url: url)
+            let panel = try Panel(url: url, defaults: defaults)
             first.append(await panel.open())
             again.append(await panel.reopen())
             tick.append(await panel.tick())
             #expect(panel.height > 300)   // the rows are really there
             panel.close()
         }
-        print("MEASURE \(roles) roles: cold \(Self.text([first[0]])), first \(Self.text(first.dropFirst())), "
+        print("MEASURE \(roles) roles: cold \(Self.text([first[0]])), new panel \(Self.text(first.dropFirst())), "
               + "again \(Self.text(again.dropFirst())), clock tick \(Self.text(tick.dropFirst()))")
     }
 
@@ -65,14 +75,14 @@ struct PanelOpeningMeasurement {
     /// The panel in a window off the screen, as `MenuBarExtra` hosts it: kept alive between two openings.
     @MainActor
     private final class Panel {
-        private let url: URL
+        private let defaults: UserDefaults
         private let container: ModelContainer
         private let accounts: AccountService
         private let store: RoleStore
         private var window: NSWindow?
 
-        init(url: URL) throws {
-            self.url = url
+        init(url: URL, defaults: UserDefaults) throws {
+            self.defaults = defaults
             container = try AzPimStore.makeContainer(url: url)
             accounts = AccountService(context: container.mainContext)
             store = RoleStore(context: container.mainContext, accounts: accounts,
@@ -90,7 +100,7 @@ struct PanelOpeningMeasurement {
         func open() async -> Time {
             await time {
                 let root = MenuBarPanel().environment(accounts).environment(store).modelContainer(container)
-                    .environment(\.controlActiveState, .key)
+                    .defaultAppStorage(defaults).environment(\.controlActiveState, .key)
                 let window = NSWindow(contentRect: NSRect(x: -20_000, y: -20_000, width: Theme.panelWidth, height: 640),
                                       styleMask: [.borderless], backing: .buffered, defer: false)
                 window.isReleasedWhenClosed = false
