@@ -1,6 +1,6 @@
 # AzPim — Feuille de route macOS et iOS
 
-> **Avancement au 28 décembre 2026.** Tout ce qui ne demande pas d’essai réel est fait : fiabilité (PR #77), performances et fonctionnalités 1.2 / 2.2 (#78, #82), maintenabilité (#79, #81, #82). macOS 1.2 (build 11) est publiée et regroupe les versions 1.1.1 et 1.2 prévues ci-dessous (corrections en 1.2.1, build 12, et 1.2.2, build 13), après les essais réels de Vincent. iOS 2.2 (build 6) est en ligne depuis le 28 décembre 2026. Reste la mesure du temps d’ouverture du panneau.
+> **Avancement au 29 décembre 2026.** Tout ce qui ne demande pas d’essai réel est fait : fiabilité (PR #77), performances et fonctionnalités 1.2 / 2.2 (#78, #82), maintenabilité (#79, #81, #82). macOS 1.2 (build 11) est publiée et regroupe les versions 1.1.1 et 1.2 prévues ci-dessous (corrections en 1.2.1, build 12, 1.2.2, build 13, et 1.2.3, build 14), après les essais réels de Vincent. iOS 2.2 (build 6) est en ligne depuis le 28 décembre 2026. Reste la mesure du temps d’ouverture du panneau.
 
 **Suivi en cours** — Le travail restant est dans les [issues](https://github.com/vincentlauriat/AzPim/issues), réparties par [thème](https://github.com/vincentlauriat/AzPim/milestones) et suivies dans le [tableau AzPim](https://github.com/users/vincentlauriat/projects/4).
 
