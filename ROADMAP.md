@@ -1,6 +1,6 @@
 # AzPim — Feuille de route macOS et iOS
 
-> **Avancement au 29 décembre 2026.** Tout ce qui ne demande pas d’essai réel est fait : fiabilité (PR #77), performances et fonctionnalités 1.2 / 2.2 (#78, #82), maintenabilité (#79, #81, #82). macOS 1.2 (build 11) est publiée et regroupe les versions 1.1.1 et 1.2 prévues ci-dessous (corrections en 1.2.1, build 12, 1.2.2, build 13, et 1.2.3, build 14), après les essais réels de Vincent. iOS 2.2 (build 6) est en ligne depuis le 28 décembre 2026. Reste la mesure du temps d’ouverture du panneau.
+> **Avancement au 29 décembre 2026.** Tout ce qui ne demande pas d’essai réel est fait : fiabilité (PR #77), performances et fonctionnalités 1.2 / 2.2 (#78, #82), maintenabilité (#79, #81, #82). macOS 1.2 (build 11) est publiée et regroupe les versions 1.1.1 et 1.2 prévues ci-dessous (corrections en 1.2.1, build 12, 1.2.2, build 13, et 1.2.3, build 14), après les essais réels de Vincent. iOS 2.2 (build 6) est en ligne depuis le 28 décembre 2026. Le temps d’ouverture du panneau est mesuré ; reste le chargement sur Azure réel sans cache.
 
 **Suivi en cours** — Le travail restant est dans les [issues](https://github.com/vincentlauriat/AzPim/issues), réparties par [thème](https://github.com/vincentlauriat/AzPim/milestones) et suivies dans le [tableau AzPim](https://github.com/users/vincentlauriat/projects/4).
 
@@ -98,7 +98,21 @@ La [lecture des politiques](AzPim/Services/RoleStore.swift#L208) est séquentiel
 
 Estimations théoriques à 200 ms par rôle, sans limitation de débit ni surcoût. Ces valeurs ne proviennent pas de mesures sur Azure.
 
-- [ ] ([#104](https://github.com/vincentlauriat/AzPim/issues/104), fait sur source simulée, reste le temps d’ouverture du panneau et Azure réel) Mesurer avant et après modification le temps d’ouverture du panneau, le délai avant le premier rôle visible et la durée totale, avec et sans cache.
+- [ ] ([#104](https://github.com/vincentlauriat/AzPim/issues/104), reste le chargement sur Azure réel sans cache) Mesurer avant et après modification le temps d’ouverture du panneau, le délai avant le premier rôle visible et la durée totale, avec et sans cache.
+
+**Mesures du 29 décembre 2026** — Panneau ouvert hors écran, code optimisé, rôles fictifs sur une base sur disque, Apple M5 chargé par d’autres programmes. Médianes de deux séries (`AzPimTests/PanelOpeningMeasurement.swift`) ; objectif : moins de 150 ms.
+
+| Rôles | Première ouverture | Ouvertures suivantes |
+|---:|---:|---:|
+| 17 | 77 à 82 ms | 6 à 8 ms |
+| 50 | 173 à 176 ms | 14 à 16 ms |
+| 100 | 325 à 349 ms | 20 ms |
+| 300 | 972 à 1053 ms | 64 à 68 ms |
+
+La toute première ouverture après le lancement prend 172 à 332 ms avec 17 rôles. La lenteur au-delà de 50 rôles est suivie dans [#123](https://github.com/vincentlauriat/AzPim/issues/123).
+
+Azure réel, avec cache, 17 rôles, 100 actualisations en arrière-plan : premiers rôles actualisés en 3,0 s et fin en 3,2 s (médianes), maximum 10,1 s. Les rôles déjà enregistrés s’affichent sans attendre. Sans cache : pas encore mesuré.
+
 - [x] Tester une limite initiale de quatre lectures réseau simultanées. Respecter les réponses HTTP 429 et le délai de reprise indiqué par le service.
 - [x] Conserver le cache de 24 heures, la temporisation après erreur et les écritures SwiftData sur le MainActor.
 - [x] Afficher progressivement les résultats par compte tout en sérialisant les authentifications interactives.
