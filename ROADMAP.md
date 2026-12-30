@@ -98,7 +98,7 @@ La [lecture des politiques](AzPim/Services/RoleStore.swift#L208) est séquentiel
 
 Estimations théoriques à 200 ms par rôle, sans limitation de débit ni surcoût. Ces valeurs ne proviennent pas de mesures sur Azure.
 
-- [x] ([#104](https://github.com/vincentlauriat/AzPim/issues/104)) Mesurer avant et après modification le temps d’ouverture du panneau, le délai avant le premier rôle visible et la durée totale, avec et sans cache.
+- [x] ([#104](https://github.com/vincentlauriat/AzPim/issues/104)) Mesurer avant et après modification le temps d’ouverture du panneau, le délai avant le premier rôle visible et la durée totale, avec et sans cache. Fait après modification seulement : aucune mesure « avant » n’a été relevée.
 
 **Mesures du 29 décembre 2026** — Panneau ouvert hors écran, code optimisé, rôles fictifs sur une base sur disque, Apple M5 occupé par d’autres programmes. Médianes de cinq lancements par taille (`AzPimTests/PanelOpeningMeasurement.swift`). Ce sont des estimations du travail du fil principal, sans l’affichage à l’écran.
 
@@ -111,7 +111,7 @@ Estimations théoriques à 200 ms par rôle, sans limitation de débit ni surco�
 
 L’objectif de `TRD.md` (moins de 150 ms) est tenu pour les ouvertures suivantes jusqu’à 300 rôles. Il ne l’est pas pour la première après chaque lancement, même avec 17 rôles. Suivi dans [#123](https://github.com/vincentlauriat/AzPim/issues/123).
 
-Azure réel, avec cache, moins de 20 rôles, 100 actualisations en arrière-plan : premiers rôles actualisés en 3,0 s et fin en 3,2 s (médianes), maximum 10,1 s. Les rôles déjà enregistrés s’affichent sans attendre. Sans cache, une seule mesure (30 décembre 2026, toutes les politiques relues) : premiers rôles en 14,0 s et fin en 19,2 s. Les politiques sont lues après les rôles et comptent pour environ 5 s ; le reste est la lecture des rôles, plus lente cette fois-là que d’habitude, sans cause établie. Cette relecture a lieu environ une fois par jour, en arrière-plan.
+Azure réel, avec cache, moins de 20 rôles, 100 actualisations en arrière-plan : premiers rôles actualisés en 3,0 s et fin en 3,2 s (médianes), maximum 10,1 s. Les rôles déjà enregistrés s’affichent sans attendre. Sans cache, une seule mesure (30 décembre 2026, toutes les politiques relues) : premiers rôles en 14,0 s et fin en 19,2 s. Les politiques sont lues après les rôles et comptent pour environ 5 s ; le reste est la lecture des rôles, plus lente cette fois-là que d’habitude, sans cause établie. Cette relecture a lieu environ une fois par jour, en général en arrière-plan.
 
 - [x] Tester une limite initiale de quatre lectures réseau simultanées. Respecter les réponses HTTP 429 et le délai de reprise indiqué par le service.
 - [x] Conserver le cache de 24 heures, la temporisation après erreur et les écritures SwiftData sur le MainActor.
