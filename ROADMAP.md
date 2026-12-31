@@ -111,6 +111,17 @@ Estimations théoriques à 200 ms par rôle, sans limitation de débit ni surco�
 
 L’objectif de `TRD.md` (moins de 150 ms) est tenu pour les ouvertures suivantes jusqu’à 300 rôles. Il ne l’est pas pour la première après chaque lancement, même avec 17 rôles. Suivi dans [#123](https://github.com/vincentlauriat/AzPim/issues/123).
 
+**Mesures du 31 décembre 2026 (#123)** — Le panneau ne crée plus que les lignes visibles. Même méthode, sur un autre Mac (Apple M6 peu chargé) : à comparer entre elles, pas avec le tableau précédent. Médianes de trois lancements (sept pour 100 rôles avant modification).
+
+| Rôles | Première ouverture, avant | Première ouverture, après | Mise à jour des comptes à rebours, avant | après |
+|---:|---:|---:|---:|---:|
+| 17 | 60 ms | 51 ms | 11 ms | 10 ms |
+| 50 | 128 ms | 58 ms | 14 ms | 11 ms |
+| 100 | 147 ms | 66 ms | 36 ms | 16 ms |
+| 300 | 364 ms | 89 ms | 53 ms | 31 ms |
+
+Le temps ne dépend presque plus du nombre de rôles. La mesure reste à refaire sur l’Apple M5 du premier tableau avant de déclarer l’objectif atteint. Toutes les lignes sont encore créées quand VoiceOver, le contrôle de sélection ou l’accès complet au clavier est actif : ces outils ne trouvent que les lignes qui existent.
+
 Azure réel, avec cache, moins de 20 rôles, 100 actualisations en arrière-plan : premiers rôles actualisés en 3,0 s et fin en 3,2 s (médianes), maximum 10,1 s. Les rôles déjà enregistrés s’affichent sans attendre. Sans cache, une seule mesure (30 décembre 2026, toutes les politiques relues) : premiers rôles en 14,0 s et fin en 19,2 s. Les politiques sont lues après les rôles et comptent pour environ 5 s ; le reste est la lecture des rôles, plus lente cette fois-là que d’habitude, sans cause établie. Cette relecture a lieu environ une fois par jour, en général en arrière-plan.
 
 - [x] Tester une limite initiale de quatre lectures réseau simultanées. Respecter les réponses HTTP 429 et le délai de reprise indiqué par le service.

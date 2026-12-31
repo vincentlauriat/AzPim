@@ -30,6 +30,40 @@ struct GroupHeader: View {
     }
 }
 
+/// Rows of a card with a divider between them. Only the rows in view are built: the first opening after a launch would
+/// otherwise grow with the number of roles (#123). Every row is built while VoiceOver, Switch Control or Full Keyboard
+/// Access is on: they find only the rows that exist.
+struct PanelRowStack<Row: Identifiable, Content: View>: View {
+    let rows: [Row]
+    @ViewBuilder let content: (Row) -> Content
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
+    @Environment(\.buildsEveryPanelRow) private var buildsEveryRow
+
+    var body: some View {
+        if voiceOver || switchControl || buildsEveryRow || NSApp.isFullKeyboardAccessEnabled {
+            VStack(spacing: 1) { list }
+        } else {
+            LazyVStack(spacing: 1) { list }
+        }
+    }
+
+    /// The divider is drawn in the 1 pt spacing: as a view of its own it would skew the height a lazy stack expects for
+    /// the rows not built yet, and ↑/↓ would scroll to the wrong place.
+    private var list: some View {
+        ForEach(rows) { row in
+            content(row)
+                .overlay(alignment: .top) { if row.id != rows.first?.id { RowDivider().offset(y: -1) } }
+                .id(row.id)
+        }
+    }
+}
+
+extension EnvironmentValues {
+    /// Tests: every row built, as with VoiceOver (its own value is read-only).
+    @Entry var buildsEveryPanelRow = false
+}
+
 /// Active roles card: activations by expiry, then the permanent assignments in a group collapsed by default.
 struct ActiveRolesCard: View {
     let model: PanelModel
@@ -64,8 +98,7 @@ struct ActiveRolesCard: View {
                 GroupHeader(title: String(localized: "Permanent"), count: model.permanents.count,
                             expanded: searching ? .constant(true) : $showPermanent)
                 if showPermanent || searching {
-                    ForEach(Array(model.permanents.enumerated()), id: \.element.id) { index, row in
-                        if index > 0 { RowDivider() }
+                    PanelRowStack(rows: model.permanents) { row in
                         PermanentRow(assignment: row.assignment, showAccount: showAccount, showTypeTag: true)
                     }
                 }
@@ -175,13 +208,11 @@ struct EligibleRolesCard: View {
         let expanded = searching ? .constant(true) : binding(type)
         GroupHeader(title: type.title, count: roles.count, expanded: expanded)
         if expanded.wrappedValue {
-            ForEach(Array(roles.enumerated()), id: \.element.id) { index, role in
-                if index > 0 { RowDivider() }
+            PanelRowStack(rows: roles) { role in
                 EligibleRow(role: role, isActive: false, pending: model.waiting(role, in: pendingRecords, now: store.now)?.status,
                             selected: role.id == selectedId, activateNow: activateNow.map { quick in { quick(role) } }) {
                     activate(role)
                 }
-                .id(role.id)
             }
         }
     }
