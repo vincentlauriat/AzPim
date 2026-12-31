@@ -17,6 +17,7 @@ struct MenuBarPanel: View {
     @State private var activating: EligibleRole?
     @State private var askingFavorite: FavoriteRunRequest?   // grouped favorite sheet: justification, tickets
     @State private var contentHeight: CGFloat = 0
+    @State private var keyboardReachesButtons = PanelRowRule.keyboardReachesButtons
     @State private var query: String
     @FocusState private var searchFocused: Bool
     @AppStorage(PreferenceKeys.panelShowFavorites) private var showFavorites = true
@@ -84,9 +85,11 @@ struct MenuBarPanel: View {
                 }
             }
         }
+        .environment(\.keyboardReachesButtons, keyboardReachesButtons)
         .background(KeyDownMonitor(handler: handleKey))
         .background(WindowKeyObserver {
             store.panelOpenedAt = .now
+            keyboardReachesButtons = PanelRowRule.keyboardReachesButtons   // no notification when it changes
             selectedRowId = nil
             confirmDeactivateId = nil
             keyboardMessage = nil

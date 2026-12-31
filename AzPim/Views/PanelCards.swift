@@ -31,17 +31,18 @@ struct GroupHeader: View {
 }
 
 /// Rows of a card with a divider between them. Only the rows in view are built: the first opening after a launch would
-/// otherwise grow with the number of roles (#123). Every row is built while VoiceOver, Switch Control or Full Keyboard
-/// Access is on: they find only the rows that exist.
+/// otherwise grow with the number of roles (#123). Every row is built while VoiceOver, Switch Control or a keyboard
+/// setting that moves the focus to buttons is on: they find only the rows that exist.
 struct PanelRowStack<Row: Identifiable, Content: View>: View {
     let rows: [Row]
     @ViewBuilder let content: (Row) -> Content
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
-    @Environment(\.buildsEveryPanelRow) private var buildsEveryRow
+    @Environment(\.keyboardReachesButtons) private var keyboard
+    @Environment(\.buildsEveryPanelRow) private var forced
 
     var body: some View {
-        if voiceOver || switchControl || buildsEveryRow || NSApp.isFullKeyboardAccessEnabled {
+        if forced ?? PanelRowRule.needsEveryRow(voiceOver: voiceOver, switchControl: switchControl, keyboard: keyboard) {
             VStack(spacing: 1) { list }
         } else {
             LazyVStack(spacing: 1) { list }
@@ -59,9 +60,27 @@ struct PanelRowStack<Row: Identifiable, Content: View>: View {
     }
 }
 
+enum PanelRowRule {
+    static func needsEveryRow(voiceOver: Bool, switchControl: Bool, keyboard: Bool) -> Bool {
+        voiceOver || switchControl || keyboard
+    }
+
+    /// Two separate settings: « Keyboard navigation » (Keyboard), and « Full Keyboard Access » (Accessibility), which has
+    /// no public API: its preference is read, and an absent one counts as off.
+    @MainActor static var keyboardReachesButtons: Bool {
+        NSApp.isFullKeyboardAccessEnabled || fullKeyboardAccess(in: UserDefaults(suiteName: "com.apple.Accessibility"))
+    }
+
+    static func fullKeyboardAccess(in defaults: UserDefaults?) -> Bool {
+        defaults?.bool(forKey: "FullKeyboardAccessEnabled") ?? false
+    }
+}
+
 extension EnvironmentValues {
-    /// Tests: every row built, as with VoiceOver (its own value is read-only).
-    @Entry var buildsEveryPanelRow = false
+    /// `PanelRowRule.keyboardReachesButtons`, read by the panel each time it opens.
+    @Entry var keyboardReachesButtons = false
+    /// Tests only: every row built or not, whatever the Mac's settings.
+    @Entry var buildsEveryPanelRow: Bool?
 }
 
 /// Active roles card: activations by expiry, then the permanent assignments in a group collapsed by default.

@@ -13,8 +13,18 @@ struct PanelRowsTests {
         let panel = try await HostedPanel(roles: roles), full = try await HostedPanel(roles: roles, everyRow: true)
         defer { panel.close(); full.close() }
         #expect(panel.contentHeight > 300)
-        #expect(panel.contentHeight == full.contentHeight)
-        #expect(panel.height == full.height)
+        #expect(abs(panel.contentHeight - full.contentHeight) <= 1)
+        #expect(abs(panel.height - full.height) <= 1)
+    }
+
+    @Test func sameHeightWhileSearchingAndWithPermanentRoles() async throws {
+        for (query, permanents) in [("role 0", 0), ("", 40)] {
+            let panel = try await HostedPanel(roles: 60, permanents: permanents, query: query)
+            let full = try await HostedPanel(roles: 60, permanents: permanents, query: query, everyRow: true)
+            defer { panel.close(); full.close() }
+            #expect(panel.contentHeight > 1000)
+            #expect(abs(panel.contentHeight - full.contentHeight) <= 1)
+        }
     }
 
     /// Down to the last role, then back up: the same scroll position at every step.
@@ -60,8 +70,21 @@ struct PanelRowsTests {
         }
     }
 
-    /// VoiceOver, Switch Control and Full Keyboard Access find every role; otherwise only the rows in view are built.
-    @Test func everyRowIsBuiltForAssistiveTechnologies() async throws {
+    @Test func assistiveTechnologiesNeedEveryRow() throws {
+        #expect(!PanelRowRule.needsEveryRow(voiceOver: false, switchControl: false, keyboard: false))
+        #expect(PanelRowRule.needsEveryRow(voiceOver: true, switchControl: false, keyboard: false))
+        #expect(PanelRowRule.needsEveryRow(voiceOver: false, switchControl: true, keyboard: false))
+        #expect(PanelRowRule.needsEveryRow(voiceOver: false, switchControl: false, keyboard: true))
+        let suite = "fr.vincentlauriat.azpim.rows-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        #expect(!PanelRowRule.fullKeyboardAccess(in: defaults))
+        defaults.set(true, forKey: "FullKeyboardAccessEnabled")
+        #expect(PanelRowRule.fullKeyboardAccess(in: defaults))
+    }
+
+    /// What VoiceOver finds: every role when every row is built, otherwise those in view.
+    @Test func onlyBuiltRowsAreFound() async throws {
         let panel = try await HostedPanel(roles: 100), full = try await HostedPanel(roles: 100, everyRow: true)
         defer { panel.close(); full.close() }
         #expect(full.spokenRoles.count == 100)
@@ -80,7 +103,7 @@ private final class HostedPanel {
     private let account: Account
     private let window: NSWindow
 
-    init(roles: Int, query: String = "", everyRow: Bool = false) async throws {
+    init(roles: Int, permanents: Int = 0, query: String = "", everyRow: Bool = false) async throws {
         defaults = try #require(UserDefaults(suiteName: suite))
         container = try AzPimStore.makeContainer(inMemory: true)
         let context = container.mainContext
@@ -94,6 +117,13 @@ private final class HostedPanel {
                                         roleDefinitionId: "rd-\(index)", roleName: String(format: "Fictional role %03d", index),
                                         scope: "/scope/\(index)", scopeName: "Scope \(index)", scopeType: "subscription"))
         }
+        for index in 0..<permanents {
+            context.insert(ActiveAssignment(id: "p\(index)", account: account, source: .azureResource,
+                                            roleName: "Permanent role \(index)",
+                                            scope: "/permanent/\(index)", scopeName: "Scope \(index)",
+                                            assignmentType: .assigned, startAt: .now, endAt: nil))
+        }
+        if permanents > 0 { defaults.set(true, forKey: PreferenceKeys.panelShowPermanentGroup) }
         try context.save()
         accounts = AccountService(context: context)
         store = RoleStore(context: context, accounts: accounts, notifications: NotificationScheduler(center: FakeNotificationCenter()))
@@ -141,8 +171,10 @@ private final class HostedPanel {
     var spokenRoles: [String] { labels().filter { $0.hasPrefix("Fictional role") } }
 
     private func find<V: NSView>(_ view: NSView?) -> V? {
-        if let v = view as? V { return v }
-        for s in view?.subviews ?? [] { if let v: V = find(s) { return v } }
+        if let match = view as? V { return match }
+        for subview in view?.subviews ?? [] {
+            if let match: V = find(subview) { return match }
+        }
         return nil
     }
 

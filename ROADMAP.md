@@ -120,7 +120,7 @@ L’objectif de `TRD.md` (moins de 150 ms) est tenu pour les ouvertures suivante
 | 100 | 147 ms | 66 ms | 36 ms | 16 ms |
 | 300 | 364 ms | 89 ms | 53 ms | 31 ms |
 
-Le temps ne dépend presque plus du nombre de rôles. La mesure reste à refaire sur l’Apple M5 du premier tableau avant de déclarer l’objectif atteint. Toutes les lignes sont encore créées quand VoiceOver, le contrôle de sélection ou l’accès complet au clavier est actif : ces outils ne trouvent que les lignes qui existent.
+Le temps augmente beaucoup moins avec le nombre de rôles. La mesure reste à refaire sur l’Apple M5 du premier tableau avant de déclarer l’objectif atteint. Toutes les lignes sont encore créées quand VoiceOver, le contrôle de sélection, la navigation au clavier ou l’accès complet au clavier est actif : ces outils ne trouvent que les lignes qui existent.
 
 Azure réel, avec cache, moins de 20 rôles, 100 actualisations en arrière-plan : premiers rôles actualisés en 3,0 s et fin en 3,2 s (médianes), maximum 10,1 s. Les rôles déjà enregistrés s’affichent sans attendre. Sans cache, une seule mesure (30 décembre 2026, toutes les politiques relues) : premiers rôles en 14,0 s et fin en 19,2 s. Les politiques sont lues après les rôles et comptent pour environ 5 s ; le reste est la lecture des rôles, plus lente cette fois-là que d’habitude, sans cause établie. Cette relecture a lieu environ une fois par jour, en général en arrière-plan.
 
